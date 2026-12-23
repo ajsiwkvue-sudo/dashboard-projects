@@ -21,6 +21,11 @@ body{font-size:15px;font-weight:400}
 .view{padding:var(--sp-lg) 0 var(--sp-xxl)}
 .view .wrap{max-width:calc(var(--content-max) + 64px);padding:0 var(--sp-xl)}
 #v-route .wrap,#v-arch .wrap{max-width:none}
+#v-overview .wrap,#v-tasks .wrap{max-width:1600px}
+/* 전략과제 : 보기, 필터, 범례를 한 줄로 */
+@media(min-width:1400px){#v-tasks .filters{flex-wrap:nowrap}#v-tasks .filters .nz-views{flex:none;flex-wrap:nowrap}#v-tasks .filters :is(.nz-vt,.reset-btn,.chip,.st-legend){white-space:nowrap;flex:none}#v-tasks .filters select{flex:0 1 auto;min-width:132px;padding-inline:10px}#v-tasks .filters #fStatus{min-width:112px}}
+@media(min-width:861px){#axGrowthCard .cy-stage{max-width:min(400px,calc(100% - 84px))}}
+#kpiGrid .kpi:is(.s,.w,.b){padding-top:15px}
 /* 사이드탭 */
 .tabs{gap:var(--sp-xs);padding:var(--sp-base) var(--sp-md)}
 .tabs::before{content:'메뉴';font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--color-text-muted);padding:0 var(--sp-sm) var(--sp-sm)}
@@ -91,7 +96,7 @@ body{font-size:15px;font-weight:400}
  .app>.sidebar.open{transform:none;visibility:visible}.sidebar.open~.sb-scrim{display:block;background:var(--color-scrim)}
  .view .wrap{padding:0 var(--sp-base)}
 }
-@media(max-width:560px){#nhTop .tool-name,#nhTop .sep,#nhTop .nh-btn .lb{display:none}#nhTop{gap:var(--sp-xs);padding:0 var(--sp-sm)}#nhTop .nh-btn{width:36px;height:44px;padding:0;justify-content:center}#nhTop .brand-logo{margin:0 var(--sp-xs)}#nhPrint{display:none}#nhStat .pres{display:none}.nh-t{min-width:560px}}
+@media(max-width:560px){#nhTop .tool-name,#nhTop .sep,#nhTop .nh-btn .lb{display:none}#nhTop{gap:var(--sp-xs);padding:0 var(--sp-sm)}#nhTop .nh-btn{width:36px;height:44px;padding:0;justify-content:center}#nhTop .brand-logo{margin:0 var(--sp-xs)}#nhStat .pres{display:none}.nh-t{min-width:560px}}
 @media(max-width:640px){#nhTop>#axHistBtn,#nhTop>#agentFab{position:static;flex:none;width:36px!important;min-width:36px!important;height:44px!important;border-radius:var(--radius-sm)!important;box-shadow:none!important;margin:0}#nhTop>#axHistBtn .i,#nhTop>#axHistBtn svg,#nhTop>#agentFab .i{width:20px;height:20px}#axHist{top:64px;bottom:auto}}
 @page{margin:18mm} /* print.page-margin */
 @media print{.main{padding:0!important}#mindmapOverlay{display:none!important}#v-overview .card,#v-overview .card>*{height:auto!important;max-height:none!important;min-height:0!important;position:static!important;contain:none!important}#axTodoCard{break-inside:auto}html,body{height:auto!important;min-height:0!important}#nhTop,#nhStat,.sidebar,.sb-scrim,#agentFab,#axHistBtn,#axHist,.agent-widget,.filters,.reset-btn,.nh-btn,select,.no-print{display:none!important}.app{min-height:0}.view{padding:0}#axTodoList,.scroll,.pm-wrap,.gantt{max-height:none!important;overflow:visible!important}body,.main{background:var(--print-paper)!important;color:var(--print-ink)}.view .wrap{max-width:none;padding:0}.card,.kpi{box-shadow:none;break-inside:avoid}thead{display:table-header-group}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}

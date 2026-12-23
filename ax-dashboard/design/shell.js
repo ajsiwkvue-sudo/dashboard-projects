@@ -6,14 +6,13 @@ const SUB={overview:'사업 전체 진척률과 오늘 할 세부과제를 한�
 // 상단바
 const top=document.createElement('header'); top.id='nhTop';
 top.innerHTML='<button class="nh-btn" id="nhMenu" type="button" aria-label="메뉴 열고 닫기">'+ic('menu')+'</button><span class="logo-plate"><img class="brand-logo" alt="국민건강보험 일산병원"></span><span class="sep"></span><span class="tool-name">AX 추진대시보드</span><span class="sp"></span>'+
- '<button class="nh-btn" id="nhPrint" type="button" aria-label="인쇄">'+ic('print')+'<span class="lb">인쇄</span></button><button class="nh-btn" id="nhTheme" type="button" aria-label="라이트·다크 전환"></button>';
+ '<button class="nh-btn" id="nhTheme" type="button" aria-label="라이트·다크 전환"></button>';
 document.body.prepend(top); top.querySelector('img').src='design/logo.svg';
 const chip=$('#userChip'); chip.className='nh-btn'; chip.setAttribute('aria-label','로그인 사용자'); top.appendChild(chip);
 const chipIcon=()=>{ if(!chip.querySelector('.i')){ const t=chip.textContent.trim(); chip.innerHTML=ic('user')+'<span class="lb"></span>'; chip.querySelector('.lb').id='userName'; chip.querySelector('.lb').textContent=t; } };
 chipIcon(); new MutationObserver(chipIcon).observe(chip,{childList:true,subtree:true,characterData:true});
 const th=()=>{ const d=document.documentElement.getAttribute('data-theme')==='dark'; $('#nhTheme').innerHTML=ic(d?'sun':'moon')+'<span class="lb">'+(d?'라이트':'다크')+'</span>'; };
 $('#nhTheme').onclick=()=>toggleTheme(); th(); new MutationObserver(th).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-$('#nhPrint').onclick=()=>window.print();
 const side=$('#sidebar'), small=()=>matchMedia('(max-width:860px)').matches;
 $('#nhMenu').onclick=()=>{ if(small()){ side.classList.toggle('open'); if(side.classList.contains('open')) side.querySelector('.tab.active').focus(); } else toggleSidebar(); };
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&side.classList.contains('open')){ side.classList.remove('open'); $('#nhMenu').focus(); } });
