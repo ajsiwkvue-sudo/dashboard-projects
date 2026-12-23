@@ -335,7 +335,7 @@
     }).join('');
 
     view.innerHTML=`<div class="wrap">
-      <h2 style="margin:0 0 4px">📦 산출물 · KPI</h2>
+      <div class="sec-title">📦 산출물</div>
       <p class="op-hint">사업계획서에 정의된 산출물입니다. <b>세부과제 산출물</b>의 이름은 세부과제(WBS)의 산출물 열이 원본이라 그곳에서 고치면 여기도 함께 바뀝니다.
       전략별 <b>산출물 등록률</b>은 상태를 <b>완료</b>로 바꾼 건수 기준이며, 일정 진척률과는 다른 지표입니다.
       기대산출물은 ＋ 버튼으로 직접 추가·수정할 수 있습니다.</p>
@@ -548,6 +548,8 @@
       document.querySelectorAll('nav.tabs .tab').forEach(x=>x.classList.remove('active'));
       document.querySelectorAll('main.main .view').forEach(x=>x.classList.remove('active'));
       tab.classList.add('active'); view.classList.add('active');
+      const tb=document.getElementById('tbTitle'); if(tb) tb.textContent=tab.textContent.trim();
+      document.getElementById('sidebar')?.classList.remove('open');
       try{ if(typeof window.myView!=='undefined') window.myView='산출물'; }catch(e){}
       try{ if(typeof window.updatePresence==='function') window.updatePresence(); }catch(e){}
       render();
