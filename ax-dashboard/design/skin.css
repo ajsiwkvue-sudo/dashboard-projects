@@ -22,6 +22,106 @@ body{font-size:15px;font-weight:400}
 .view .wrap{max-width:calc(var(--content-max) + 64px);padding:0 var(--sp-xl)}
 #v-route .wrap,#v-arch .wrap{max-width:none}
 #v-overview .wrap,#v-tasks .wrap{max-width:1600px}
+/* 개요 : 넓은 화면에서는 스크롤 없이 한 화면에 맞춘다. 낮은 화면이나 좁은 화면은 그대로 스크롤한다 */
+#v-overview{padding-top:var(--sp-md)}
+@media screen and (min-width:1240px) and (min-height:700px){
+ #v-overview{padding:var(--sp-md) 0}
+ #v-overview .wrap{display:flex;flex-direction:column;gap:var(--sp-md);height:calc(100vh - var(--topbar-height) - var(--statusbar-height) - 2*var(--sp-md))}
+ #axTopRow{flex:none;margin:0}
+ #axTopRow #kpiGrid{align-self:stretch;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--sp-md)}
+ #axTopRow .vision-hero{padding:var(--sp-sm) var(--sp-base)}
+ #kpiGrid .kpi{padding-block:12px}#kpiGrid .kpi:is(.s,.w,.b){padding-top:9px}#kpiGrid .kpi .l{margin-top:2px}
+ #axMainRow{flex:1;min-height:0;align-items:stretch;grid-template-rows:minmax(0,1fr)}
+ #axTodo{height:auto!important}
+ #axRightCol{min-height:0;gap:var(--sp-md)}
+ #axMetricsRow{flex:none}
+ #axRightCol>#axGrowthCard{flex:1;min-height:0;display:flex;flex-direction:column}
+ #axGrowthCard{overflow:clip}#axGrowthCard>*{flex:none}
+ #axGrowthCard .cy-wrap{flex:1;min-height:0;container-type:size;grid-template-rows:minmax(0,1fr)}
+ #axGrowthCard .cy-stage{width:min(440px,50cqw - 94px,100cqh);max-width:none}
+ #axGrowthCard .cy-panel{height:100%;overflow-y:auto;display:flex;flex-direction:column}
+ #axGrowthCard .cy-in{min-height:0!important;margin-block:auto}
+ #axGrowthCard .cy-hint{margin-bottom:clamp(2px,2cqh - 4px,9px)}
+ #axGrowthCard .cy-li{line-height:1.25;padding-block:clamp(1px,(100cqh - 290px)/28,7px)}
+ #axGrowthCard .cy-ph{line-height:1.3;margin-top:0;padding-block:clamp(2px,2cqh - 3px,9px) clamp(1px,1cqh - 2px,4px)}
+ /* 떠 있는 버튼 두 개는 오른쪽 여백에 세로로 두어 숫자를 가리지 않게 한다 */
+ #v-overview .wrap{padding-right:72px}
+ body:has(:is(#v-overview,#v-route,#v-tasks,#v-arch).active) #agentFab{right:10px;bottom:calc(var(--statusbar-height) + 12px)}
+ body:has(:is(#v-overview,#v-route,#v-tasks,#v-arch).active) #axHistBtn{right:10px;bottom:calc(var(--statusbar-height) + 72px)}
+ body:has(:is(#v-overview,#v-route,#v-tasks,#v-arch).active) #axHist{right:72px;bottom:calc(var(--statusbar-height) + 12px)}
+ @container (max-height:300px){#axGrowthCard .cy-hint{display:none}#axGrowthCard .cy-li{line-height:1.2;padding-block:clamp(0px,(100cqh - 262px)/26,2px)}#axGrowthCard .cy-ph{padding-block:2px 0}}
+}
+@media screen and (min-width:1240px) and (min-height:700px) and (max-height:820px){
+ #axMetricsRow>.card{padding-block:10px}
+ #axMetricsRow>.card h3{margin-bottom:8px;padding-bottom:6px}
+ #axMetricsRow .yr-prog{gap:4px;margin-top:6px}#axMetricsRow .yr-row{row-gap:0;line-height:1.35}
+ #axMetricsRow .gauge .pct{line-height:1.2}
+ .ax-goalbars{gap:6px;padding:0}.ax-goalbars .ax-gt{height:16px}
+ #axGrowthCard{padding-block:10px!important}#axGrowthCard .cy-wrap{margin-top:2px}
+}
+@media screen and (min-width:861px) and (max-width:1100px){#axMetricsRow{grid-template-columns:minmax(0,1fr)}#axGrowthCard .cy-wrap{grid-template-columns:minmax(0,1fr)}#axGrowthCard .cy-panel{border-left:0;padding-left:0}}
+/* 현재 단계 표시 : 박스 위 선 가운데에 걸치고, 단계 이름은 그만큼 아래에서 시작한다 */
+.phase-flow{padding-top:14px}.pf-node{padding-top:16px}
+.pf-node .pf-here{position:absolute;top:0;left:50%;transform:translate(-50%,-50%);margin:0;line-height:18px;white-space:nowrap}
+/* 사업 타임라인, 전략과제 : 개요처럼 넓은 화면에서는 한 화면에 맞춘다. 넘치는 내용은 목록 안에서만 스크롤한다 */
+@media screen and (min-width:1240px) and (min-height:700px){
+ :is(#v-route,#v-tasks){padding:var(--sp-md) 0}
+ :is(#v-route,#v-tasks) .wrap{height:calc(100vh - var(--topbar-height) - var(--statusbar-height) - 2*var(--sp-md));padding-right:72px}
+ :is(#v-route,#v-tasks) .sec-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ :is(#v-route,#v-tasks) .nh-vs{display:none}
+ /* 타임라인 : 안내 / 단계 / 표 버튼, 간트 제목, 필터 / 간트. 단계별 표를 펼치면 간트 자리에 나온다 */
+ #v-route .wrap{display:grid;grid-template:auto auto auto minmax(0,1fr)/auto auto minmax(0,1fr);gap:var(--sp-sm) var(--sp-base);align-items:center}
+ #axPhaseNote{grid-area:1/1/2/-1;margin:0!important}
+ #phaseFlow{grid-area:2/1/3/-1}.phase-flow{margin:0;padding-block:12px 2px}
+ #v-route .pm-ctl{grid-area:3/1;margin:0}
+ #v-route .sec-sub{grid-area:3/2;margin:0}#v-route .sec-sub span{display:none}
+ #v-route .filters{grid-area:3/3;margin:0;padding:0;background:none;box-shadow:none;border:0}
+ #phaseMatrix,#gantt{grid-area:4/1/5/-1;align-self:stretch;min-height:0}
+ #phaseMatrix:not([hidden])~*{display:none!important}
+ #phaseMatrix .pm-wrap{max-height:100%;overflow:auto;margin:0;padding:0}
+ #phaseMatrix .pm thead th{position:sticky;top:0;z-index:1}#phaseMatrix .pm thead th.current-col{background:color-mix(in srgb,var(--color-warning) 8%,var(--card))}
+ #phaseMatrix :is(.pm th,.pm td){padding:6px 8px}#phaseMatrix .pm li{margin-bottom:1px;line-height:1.3}
+ #gantt.rg{overflow:auto;padding:0 var(--sp-base)}
+ #gantt.rg .rg-in{display:flex;flex-direction:column;min-height:100%}
+ #gantt.rg .rg-in>*{flex:none}#gantt.rg .rg-h{padding-top:10px}
+ #gantt.rg .rg-r{flex:1 0 21px;min-height:0;max-height:44px;align-items:stretch}#gantt.rg .rg-t{min-height:0}
+ #gantt.rg .rg-sec{height:4px}#gantt.rg .rg-cap{margin:auto 0 0;padding:4px 0 8px}
+ /* 전략과제 */
+ #v-tasks .wrap{display:flex;flex-direction:column;gap:var(--sp-md)}
+ #v-tasks .filters{flex:none;margin:0;padding-block:6px}
+ #taskGrid{flex:1;min-height:0;overflow-y:auto;scrollbar-gutter:auto}
+ #taskGrid:has(.nz-gsection){display:flex;flex-direction:column;gap:var(--sp-sm)}
+ .nz-gsection{flex:1 0 auto;max-height:270px;margin:0;display:flex;flex-direction:column}
+ .nz-ghead{margin-bottom:6px;padding-bottom:3px;line-height:1.4}
+ .nz-gallery{flex:1;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-md)}
+ #taskGrid .nz-cover{height:6px!important}
+ .nz-cbody{display:grid;grid-template:auto minmax(0,1fr) auto auto/auto minmax(0,1fr);align-items:center;gap:4px 8px;padding:6px 12px!important}
+ .nz-cbody>.nz-ctags{grid-area:1/2;justify-content:flex-end;margin:0}
+ .nz-cbody>.nz-ctitle{grid-area:2/1/3/-1;margin:0}
+ .nz-cbody>.nz-owner{grid-area:3/1/4/-1;margin:0;gap:0 10px}
+ #taskGrid .nz-gallery .nz-ow{background:none;border:0;padding:0}
+ .nz-cbody>.nz-prog{grid-area:4/1/5/-1;margin:0}
+ #taskGrid .nz-table{display:flex;flex-direction:column;min-height:100%;overflow:visible}
+ #taskGrid .nz-table .nz-tr{flex:1 0 auto;max-height:68px}#taskGrid .nz-table .nz-th{flex:none;z-index:1;border-radius:10px 10px 0 0}
+ #taskGrid .nz-table .nz-td{padding-block:3px;line-height:1.3}#taskGrid .nz-table .nz-th .nz-td{padding-block:6px}#taskGrid .nz-table .nz-owner-td{gap:0}
+ #taskGrid .kanban{height:100%;grid-template:minmax(0,1fr)/repeat(3,minmax(0,1fr))}
+ #taskGrid .kan-col{display:flex;flex-direction:column;height:100%;min-height:0;box-sizing:border-box}
+ #taskGrid .kan-body{flex:1;min-height:0;overflow-y:auto}#taskGrid .kan-card{flex:none}
+ /* AI-HOS : 그림 높이는 ax_arch.js 가 남은 높이에 맞춘다. 떠 있는 버튼 자리만 비운다 */
+ #v-arch.view.active{padding:var(--sp-xs) 0 0}body:not(.axa-dr-on) #v-arch .axa-wrap{padding-right:72px}body:not(.axa-dr-on) #v-arch .x2-wrap{margin-right:72px}#v-arch .x2-wrap{margin-bottom:0}#v-arch .x2-vp{min-height:0}
+ #v-arch .x2-head{padding-block:5px}#v-arch .x2-bar{padding-block:5px;row-gap:4px}#v-arch .axa-legend{padding-block:3px}
+}
+/* 카드가 좁을 때는 번호만 남기고(목표는 묶음 제목에 있음) 담당팀과 협업을 한 줄에 둔다 */
+@media screen and (min-width:1240px) and (max-width:1439px) and (min-height:700px){
+ .nz-cbody>.nz-cno{width:1.8em;overflow:hidden;white-space:nowrap}
+ #taskGrid .nz-owner,#taskGrid .nz-ow{line-height:1.35}#taskGrid .nz-table .nz-tag{white-space:normal}
+ #taskGrid .nz-gallery .nz-tag{background:none;border:0;padding:0}.nz-cbody>.nz-ctags{gap:8px}
+ #v-tasks .filters{gap:6px;padding-inline:var(--sp-sm)}#v-tasks .filters .nz-vt{padding:6px;gap:4px}#v-tasks .filters select{width:112px;min-width:0;padding-inline:6px;font-size:13px}#v-tasks .filters .reset-btn{padding-inline:8px}#v-tasks .filters .st-legend{gap:6px}#v-tasks .filters .chip{font-size:13px}
+}
+@media screen and (min-width:1240px) and (max-width:1439px) and (min-height:700px) and (max-height:760px){
+ #taskGrid:has(.nz-gsection){gap:4px}.nz-ghead{margin-bottom:3px}.nz-cbody{row-gap:2px;padding-block:4px!important}
+ #taskGrid .nz-table .nz-td{padding-block:1px}
+}
 /* 전략과제 : 보기, 필터, 범례를 한 줄로 */
 @media(min-width:1400px){#v-tasks .filters{flex-wrap:nowrap}#v-tasks .filters .nz-views{flex:none;flex-wrap:nowrap}#v-tasks .filters :is(.nz-vt,.reset-btn,.chip,.st-legend){white-space:nowrap;flex:none}#v-tasks .filters select{flex:0 1 auto;min-width:132px;padding-inline:10px}#v-tasks .filters #fStatus{min-width:112px}}
 @media(min-width:861px){#axGrowthCard .cy-stage{max-width:min(400px,calc(100% - 84px))}}

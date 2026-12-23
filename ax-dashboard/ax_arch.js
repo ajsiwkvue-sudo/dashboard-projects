@@ -315,11 +315,13 @@
   /* ───────────── 확대·이동 ───────────── */
   var view={s:1,tx:0,ty:0};
   function applyT(){ var st=document.getElementById('axaStage'); if(st) st.style.transform='translate('+view.tx+'px,'+view.ty+'px) scale('+view.s+')'; }
-  function clampS(v){ return Math.min(2.6,Math.max(.3,v)); }
+  function clampS(v){ return Math.min(2.6,Math.max(.2,v)); }
   function sizeVp(){ var vp=document.getElementById('axaVp'), r=document.getElementById('axaRoot'); if(!vp||!r) return;
     if(r.classList.contains('fs')){ vp.style.height=''; return; }
     var lg=r.querySelector('.axa-legend'), top=vp.getBoundingClientRect().top+window.scrollY;
-    vp.style.height=Math.max(560, window.innerHeight-top-(lg?lg.offsetHeight:0)-18)+'px'; }
+    // 넓은 화면은 상태바 위까지만 써서 스크롤 없이 한 화면에 맞춘다
+    var one=matchMedia('(min-width:1240px) and (min-height:700px)').matches, sb=document.getElementById('nhStat');
+    vp.style.height=Math.max(one?320:560, window.innerHeight-top-(lg?lg.offsetHeight:0)-(one?(sb?sb.offsetHeight:0)+10:18))+'px'; }
   function fit(){ sizeVp(); var vp=document.getElementById('axaVp'); if(!vp||!vp.clientWidth) return;
     var vw=vp.clientWidth-16, vh=vp.clientHeight-8; view.s=clampS(Math.min(vw/CW,vh/CH)); view.tx=Math.max(4,(vp.clientWidth-CW*view.s)/2); view.ty=Math.max(4,(vh-CH*view.s)/2); applyT(); }
   function zoomAt(mx,my,ns){ ns=clampS(ns); view.tx=mx-(mx-view.tx)*(ns/view.s); view.ty=my-(my-view.ty)*(ns/view.s); view.s=ns; applyT(); }
