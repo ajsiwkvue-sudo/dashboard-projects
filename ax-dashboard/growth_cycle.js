@@ -264,7 +264,7 @@ function _cycListHTML(){
     return head+`<button class="cy-li" data-i="${i}" style="--c:${g.hex}"><em>${i+1}</em><i></i>`+
       `<b>${_cycEsc(t?t.title:c[0])}</b><s>${_cycEsc(c[1])}</s><u>${_cycProg(t)}%</u></button>`;
   }).join('');
-  return `<div class="cy-hint">앞 단계의 산출물이 다음 단계의 입력이 됩니다. 항목을 클릭하면 상세가 열립니다.</div>
+  return `<div class="cy-hint">항목을 클릭하면 상세가 열립니다.</div>
     <div class="cy-list">${rows}</div>`;
 }
 
@@ -293,7 +293,7 @@ function renderCycle(root){
   _cycStyles();
   root.innerHTML=`
     <div class="cy-eyebrow">Narrative · 01 / 전체 연결 구조</div>
-    <div class="cy-h">AI Platform Hospital — Growth Cycle</div>
+    <div class="cy-h">AI Platform Hospital 성장 사이클</div>
     <div class="cy-wrap">
       <div class="cy-stage">
         <div class="cy-glow"></div>
