@@ -238,7 +238,7 @@
       var totLeaf=0, done=0, plan=0;
       TASKS_().forEach(function(t){ leaves_(CACHE_()[t.id]||[]).forEach(function(r){ totLeaf++; var s=''; try{s=wbsStatus(r);}catch(e){} if(s==='완료')done++; else if(s!=='진행중')plan++; }); });
       var inRange=collect().length;
-      leg.innerHTML='오늘 진행 '+inRange+' · 완료 '+done+' · 예정 '+plan+' · 세부과제 '+totLeaf+'개';
+      leg.innerHTML='오늘 일정 '+inRange+'건 · 완료 '+done+' · 예정 '+plan+' · 세부과제 '+totLeaf+'개';
     }catch(e){ console.warn('[ax-ov] legend',e&&e.message); }
   }
 

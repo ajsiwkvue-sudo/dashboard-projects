@@ -139,8 +139,8 @@ input[type="color"]{-webkit-appearance:none;appearance:none}
 .yr-bar{height:10px;background:var(--track);border-radius:5px;overflow:hidden}
 .yr-bar i{display:block;height:100%;border-radius:5px;background:var(--success);transition:width .8s}
 .yr-pct{font-weight:800;text-align:right}
-.yr-sub{grid-column:2/-1;font-size:.76rem;color:var(--muted)}
-.yr-note{font-size:.76rem;color:var(--muted);word-break:keep-all}
+.yr-sub{grid-column:2/-1;font-size:.76rem;color:color-mix(in srgb,var(--muted) 75%,var(--text))}
+.yr-note{font-size:.76rem;color:color-mix(in srgb,var(--muted) 75%,var(--text));word-break:keep-all}
 .gauge .pct{font-size:1.6rem;font-weight:900;color:var(--success);min-width:70px;text-align:right}
 /* Vision map */
 .vision{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:10px}
@@ -958,7 +958,7 @@ input[type="color"]{-webkit-appearance:none;appearance:none}
   </div>
   <div class="kpi-grid" id="kpiGrid"></div>
   <div class="card" style="margin-bottom:16px">
-    <h3>📊 전체 사업 진척률 <span style="font-weight:400;font-size:.78rem;color:var(--muted)">(세부계획 WBS 롤업 기준 · 작성된 과제만 반영)</span></h3>
+    <h3>📊 전체 사업 진척률 <span style="font-weight:400;font-size:.78rem;color:var(--muted);word-break:keep-all">(세부계획 작성된 과제 기준)</span></h3>
     <div class="gauge"><div class="bar"><div class="fill" id="ovFill"></div></div><div class="pct" id="ovPct">0%</div></div>
     <div class="yr-prog" id="ovYears"></div>
     <div class="mstat" id="ovLegend"></div>
@@ -1256,7 +1256,7 @@ function yearProgress(y){
 function yearProgressHTML(){
   const undated=yearProgress(null).rows;
   return PROGRESS_YEARS.map(y=>{const p=yearProgress(y);return `<div class="yr-row"><b>${y}년</b><span class="yr-bar"><i style="width:${p.pct||0}%"></i></span><span class="yr-pct">${pctText(p.pct)}</span><span class="yr-sub">${p.rows?`전략과제 ${p.tasks}개 · 세부과제 ${p.rows}개`:'세부과제 없음'}</span></div>`;}).join('')
-    +(undated?`<div class="yr-note">날짜가 없는 세부과제 ${undated}개는 연도별 계산에서 빠져요.</div>`:'');
+    +`<div class="yr-note">전체 진척률은 모든 세부과제를 합쳐 계산 · 두 해에 걸친 전략과제는 양쪽에 포함${undated?` · 날짜 없는 세부과제 ${undated}개는 연도별 계산에서 제외`:''}</div>`;
 }
 const PROGRESS_YEARS=[2026,2027];
 function ddayText(){const end=new Date(2026,11,31);const diff=Math.ceil((end-_today0())/(1000*3600*24));return diff>0?`D-${diff} · 사업종료 2026.12`:`사업기간 종료`;}
