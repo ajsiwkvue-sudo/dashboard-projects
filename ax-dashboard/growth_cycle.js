@@ -116,8 +116,6 @@ function _cycStyles(){
   const st=document.createElement('style'); st.id='cycStyles';
   st.textContent=`
   #axGrowthCard{padding-top:16px!important;padding-bottom:16px!important}
-  #axGrowthCard .cy-eyebrow{font-size:.68rem;font-weight:800;letter-spacing:.11em;text-transform:uppercase;
-    color:var(--muted);margin-bottom:3px}
   #axGrowthCard .cy-h{font-size:1.05rem;font-weight:800;color:var(--text);margin:0 0 2px}
   #axGrowthCard .cy-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
     gap:20px;align-items:center;margin-top:6px}
@@ -292,7 +290,6 @@ function _cycDetailHTML(i){
 function renderCycle(root){
   _cycStyles();
   root.innerHTML=`
-    <div class="cy-eyebrow">Narrative · 01 / 전체 연결 구조</div>
     <div class="cy-h">AI Platform Hospital 성장 사이클</div>
     <div class="cy-wrap">
       <div class="cy-stage">
