@@ -134,7 +134,7 @@ input[type="color"]{-webkit-appearance:none;appearance:none}
 .gauge .bar{flex:1;height:22px;background:var(--track);border-radius:11px;overflow:hidden}
 .gauge .fill{height:100%;border-radius:11px;background:linear-gradient(90deg,var(--success),#38c172);transition:width .8s}
 .yr-prog{display:grid;gap:8px;margin-top:12px}
-.yr-row{display:grid;grid-template-columns:58px minmax(0,1fr) 46px;align-items:center;gap:4px 10px;font-size:.86rem}
+.yr-row{display:grid;grid-template-columns:66px minmax(0,1fr) 46px;align-items:center;gap:4px 10px;font-size:.86rem}
 .yr-row b{white-space:nowrap}
 .yr-bar{height:10px;background:var(--track);border-radius:5px;overflow:hidden}
 .yr-bar i{display:block;height:100%;border-radius:5px;background:var(--success);transition:width .8s}
@@ -1251,8 +1251,15 @@ function yearProgress(y){
   const per=TASKS.map(t=>_wbsLeaves(schedCache[t.id]||[]).filter(r=>wbsYear(r)===y)).filter(rows=>rows.length);
   return {pct:per.length?Math.round(per.reduce((s,rows)=>s+meanPct(rows,donePct),0)/per.length):null,tasks:per.length,rows:per.reduce((s,rows)=>s+rows.length,0)};
 }
+// 표시할 연도 : 기본 연도 + 데이터에 있는 다른 연도 + 날짜 미정(null). 세부과제가 빠짐없이 한 줄에 들어가 합계가 전체 수와 같다
+function progressYears(){
+  const found=new Set(TASKS.flatMap(t=>_wbsLeaves(schedCache[t.id]||[]).map(wbsYear)));
+  const years=[...new Set([...PROGRESS_YEARS,...found])].filter(y=>y!==null).sort((a,b)=>a-b);
+  return found.has(null)?[...years,null]:years;
+}
+function yearLabel(y){return y===null?'날짜 미정':y+'년';}
 function yearProgressHTML(){
-  return PROGRESS_YEARS.map(y=>{const p=yearProgress(y);return `<div class="yr-row"><b>${y}년</b><span class="yr-bar"><i style="width:${p.pct||0}%"></i></span><span class="yr-pct">${pctText(p.pct)}</span><span class="yr-sub">${p.rows?`전략과제 ${p.tasks}개 · 세부과제 ${p.rows}개`:'세부과제 없음'}</span></div>`;}).join('');
+  return progressYears().map(y=>{const p=yearProgress(y);return `<div class="yr-row"><b>${yearLabel(y)}</b><span class="yr-bar"><i style="width:${p.pct||0}%"></i></span><span class="yr-pct">${pctText(p.pct)}</span><span class="yr-sub">${p.rows?`전략과제 ${p.tasks}개 · 세부과제 ${p.rows}개`:'세부과제 없음'}</span></div>`;}).join('');
 }
 const PROGRESS_YEARS=[2026,2027];
 function ddayText(){const end=new Date(2026,11,31);const diff=Math.ceil((end-_today0())/(1000*3600*24));return diff>0?`D-${diff} · 사업종료 2026.12`:`사업기간 종료`;}
@@ -1646,7 +1653,7 @@ function botReply(q){
   if(/(이번\s*달|이달|당월|이번달)/.test(s)){const items=[];TASKS.forEach(t=>t.miles.forEach((m,i)=>{if(statusOf(t.id,i,m)==='prog')items.push(`• ${m.dstr} [${t.id}] ${m.label}`);}));return items.length?`<b>이번 달(2026.7) 진행할 마일스톤 ${items.length}건</b>\n`+items.join('\n'):'이번 달 진행 예정 마일스톤이 없습니다.';}
   if(/(지연|늦|밀린|초과|딜레이|지난)/.test(ls)){const items=[];TASKS.forEach(t=>t.miles.forEach((m,i)=>{if(statusRaw(t.id,i,m)==='over')items.push(`• ${m.dstr} [${t.id}] ${m.label}`);}));return items.length?`<b>기한이 지난 예정 ${items.length}건</b>\n`+items.join('\n'):'✅ 기한이 지난 마일스톤이 없습니다.';}
   if(/다음\s*마일/.test(s)||/(다음|앞으로|예정).*(마일|일정|할)/.test(ls)){const up=[];TASKS.forEach(t=>{const n=nextMileObj(t);if(n)up.push(n);});up.sort((a,b)=>(a.y*12+a.m)-(b.y*12+b.m));return `<b>다가오는 마일스톤 Top 6</b>\n`+up.slice(0,6).map(u=>`• ${u.dstr} [${u.tid}] ${u.label}`).join('\n');}
-  if(/(전체|총).*(진척|진행|현황)|진척률/.test(ls)){const op=overallProgress();let st={done:0,prog:0,plan:0};TASKS.forEach(t=>{const c=taskStatusSummary(t);for(const k in c)st[k]+=c[k];});return `<b>전체 사업 진척률: ${op.pct}%</b>\n연도별: ${PROGRESS_YEARS.map(y=>`${y}년 ${pctText(yearProgress(y).pct)}`).join(' / ')}\n마일스톤 ${op.tot}개 중 ${op.done}개 완료\n(진행중 ${st.prog} · 예정 ${st.plan})\n목표별: `+goals.map(g=>`목표${g.id} ${pctText(goalProgress(g.id))}`).join(' / ');}
+  if(/(전체|총).*(진척|진행|현황)|진척률/.test(ls)){const op=overallProgress();let st={done:0,prog:0,plan:0};TASKS.forEach(t=>{const c=taskStatusSummary(t);for(const k in c)st[k]+=c[k];});return `<b>전체 사업 진척률: ${op.pct}%</b>\n연도별: ${progressYears().map(y=>`${yearLabel(y)} ${pctText(yearProgress(y).pct)}`).join(' / ')}\n마일스톤 ${op.tot}개 중 ${op.done}개 완료\n(진행중 ${st.prog} · 예정 ${st.plan})\n목표별: `+goals.map(g=>`목표${g.id} ${pctText(goalProgress(g.id))}`).join(' / ');}
   for(const tm of Object.keys(teams)){if(s.includes(tm)||ls.includes(shortTeam(tm).toLowerCase())){const tt=TASKS.filter(t=>t.team===tm);if(tt.length){let mi=0,dn=0;tt.forEach(t=>t.miles.forEach((m,i)=>{mi++;if(statusOf(t.id,i,m)==='done')dn++;}));return `<b>${tm}</b>\n담당 과제 ${tt.length}개: ${tt.map(t=>t.id).join(', ')}\n마일스톤 ${mi}개 중 ${dn}개 완료 (진척 ${Math.round(dn/mi*100)}%)\n`+tt.map(t=>`• ${t.id} ${t.title} — ${taskProgress(t)}%`).join('\n');}}}
   if(/(루닛|lunit|파운데이션|mou|산학연|국가사업)/.test(ls)){return `<b>산·학·연 / 루닛 관련 (과제 1-4)</b>\n• 2026.5 ㈜루닛-일산병원 AX 협력 MOU 체결\n• 환자안전기술개발사업·AI 신속상용화 지원사업 선정\n벤치마크: 루닛은 16B→32B 파운데이션 모델을 9개 병원+2제약사 컨소시엄으로 확산 중. '벤치마크' 탭 참고.`;}
   if(/(벤치|사례|타\s*병원|다른|경쟁|참고)/.test(ls)){return `<b>추천 벤치마크</b>\n• Cleveland Clinic — 앰비언트 문서화로 하루 14분 절감 (시간절감 KPI, 과제 1-3)\n• Mayo Clinic — 심전도 AI로 신규진단 32%↑ (실증형 KPI, 과제 2-3/3-3)\n• 서울대병원 — KMed.AI 소버린 의료 LLM\n'벤치마크' 탭에서 출처와 함께 8건 확인 가능.`;}
