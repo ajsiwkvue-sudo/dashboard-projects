@@ -6,7 +6,7 @@ const SUB={overview:'사업 전체 진척률과 오늘 할 세부과제를 한�
 // 상단바
 const top=document.createElement('header'); top.id='nhTop';
 top.innerHTML='<button class="nh-btn" id="nhMenu" type="button" aria-label="메뉴 열고 닫기">'+ic('menu')+'</button><span class="logo-plate"><img class="brand-logo" alt="국민건강보험 일산병원"></span><span class="sep"></span><span class="tool-name">AX 추진대시보드</span><span class="sp"></span>'+
- '<button class="nh-btn" id="nhPrint" type="button" aria-label="인쇄">'+ic('print')+'<span class="lb">인쇄</span></button><button class="nh-btn" id="nhTheme" type="button" aria-label="라이트·다크 전환"></button><button class="nh-btn" id="nhHelp" type="button" aria-label="사용법">'+ic('help')+'<span class="lb">사용법</span></button>';
+ '<button class="nh-btn" id="nhPrint" type="button" aria-label="인쇄">'+ic('print')+'<span class="lb">인쇄</span></button><button class="nh-btn" id="nhTheme" type="button" aria-label="라이트·다크 전환"></button>';
 document.body.prepend(top); top.querySelector('img').src='design/logo.svg';
 const chip=$('#userChip'); chip.className='nh-btn'; chip.setAttribute('aria-label','로그인 사용자'); top.appendChild(chip);
 const chipIcon=()=>{ if(!chip.querySelector('.i')){ const t=chip.textContent.trim(); chip.innerHTML=ic('user')+'<span class="lb"></span>'; chip.querySelector('.lb').id='userName'; chip.querySelector('.lb').textContent=t; } };
@@ -20,17 +20,14 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&side.classList.con
 // 상태바
 const st=document.createElement('footer'); st.id='nhStat'; st.appendChild($('#liveBadge'));
 st.insertAdjacentHTML('beforeend','<span class="sp"></span><span class="org">국민건강보험 일산병원 · AX 추진대시보드</span>'); document.body.appendChild(st);
-$('.side-foot').insertAdjacentHTML('beforeend','<div class="nh-priv">사업 진행 상황만 적는 도구입니다. <b>환자 정보는 입력하지 마세요.</b> 입력한 내용은 공용 DB에 저장됩니다.</div>');
 // 설정 화면
 const mf=JSON.parse($('#toolManifest').textContent), esc=s=>{const d=document.createElement('i');d.textContent=s;return d.innerHTML;};
 const tb=(h,r)=>'<div class="nh-scroll"><table class="nh-t"><thead><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+r.map(x=>'<tr>'+x.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 const v=document.createElement('section'); v.className='view'; v.id='v-settings';
-v.innerHTML='<div class="wrap"><div class="nh-vh"><h2>설정</h2><p class="nh-vs">이 도구가 다루는 값과 사용법을 봅니다.</p></div><div class="card"><h3>입출력 필드</h3><h4>입력</h4>'+tb(['항목','필드','입력하는 곳'],mf.input)+'<h4>출력</h4>'+tb(['항목','계산 기준','보이는 곳'],mf.output)+'</div>'+
- '<div class="card"><h3>사용 설명서</h3><ul><li>보기는 누구나 할 수 있고, 수정은 구글 로그인 뒤에 할 수 있습니다.</li><li>세부과제의 실제완료율을 고치면 개요, 진척 분석, 사업 타임라인의 진척률이 함께 바뀝니다.</li><li>마일스톤을 고치면 사업 타임라인의 단계별 진행률이 바뀝니다.</li><li>메뉴는 끌어서 순서를 바꿀 수 있습니다.</li><li>환자 정보는 입력하지 않습니다.</li></ul></div></div>';
+v.innerHTML='<div class="wrap"><div class="nh-vh"><h2>설정</h2><p class="nh-vs">이 도구가 다루는 값을 봅니다.</p></div><div class="card"><h3>입출력 필드</h3><h4>입력</h4>'+tb(['항목','필드','입력하는 곳'],mf.input)+'<h4>출력</h4>'+tb(['항목','계산 기준','보이는 곳'],mf.output)+'</div>'+'</div>';
 $('#mainScroll').appendChild(v);
-const tab=document.createElement('div'); tab.className='tab'; tab.dataset.t='settings'; tab.title='입출력 필드와 사용 설명서'; tab.textContent='설정'; $('#tabbar').appendChild(tab);
+const tab=document.createElement('div'); tab.className='tab'; tab.dataset.t='settings'; tab.title='입출력 필드'; tab.textContent='설정'; $('#tabbar').appendChild(tab);
 tab.onclick=()=>{ document.querySelectorAll('.tab,.view').forEach(x=>x.classList.remove('active')); tab.classList.add('active'); v.classList.add('active'); side.classList.remove('open'); scrollTo(0,0); };
-$('#nhHelp').onclick=()=>tab.click();
 // 다른 메뉴로 가면 설정 화면을 닫고, 메뉴 글자를 아이콘 + 이름으로 바꾼다
 document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('.tab'); if(t&&t!==tab){ v.classList.remove('active'); tab.classList.remove('active'); } },true);
 document.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('tab')){ e.preventDefault(); e.target.click(); } });
