@@ -1,6 +1,5 @@
 /* ── 확장 모듈 로더 ────────────────────────────────────────────────
-   ax_port.js 는 이 파일만 로드한다. 이후 추가되는 자기완결 모듈은 여기서 잇는다.
-   (ax_port.js 는 콘솔·편집잠금·감사로그가 얽혀 있어 수정 위험이 커 손대지 않는다) */
+   ax_port.js 는 이 파일만 로드한다. 이후 추가되는 자기완결 모듈은 여기서 잇는다. */
 (function(){
   ['ax_gantt.js','ax_tabs.js'].forEach(function(f){
     if([].slice.call(document.scripts).some(function(s){return (s.src||'').indexOf(f)>=0;})) return;
