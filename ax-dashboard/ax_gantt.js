@@ -2,8 +2,8 @@
  * ax_gantt.js — 목표 › 전략과제 › 세부계획 3단 롤업 간트
  * -------------------------------------------------------------------------
  * 사업 타임라인 탭의 기존 "전략과제 간트"(#gantt)를 대체한다.
- *   L1 목표(3)      : 소속 과제들의 최이른 시작 ~ 최늦은 종료, 진척=과제 평균
- *   L2 전략과제(12) : 소속 WBS 행의 최이른 시작 ~ 최늦은 종료, 진척=가중 롤업
+ *   L1 목표(3)      : 소속 과제들의 최이른 시작 ~ 최늦은 종료, 진척=세부계획이 있는 과제 평균
+ *   L2 전략과제(12) : 소속 WBS 행의 최이른 시작 ~ 최늦은 종료, 진척=세부과제 평균
  *   L3 세부계획     : 행 자체의 시작~종료, 진척=행 진행률
  * 날짜 축은 실제 WBS 데이터 범위에서 월 단위로 자동 생성한다.
  * index.html 은 건드리지 않는다 — window.renderGantt 를 래핑해 덮어쓴다.
@@ -152,12 +152,12 @@
       const hex=_goalHex(g);
       const mine=_tasks().filter(t=>String(t.goal)===String(g));
       if(!mine.length) return;
-      const gp=mine.length?Math.round(mine.reduce((s,t)=>s+_prog(t),0)/mine.length):0;
+      const gp=goalProgress(g);          // 세부계획이 있는 과제가 없으면 null
       const gOpen=OPEN['g'+g]!==false;   // 목표는 기본 펼침
       html+=`<div class="rg-r lv1"><div class="rg-l">
         <span class="rg-tg" data-tg="g${g}">${gOpen?'▾':'▸'}</span>
         <span class="rg-nm" style="color:${hex}">${esc(_goalName(g))}</span>
-        <span class="rg-pc">${gp}%</span></div>${bar(goalSpan(g),gp,hex)}</div>`;
+        <span class="rg-pc">${pctText(gp)}</span></div>${bar(goalSpan(g),gp||0,hex)}</div>`;
       if(!gOpen) return;
 
       mine.forEach(t=>{

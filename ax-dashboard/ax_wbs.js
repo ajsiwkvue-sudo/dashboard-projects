@@ -232,7 +232,7 @@
 
 /* =========================================================================
  * ⑥ 개요 탭 드릴다운을 진척분석 탭과 같은 "대과제 ▶ 세부과제" 형식으로
- *    개요의 완료/진행중/지연 카드는 세부과제만 평면으로 보여주고 있었다.
+ *    개요의 완료/진행중/예정 카드는 세부과제만 평면으로 보여주고 있었다.
  *    진척분석(openDeptList)과 동일한 행 구조·정렬로 맞춘다.
  *    집계 소스는 양쪽 모두 _wbsLeaves + wbsStatus 로 이미 동일하다.
  * =======================================================================*/
@@ -248,11 +248,11 @@
   function _tasks(){ try{ if(typeof TASKS!=='undefined')return TASKS; }catch(e){} return []; }
 
   function hierList(key){
-    var stKey={done:'완료',prog:'진행중',over:'지연'};
-    var lab={miles:'세부계획(WBS) 전체',done:'완료 세부계획',prog:'진행중 세부계획',over:'지연 세부계획'};
+    var stKey={done:['완료'],prog:['진행중'],plan:['예정','미착수']};
+    var lab={miles:'세부계획(WBS) 전체',done:'완료 세부계획',prog:'진행중 세부계획',plan:'예정 세부계획'};
     var all=[];
     _tasks().forEach(function(t){ _leaves(_cacheOf(t.id)).forEach(function(r){ all.push({r:r,tid:t.id,title:t.title}); }); });
-    var filt=(key==='miles')?all:all.filter(function(x){ return wbsStatus(x.r)===stKey[key]; });
+    var filt=(key==='miles')?all:all.filter(function(x){ return stKey[key].indexOf(wbsStatus(x.r))>=0; });
     // 대과제(전략과제) → 세부과제 번호 순으로 정렬해 계층이 눈에 들어오게 한다
     filt.sort(function(a,b){
       return a.tid.localeCompare(b.tid) ||
@@ -276,7 +276,7 @@
     if(typeof orig!=='function' || orig.__axHier) return;
     var w=function(key){
       // 목표·과제 카드는 원본 그대로 (계층 개념이 없다)
-      if(key!=='done' && key!=='prog' && key!=='over' && key!=='miles') return orig.apply(this,arguments);
+      if(key!=='done' && key!=='prog' && key!=='plan' && key!=='miles') return orig.apply(this,arguments);
       try{
         var o=hierList(key);
         if(typeof modalTask!=='undefined'){ try{ modalTask=null; }catch(e){} }
