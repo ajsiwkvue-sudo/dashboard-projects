@@ -1189,11 +1189,13 @@ function autoStatus(m){
 function statusRaw(tid,i,m){return overrides[mkey(tid,i)]||autoStatus(m);}
 function statusOf(tid,i,m){const s=statusRaw(tid,i,m);return s==='over'?'plan':s;}
 function setStatus(tid,i,st){const k=mkey(tid,i);overrides[k]=st;localStorage.setItem(STORE_KEY,JSON.stringify(overrides));pushState(k);}
-// ── 진척율: WBS 세부계획(가중 롤업) 기반. 세부계획 없으면 0%(미작성) ──
+// ── 진척율: WBS 세부과제의 단순평균. 세부계획 없으면 0%(미작성) ──
 function _wbsLeaves(rows){const seqs=rows.map(r=>_seqParts(r.seq).join('.'));return rows.filter((r,i)=>{const s=seqs[i];if(!s)return true;return !seqs.some((o,j)=>j!==i&&o&&o.indexOf(s+'.')===0);});}
 function taskHasWbs(t){return ((schedCache[t.id]||[]).length>0);}
-function taskProgress(t){const rows=schedCache[t.id]||[];if(!rows.length)return 0;const leaves=_wbsLeaves(rows);let sw=0,swp=0,n=0,sp=0;leaves.forEach(r=>{const w=+r.weight||0;const pr=Math.max(0,Math.min(100,+r.progress||0));if(w>0){sw+=w;swp+=w*pr;}n++;sp+=pr;});return sw>0?Math.round(swp/sw):(n?Math.round(sp/n):0);}
-function taskPlanned(t){const rows=schedCache[t.id]||[];if(!rows.length)return 0;const leaves=_wbsLeaves(rows);let sw=0,swp=0,n=0,sp=0;leaves.forEach(r=>{const w=+r.weight||0;const pl=plannedPct(r);if(w>0){sw+=w;swp+=w*pl;}n++;sp+=pl;});return sw>0?Math.round(swp/sw):(n?Math.round(sp/n):0);}
+function meanPct(rows,fn){return rows.length?Math.round(rows.reduce((s,r)=>s+fn(r),0)/rows.length):0;}
+function donePct(r){return Math.max(0,Math.min(100,+r.progress||0));}
+function taskProgress(t){return meanPct(_wbsLeaves(schedCache[t.id]||[]),donePct);}
+function taskPlanned(t){return meanPct(_wbsLeaves(schedCache[t.id]||[]),plannedPct);}
 function taskStatusSummary(t){const c={done:0,prog:0,plan:0};const rows=schedCache[t.id]||[];if(!rows.length)return c;_wbsLeaves(rows).forEach(r=>{const s=wbsStatus(r);c[s==='완료'?'done':s==='진행중'?'prog':'plan']++;});return c;}
 function progColor(p){return p>=1?'#6b7a8c':'#c2ccd6';}
 const STAT_LABEL={done:'완료',prog:'진행중',plan:'예정'};
@@ -1924,7 +1926,7 @@ function toggleGroup(ev,enc){if(ev){ev.stopPropagation();}const phase=decodeURIC
 let collapsedMids=new Set((()=>{try{return JSON.parse(localStorage.getItem('ax_wbs_midcollapsed')||'[]');}catch(_){return[];}})());
 function toggleMid(enc){const mk=decodeURIComponent(enc);const key=currentSchedTask+'|'+mk;if(collapsedMids.has(key))collapsedMids.delete(key);else collapsedMids.add(key);try{localStorage.setItem('ax_wbs_midcollapsed',JSON.stringify([...collapsedMids]));}catch(_){}renderSchedule(currentSchedTask);}
 function toggleAllGroups(){const rows=schedCache[currentSchedTask]||[];const phases=[...new Set(rows.map(r=>(r.phase||'').trim()||'(대과제 미지정)'))];const anyOpen=phases.some(p=>!collapsedPhases.has(currentSchedTask+'|'+p));phases.forEach(p=>{const k=currentSchedTask+'|'+p;if(anyOpen)collapsedPhases.add(k);else collapsedPhases.delete(k);});try{localStorage.setItem('ax_wbs_collapsed',JSON.stringify([...collapsedPhases]));}catch(_){}renderSchedule(currentSchedTask);}
-function phaseRollup(rows){let sw=0,swp=0,swpl=0,n=0,sp=0,spl=0,minS=null,maxE=null;rows.forEach(r=>{const w=+r.weight||0;const pr=Math.max(0,Math.min(100,+r.progress||0));const pl=plannedPct(r);if(w>0){sw+=w;swp+=w*pr;swpl+=w*pl;}n++;sp+=pr;spl+=pl;const s=_dparse(r.start_date),e=_dparse(r.end_date);if(s&&(!minS||s<minS))minS=s;if(e&&(!maxE||e>maxE))maxE=e;});const prog=sw>0?Math.round(swp/sw):(n?Math.round(sp/n):0);const planned=sw>0?Math.round(swpl/sw):(n?Math.round(spl/n):0);const iso=d=>d?`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`:'';return {weight:Math.round(sw*100)/100,prog,planned,diff:prog-planned,start:iso(minS),end:iso(maxE),dur:(minS&&maxE)?_bizDays(minS,maxE):0,count:rows.length};}
+function phaseRollup(rows){let minS=null,maxE=null;rows.forEach(r=>{const s=_dparse(r.start_date),e=_dparse(r.end_date);if(s&&(!minS||s<minS))minS=s;if(e&&(!maxE||e>maxE))maxE=e;});const prog=meanPct(rows,donePct),planned=meanPct(rows,plannedPct);const iso=d=>d?`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`:'';return {prog,planned,diff:prog-planned,start:iso(minS),end:iso(maxE),dur:(minS&&maxE)?_bizDays(minS,maxE):0,count:rows.length};}
 // ── WBS 엑셀 가져오기(임포트): 대과제/세부과제 2단, 소과제 드롭 ──
 let _wbsImportRows=null;
 function _loadSheetJS(){return new Promise((res,rej)=>{if(window.XLSX)return res();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>res();s.onerror=()=>rej(new Error('엑셀 파서 로드 실패'));document.head.appendChild(s);});}
@@ -1936,20 +1938,18 @@ function _parseWbsSheet(rows2d){
   let hdr=-1;for(let i=0;i<rows2d.length;i++){if(rows2d[i].some(c=>String(c||'').replace(/\s/g,'')==='시작일자')){hdr=i;break;}}
   if(hdr<0)return null;
   const norm=s=>String(s||'').replace(/\s/g,'');
-  const col={};rows2d[hdr].forEach((c,idx)=>{const v=norm(c);['시작일자','완료일자','실제완료율','진척률','진행률','가중치','Weight','담당자','산출물','선행작업','비고'].forEach(k=>{if(v===norm(k)&&col[k]==null)col[k]=idx;});});
-  const gW=r=>{const c=(col['가중치']!=null?col['가중치']:col['Weight']);return c!=null?_impNum(r[c]):null;};
+  const col={};rows2d[hdr].forEach((c,idx)=>{const v=norm(c);['시작일자','완료일자','실제완료율','진척률','진행률','담당자','산출물','선행작업','비고'].forEach(k=>{if(v===norm(k)&&col[k]==null)col[k]=idx;});});
   const gProg=r=>{const c=(col['실제완료율']!=null?col['실제완료율']:(col['진척률']!=null?col['진척률']:col['진행률']));return c!=null?_impNum(r[c]):null;};
-  const leaves=[];let curPhase=null,curPhaseW=null;
+  const leaves=[];let curPhase=null;
   for(let i=hdr+1;i<rows2d.length;i++){
     const r=rows2d[i];if(!r)continue;const p=_impParts(r[0]);if(!p.length)continue;
     let name=null;for(let c=1;c<6;c++){if(r[c]!=null&&String(r[c]).trim()){name=String(r[c]).trim();break;}}
     if(!name)continue;
-    if(p.length===1){curPhase=`${p[0]}. ${name}`;curPhaseW=gW(r);}
+    if(p.length===1){curPhase=`${p[0]}. ${name}`;}
     else if(p.length===2){
-      const w=gW(r);let gw=0;if(w!=null&&curPhaseW!=null)gw=Math.round(curPhaseW*w*100000)/100000;else if(w!=null)gw=w;
       const ow=(col['담당자']!=null&&r[col['담당자']])?String(r[col['담당자']]).trim():null;
       const del=(col['산출물']!=null&&r[col['산출물']])?String(r[col['산출물']]).trim():null;
-      leaves.push({phase:curPhase,seq:`${p[0]}.${p[1]}`,name,start:_impDate(r[col['시작일자']]),end:_impDate(r[col['완료일자']]),progress:Math.max(0,Math.min(100,Math.round(gProg(r)||0))),weight:gw,owner:ow,deliverable:del});
+      leaves.push({phase:curPhase,seq:`${p[0]}.${p[1]}`,name,start:_impDate(r[col['시작일자']]),end:_impDate(r[col['완료일자']]),progress:Math.max(0,Math.min(100,Math.round(gProg(r)||0))),owner:ow,deliverable:del});
     }
     // 3단(소과제) 이상은 드롭
   }
@@ -1976,13 +1976,12 @@ async function _onWbsFile(e){
 function _showWbsImportPreview(leaves){
   const t=TASKS.find(x=>x.id===currentSchedTask);
   const phases=[...new Set(leaves.map(l=>l.phase))];
-  const wsum=Math.round(leaves.reduce((s,l)=>s+(l.weight||0),0)*1000)/1000;
   const existing=(schedCache[currentSchedTask]||[]).length;
-  const rowsHtml=leaves.map(l=>`<tr><td>${escH(l.seq)}</td><td style="text-align:left">${escH(l.name)}</td><td>${l.start||'-'}</td><td>${l.end||'-'}</td><td>${l.weight||0}</td><td>${l.progress}%</td></tr>`).join('');
+  const rowsHtml=leaves.map(l=>`<tr><td>${escH(l.seq)}</td><td style="text-align:left">${escH(l.name)}</td><td>${l.start||'-'}</td><td>${l.end||'-'}</td><td>${l.progress}%</td></tr>`).join('');
   const html=`<div class="wbsimp-back" id="wbsImpBack"><div class="wbsimp">
     <div class="wbsimp-h">⬆ WBS 가져오기 — ${escH(t?t.title:currentSchedTask)}</div>
-    <div class="wbsimp-sum">대과제 <b>${phases.length}</b> · 세부과제 <b>${leaves.length}</b> · 가중치 합 <b>${wsum}</b>${existing?` · <span style="color:#c0492f">기존 ${existing}행은 교체됩니다</span>`:''}</div>
-    <div class="wbsimp-tbl"><table><thead><tr><th>번호</th><th>세부과제</th><th>시작</th><th>완료</th><th>가중치</th><th>실제</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>
+    <div class="wbsimp-sum">대과제 <b>${phases.length}</b> · 세부과제 <b>${leaves.length}</b>${existing?` · <span style="color:#c0492f">기존 ${existing}행은 교체됩니다</span>`:''}</div>
+    <div class="wbsimp-tbl"><table><thead><tr><th>번호</th><th>세부과제</th><th>시작</th><th>완료</th><th>실제</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>
     <div class="wbsimp-ft"><button class="wbsimp-cancel" onclick="_closeWbsImport()">취소</button><button class="wbsimp-ok" onclick="_applyWbsImport()">${existing?'교체 입력':'입력'}</button></div>
   </div></div>`;
   const d=document.createElement('div');d.id='wbsImpWrap';d.innerHTML=html;document.body.appendChild(d);
@@ -1994,7 +1993,7 @@ async function _applyWbsImport(){
   const tid=currentSchedTask;const leaves=_wbsImportRows;
   const oldRows=(schedCache[tid]||[]).map(r=>{const o=Object.assign({},r);delete o.created_at;delete o.updated_at;return o;});
   let so=0,lastPhase=null;
-  const ins=leaves.map(l=>{so+=10;const ph=(l.phase!==lastPhase)?l.phase:'';lastPhase=l.phase;return {task_id:tid,phase:ph||'',seq:l.seq,name:l.name,start_date:l.start,end_date:l.end,progress:l.progress||0,weight:l.weight||0,owner:l.owner||null,deliverable:l.deliverable||null,extra:{},fmt:{},sort_order:so,created_by:whoAmI(),updated_by:whoAmI()};});
+  const ins=leaves.map(l=>{so+=10;const ph=(l.phase!==lastPhase)?l.phase:'';lastPhase=l.phase;return {task_id:tid,phase:ph||'',seq:l.seq,name:l.name,start_date:l.start,end_date:l.end,progress:l.progress||0,owner:l.owner||null,deliverable:l.deliverable||null,extra:{},fmt:{},sort_order:so,created_by:whoAmI(),updated_by:whoAmI()};});
   try{
     const btn=document.querySelector('.wbsimp-ok');if(btn){btn.disabled=true;btn.textContent='입력 중…';}
     const {error:delErr}=await supa.from('ax_schedules').delete().eq('task_id',tid);if(delErr)throw delErr;
@@ -2156,7 +2155,7 @@ function plannedPct(r){
   
   return Math.round((passed / total) * 100);
 }
-function wbsRollup(rows){let sw=0,swp=0,swpl=0,n=0,sp=0;rows.forEach(r=>{const w=+r.weight||0;const pr=Math.max(0,Math.min(100,+r.progress||0));if(w>0){sw+=w;swp+=w*pr;swpl+=w*plannedPct(r);}n++;sp+=pr;});const prog=sw>0?Math.round(swp/sw):(n?Math.round(sp/n):0);const planned=sw>0?Math.round(swpl/sw):0;const spi=planned>0?(prog/planned).toFixed(2):'-';return {prog,planned,spi,weighted:sw>0,wsum:Math.round(sw)};}
+function wbsRollup(rows){const lv=_wbsLeaves(rows);const prog=meanPct(lv,donePct),planned=meanPct(lv,plannedPct);const spi=planned>0?(prog/planned).toFixed(2):'-';return {prog,planned,spi};}
 async function numBlur(id,f,el){let raw=el.value.replace(/[^0-9.]/g,'');let v=raw===''?0:parseFloat(raw);if(isNaN(v))v=0;if(f==='progress')v=Math.max(0,Math.min(100,Math.round(v)));if(f==='weight')v=Math.max(0,v);const row=(schedCache[currentSchedTask]||[]).find(x=>x.id===id);const cur=row?(+row[f]||0):0;el.value=v;if(v===cur){renderSchedule(currentSchedTask);return;}updateSchedField(id,f,v);}
 // WBS 셀: 폼컨트롤 대신 텍스트+클릭편집(비침 방지)
 async function numBlurCE(el){editingCell=false;myCell=null;updatePresence();let raw=el.innerText.replace(/[^0-9.]/g,'');let v=raw===''?0:parseFloat(raw);if(isNaN(v))v=0;const id=el.dataset.id,f=el.dataset.field;if(f==='progress')v=Math.max(0,Math.min(100,Math.round(v)));if(f==='weight')v=Math.max(0,v);const row=(schedCache[currentSchedTask]||[]).find(x=>x.id===id);const cur=row?(+row[f]||0):0;if(v===cur){el.innerText=cur;return;}el.innerText=v;updateSchedField(id,f,v);}
@@ -2287,9 +2286,9 @@ function renderSchedule(tid){
     <div class="sw-head" style="border-color:${gcol}">
       <div><div class="sw-title">${t.id}. ${t.title} <span style="font-size:.72rem;font-weight:700;color:var(--muted)">· WBS 세부실행계획</span></div><div class="sw-sub">담당 ${o.main||'-'}${o.sub?' · 부담당 '+o.sub:''} · 세부계획 ${viewRows.length!==rows.length?viewRows.length+'/'+rows.length:rows.length}건${authUser?' · 로그인: '+(authUser.name||authUser.email):''}</div></div>
       <div class="wbs-sum">
-        <div class="wbs-sum-top"><span class="wbs-sum-lbl">과제 진척율 (가중평균)</span><span class="wbs-sum-pct" style="color:${gcol}">${roll.prog}%</span></div>
+        <div class="wbs-sum-top"><span class="wbs-sum-lbl">과제 진척율 (세부과제 평균)</span><span class="wbs-sum-pct" style="color:${gcol}">${roll.prog}%</span></div>
         <div class="wbs-sum-bar"><i style="width:${roll.prog}%;background:${gcol}"></i></div>
-        <div class="wbs-sum-meta">계획 ${roll.planned}% · 가중치합 ${roll.wsum}${roll.weighted?'':' (가중치 미입력 → 단순평균)'}</div>
+        <div class="wbs-sum-meta">계획 ${roll.planned}%</div>
       </div>
       <button class="sw-close" onclick="closeSchedule()">×</button>
     </div>
@@ -2299,7 +2298,6 @@ function renderSchedule(tid){
       <div class="lg-body">
         <div class="lg-sec">세부과제 (각 행)</div>
         <div class="lg-grid">
-          <div><b>Weight</b>이 과제의 중요도(비중). 클수록 진척율에 더 반영</div>
           <div><b>작업일수</b>시작~완료까지 일하는 날 수(주말 제외)</div>
           <div><b>계획완료율</b>오늘까지 계획대로면 몇 %여야 하는지</div>
           <div><b>실제완료율</b>지금 실제로 몇 % 했는지</div>
@@ -2308,10 +2306,9 @@ function renderSchedule(tid){
         </div>
         <div class="lg-sec">대과제 (세부과제들을 묶은 합계 행)</div>
         <div class="lg-grid">
-          <div><b>Weight</b>세부과제 Weight를 모두 더한 값</div>
           <div><b>작업일수</b>가장 이른 시작 ~ 가장 늦은 완료까지 기간</div>
-          <div><b>계획완료율</b>세부과제 계획완료율의 평균 <span class="lg-f">(중요도 큰 과제를 더 반영한 평균)</span></div>
-          <div><b>실제완료율</b>세부과제 실제완료율의 평균 <span class="lg-f">(중요도 큰 과제를 더 반영한 평균)</span></div>
+          <div><b>계획완료율</b>세부과제 계획완료율의 평균</div>
+          <div><b>실제완료율</b>세부과제 실제완료율의 평균</div>
           <div><b>차이</b><span class="lg-f">실제완료율 − 계획완료율</span></div>
         </div>
       </div>
@@ -2512,7 +2509,7 @@ function updateOptimisticRollup(tid){
   const roll = wbsRollup(rows);
   const topPct = document.querySelector('.wbs-sum-pct'); if(topPct) topPct.textContent = roll.prog + '%';
   const topBar = document.querySelector('.wbs-sum-bar i'); if(topBar) topBar.style.width = roll.prog + '%';
-  const topMeta = document.querySelector('.wbs-sum-meta'); if(topMeta) topMeta.textContent = `계획 ${roll.planned}% · 가중치합 ${roll.wsum}${roll.weighted?'':' (가중치 미입력 → 단순평균)'}`;
+  const topMeta = document.querySelector('.wbs-sum-meta'); if(topMeta) topMeta.textContent = `계획 ${roll.planned}%`;
 }
 async function updateSchedField(id,f,value,skipUndo){
   const row=(schedCache[currentSchedTask]||[]).find(x=>x.id===id);
