@@ -1,7 +1,7 @@
 /* =========================================================================
  * ax_port.js — 본체(index.html)에 덧붙이는 공통 모듈
  * -------------------------------------------------------------------------
- * 로그인 확인 + 변경 기록(ax_audit), 산출물 보기 버튼, 성장 선순환 카드,
+ * 로그인 확인 + 변경 기록(ax_audit)과 변경 이력 창, 산출물 보기 버튼, 성장 선순환 카드,
  * AI 비서 버튼 배치, 확장 모듈 로더를 담당한다.
  * index.html 하단 <script src="ax_port.js"></script> + axPort.init() 호출.
  * ========================================================================= */
@@ -33,10 +33,49 @@ function isAuthed(){
 /* ==================== 변경 기록 ==================== */
 async function audit(action,target){ try{ await sb.from('ax_audit').insert({usr:currentUser(),action,target}); }catch(e){console.warn(e);} }
 
+/* ==================== 변경 이력 창 (AI 비서 버튼 옆 아이콘) ==================== */
+const _esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let _histRender=()=>{};
+function mountHistory(){
+  const ai=document.getElementById('agentFab');
+  if(!ai||document.getElementById('axHistBtn'))return;
+  const btn=document.createElement('button');
+  btn.id='axHistBtn'; btn.type='button'; btn.title='변경 이력';
+  btn.setAttribute('aria-label','변경 이력'); btn.setAttribute('aria-expanded','false'); btn.setAttribute('aria-controls','axHist');
+  btn.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3.5 2"/></svg>';
+  ai.parentNode.insertBefore(btn,ai);
+  const box=document.createElement('div');
+  box.id='axHist'; box.hidden=true; box.setAttribute('role','dialog'); box.setAttribute('aria-label','변경 이력');
+  box.innerHTML='<div class="hh"><b>변경 이력</b><button type="button" aria-label="닫기">×</button></div><div class="hb" tabindex="0"></div>';
+  document.body.appendChild(box);
+  const body=box.querySelector('.hb'), x=box.querySelector('.hh button');
+  const render=async()=>{
+    let res; try{ res=await sb.from('ax_audit').select('*').order('ts',{ascending:false}).limit(200); }catch(e){ res={error:e}; }
+    if(res.error){ body.innerHTML='<p class="he">변경 이력을 불러오지 못했습니다.</p>'; return; }
+    let day='';
+    body.innerHTML=(res.data||[]).map(e=>{
+      const t=new Date(e.ts), d=t.toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'});
+      const head=d===day?'':`<h4>${d}</h4>`; day=d;
+      return head+`<div class="hr"><time>${t.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false})}</time><span>${_esc(e.action)}${e.target?' · '+_esc(e.target):''}</span><em>${_esc(e.usr)}</em></div>`;
+    }).join('')||'<p class="he">변경 이력이 없습니다.</p>';
+  };
+  const show=on=>{
+    if(on===!box.hidden)return;
+    box.hidden=!on; btn.setAttribute('aria-expanded',String(on));
+    if(on){ body.innerHTML='<p class="he">불러오는 중</p>'; body.scrollTop=0; render(); x.focus(); }
+  };
+  btn.onclick=()=>show(box.hidden);
+  x.onclick=()=>{ show(false); btn.focus(); };
+  document.addEventListener('pointerdown',e=>{ if(!box.hidden&&!box.contains(e.target)&&!btn.contains(e.target))show(false); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!box.hidden){ e.stopPropagation(); show(false); btn.focus(); } },true);
+  _histRender=()=>{ if(!box.hidden)render(); };
+}
+
 /* ==================== 실시간 구독 ==================== */
 function subscribeAll(rerender){
   sb.channel('ax_port_ch')
     .on('postgres_changes',{event:'*',schema:'public',table:'ax_outputs'},rerender)
+    .on('postgres_changes',{event:'*',schema:'public',table:'ax_audit'},()=>_histRender())
     .subscribe();
 }
 
@@ -51,6 +90,29 @@ function injectAxStyles(){
   /* 모바일 : AI 비서 버튼을 상단 바 안에 넣어 본문을 가리지 않게 한다 */
   .topbar>#agentFab{position:static;flex:none;margin-left:auto;width:44px!important;min-width:44px!important;height:44px!important;font-size:1.25rem!important;box-shadow:none}
   .topbar>#agentFab:hover{transform:none}
+  /* 변경 이력 버튼과 창 */
+  #axHistBtn{position:fixed;right:84px;bottom:22px;z-index:9998;width:52px;height:52px;padding:0;border-radius:50%;border:1px solid var(--border);background:var(--card);color:var(--primary);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 20px rgba(18,38,58,.18);transition:transform .2s}
+  #axHistBtn:hover{transform:translateY(-2px)}
+  #axHistBtn[aria-expanded="true"]{background:var(--soft)}
+  #axHistBtn:focus-visible,#axHist button:focus-visible,#axHist .hb:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+  #axHist .hb:focus-visible{outline-offset:-2px}
+  .topbar>#axHistBtn{position:static;flex:none;margin-left:auto;width:44px;height:44px;box-shadow:none}
+  .topbar>#axHistBtn:hover{transform:none}
+  .topbar>#axHistBtn+#agentFab{margin-left:0}
+  body.axa-fs-on #axHistBtn,body.axa-fs-on #axHist{display:none}
+  body.axa-dr-on #axHistBtn{visibility:hidden}
+  #axHist{position:fixed;right:22px;bottom:86px;z-index:9998;width:400px;max-width:calc(100vw - 24px);max-height:min(560px,calc(100vh - 110px));background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.28);display:flex;flex-direction:column;overflow:hidden}
+  #axHist[hidden]{display:none}
+  #axHist .hh{display:flex;justify-content:space-between;align-items:center;padding:10px 10px 10px 16px;border-bottom:1px solid var(--border);font-size:1rem}
+  #axHist .hh button{width:32px;height:32px;border:0;border-radius:8px;background:none;color:var(--text);font-size:1.3rem;line-height:1;cursor:pointer}
+  #axHist .hh button:hover{background:var(--soft)}
+  #axHist .hb{overflow-y:auto;overscroll-behavior:contain;padding:0 16px 12px}
+  #axHist h4{position:sticky;top:0;background:var(--card);padding:12px 0 4px;font-size:.8rem;font-weight:700}
+  #axHist .hr{display:grid;grid-template-columns:44px 1fr auto;gap:8px;padding:5px 0;font-size:.86rem;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+  #axHist .hr time{font-variant-numeric:tabular-nums;opacity:.75}
+  #axHist .hr em{font-style:normal;opacity:.75;white-space:nowrap}
+  #axHist .he{padding:20px 0;text-align:center;font-size:.86rem}
+  @media(max-width:640px){#axHist{top:72px;bottom:auto;right:12px;max-height:calc(100vh - 96px)}}
   #axGrowthCard{font-family:'Noto Sans KR',sans-serif}
   #axGrowthCard .eyebrow{font-size:.72rem;font-weight:800;letter-spacing:.08em;color:#0e8c86;text-transform:uppercase;margin-bottom:4px}
   #axGrowthCard h2{font-size:1.12rem;margin:0 0 8px;color:#12263a}
@@ -91,11 +153,11 @@ function styleFabs(){
   if(ai){ const n=[...ai.childNodes].find(c=>c.nodeType===3 && c.nodeValue.trim()); if(n) n.nodeValue='💬'; else if(!ai.querySelector('.ax-bubble')){ const s=document.createElement('span'); s.className='ax-bubble'; s.textContent='💬'; ai.insertBefore(s,ai.firstChild); } }
 }
 function placeFab(){
-  const ai=document.getElementById('agentFab'); if(!ai)return;
+  const ai=document.getElementById('agentFab'), hist=document.getElementById('axHistBtn'); if(!ai)return;
   const mq=window.matchMedia('(max-width:640px)');
   const move=()=>{
     const home=(mq.matches&&document.querySelector('.topbar'))||document.body;
-    if(ai.parentNode!==home)home.appendChild(ai);
+    if(ai.parentNode!==home){ if(hist)home.appendChild(hist); home.appendChild(ai); }
   };
   move(); mq.addEventListener('change',move);
 }
@@ -154,6 +216,7 @@ async function axPortInit(hooks){
     wrapHostMutations();
     wrapRenderScheduleForPanel();
     injectAxStyles();
+    mountHistory();
     placeFab();
     styleFabs(); setTimeout(styleFabs,1500);
     _loadScript('growth_cycle.js').then(mountGrowthCycle).catch(e=>console.warn('[growth]',e && e.message||e));
