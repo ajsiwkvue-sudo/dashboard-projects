@@ -203,6 +203,8 @@ window.axPort = { init:axPortInit, audit };
 (function(){
   if([].slice.call(document.scripts).some(function(s){return (s.src||'').indexOf('ax_arch.js')>=0;})) return;
   var s=document.createElement('script'); s.src='ax_arch.js';
+  // 개정 구조도는 ax_arch.js 의 데이터를 쓰므로 그 다음에 불러온다
+  s.onload=function(){ var v=document.createElement('script'); v.src='ax_arch_v2.js'; v.onerror=function(){ console.warn('[ax] ax_arch_v2.js 로드 실패'); }; document.head.appendChild(v); };
   s.onerror=function(){ console.warn('[ax] ax_arch.js 로드 실패'); };
   document.head.appendChild(s);
 })();
