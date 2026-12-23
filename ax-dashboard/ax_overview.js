@@ -231,17 +231,6 @@
     w.__axBars=true; window.drawGoalChart=w;
   }
 
-  /* ── 전체 진척률 범례를 간결 형식으로 ── */
-  function updateLegend(){
-    try{
-      var leg=document.getElementById('ovLegend'); if(!leg) return;
-      var totLeaf=0, done=0, plan=0;
-      TASKS_().forEach(function(t){ leaves_(CACHE_()[t.id]||[]).forEach(function(r){ totLeaf++; var s=''; try{s=wbsStatus(r);}catch(e){} if(s==='완료')done++; else if(s!=='진행중')plan++; }); });
-      var inRange=collect().length;
-      leg.innerHTML='오늘 일정 '+inRange+'건 · 완료 '+done+' · 예정 '+plan+' · 세부과제 '+totLeaf+'개';
-    }catch(e){ console.warn('[ax-ov] legend',e&&e.message); }
-  }
-
   /* ── 전략과제 갤러리 카드 컴팩트화(상태 점을 진척률 줄로 이동) ── */
   function installCompactGallery(){
     if(typeof window.renderGallery!=='function' || window.renderGallery.__axCompact) return;
@@ -291,7 +280,7 @@
     renderList();
     installGoalBars();
     try{ window.drawGoalChart(); }catch(e){}
-    updateLegend();
+
     syncHeight();
   }
 
