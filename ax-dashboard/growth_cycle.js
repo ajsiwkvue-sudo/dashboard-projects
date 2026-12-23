@@ -284,7 +284,7 @@ function _cycDetailHTML(i){
     <div class="cy-bar" style="--c:${g.hex}">
       <span class="cy-tr"><i style="width:${pct}%"></i></span><span class="cy-pct">${pct}%</span>
     </div>
-    <button class="cy-btn" data-open="${_cycEsc(t.id)}">세부계획 ${n}건 열기 →</button>
+    <button class="cy-btn" data-open="${_cycEsc(t.id)}">세부과제 ${n}건 열기 →</button>
     <button class="cy-back">← 12단계 전체</button>`;
 }
 

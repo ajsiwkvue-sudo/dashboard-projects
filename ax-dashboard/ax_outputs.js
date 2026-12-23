@@ -336,7 +336,7 @@
 
     view.innerHTML=`<div class="wrap">
       <h2 style="margin:0 0 4px">📦 산출물 · KPI</h2>
-      <p class="op-hint">사업계획서에 정의된 산출물입니다. <b>세부과제 산출물</b>의 이름은 세부계획(WBS)의 산출물 열이 원본이라 그곳에서 고치면 여기도 함께 바뀝니다.
+      <p class="op-hint">사업계획서에 정의된 산출물입니다. <b>세부과제 산출물</b>의 이름은 세부과제(WBS)의 산출물 열이 원본이라 그곳에서 고치면 여기도 함께 바뀝니다.
       전략별 <b>산출물 등록률</b>은 상태를 <b>완료</b>로 바꾼 건수 기준이며, 일정 진척률과는 다른 지표입니다.
       기대산출물은 ＋ 버튼으로 직접 추가·수정할 수 있습니다.</p>
       <div class="op-sum">
@@ -358,13 +358,13 @@
           <div class="mp" title="세부과제 산출물 중 상태가 '완료'인 비율입니다. 일정 진척률과는 다릅니다.">
             <span class="mb"><i style="width:${st.pct}%"></i></span>
             <span class="mv">${st.done}/${st.total}</span></div>
-          <div class="mm">산출물 등록률 ${st.pct}% · ${esc(t.team||'-')} · 세부계획 ${n}건</div></div></div>
+          <div class="mm">산출물 등록률 ${st.pct}% · ${esc(t.team||'-')} · 세부과제 ${n}건</div></div></div>
       <div class="swc"><div class="swh">기대 산출물<i>${mid.length}</i>
           <button class="gadd" data-act="gadd" data-t="${esc(t.id)}" title="기대산출물 추가">＋</button></div>
         ${mid.length?mid.map(r=>midCard(r)).join(''):'<div class="none">등록된 기대산출물이 없습니다.</div>'}</div>
       <div class="swc"><div class="swh">세부과제 산출물<i>${mic.length}</i></div>
         ${mic.length?`<div class="scroll">${mic.map(r=>micCard(r)).join('')}</div>`
-                    :'<div class="none">세부계획에 산출물이 기재되지 않았습니다.</div>'}</div>
+                    :'<div class="none">세부과제에 산출물이 기재되지 않았습니다.</div>'}</div>
     </div>`;
   }
 

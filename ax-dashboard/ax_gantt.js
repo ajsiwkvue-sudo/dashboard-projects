@@ -152,7 +152,7 @@
       const hex=_goalHex(g);
       const mine=_tasks().filter(t=>String(t.goal)===String(g));
       if(!mine.length) return;
-      const gp=goalProgress(g);          // 세부계획이 있는 과제가 없으면 null
+      const gp=goalProgress(g);          // 세부과제가 있는 과제가 없으면 null
       const gOpen=OPEN['g'+g]!==false;   // 목표는 기본 펼침
       html+=`<div class="rg-r lv1"><div class="rg-l">
         <span class="rg-tg" data-tg="g${g}">${gOpen?'▾':'▸'}</span>
@@ -167,7 +167,7 @@
           <span class="rg-nm">${esc(t.id)} ${esc(t.title)}</span>
           <span class="rg-pc">${tp}%</span></div>${bar(taskSpan(t),tp,hex)}</div>`;
         if(!tOpen) return;
-        if(!rows.length){ html+=`<div class="rg-empty">세부계획 없음</div>`; return; }
+        if(!rows.length){ html+=`<div class="rg-empty">세부과제 없음</div>`; return; }
         rows.slice().sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)).forEach(r=>{
           const p=Math.max(0,Math.min(100,+r.progress||0));
           html+=`<div class="rg-r lv3 click" data-open="${esc(t.id)}"><div class="rg-l">
@@ -180,11 +180,11 @@
       html+=`<div class="rg-sec"></div>`;
     });
 
-    const head=`<div class="rg-h"><div class="rg-hl">목표 › 전략과제 › 세부계획</div>
+    const head=`<div class="rg-h"><div class="rg-hl">목표 › 전략과제 › 세부과제</div>
       <div class="rg-hm">${ax.months.map(m=>`<span>${String(m.getFullYear()).slice(2)}.${String(m.getMonth()+1).padStart(2,'0')}</span>`).join('')}</div></div>`;
 
     box.innerHTML=`<div class="rg-in" style="--lw:min(46%,340px)">${head}${html}
-      <div class="rg-cap">막대=계획 기간 · 진한 부분=진척률 · 빨간선=오늘 · ▸를 눌러 펼치고, 과제·세부계획을 클릭하면 세부계획 화면이 열립니다.</div></div>`;
+      <div class="rg-cap">막대=계획 기간 · 진한 부분=진척률 · 빨간선=오늘 · ▸를 눌러 펼치고, 과제·세부과제를 클릭하면 세부과제 화면이 열립니다.</div></div>`;
   }
 
   /* ── 이벤트 (컨테이너가 매번 갈아끼워지므로 document 위임) ── */
