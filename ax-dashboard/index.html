@@ -1595,7 +1595,8 @@ function phaseStats(){
 }
 // 단계별 표(주요 목표·핵심 마일스톤·활동) 숨기기. 개인 화면 설정이라 브라우저에만 저장
 const PM_HIDE_KEY='ax_phase_matrix_hidden';
-let pmHidden=false;try{pmHidden=localStorage.getItem(PM_HIDE_KEY)==='1';}catch(_){}
+// 한 화면 보기(넓은 화면)에서는 표와 간트가 같은 자리를 번갈아 쓰므로, 고른 적이 없으면 간트부터 보여 준다
+let pmHidden=matchMedia('(min-width:1240px) and (min-height:700px)').matches;try{const v=localStorage.getItem(PM_HIDE_KEY);if(v!==null)pmHidden=v==='1';}catch(_){}
 function applyPhaseMatrix(){
   document.getElementById('phaseMatrix').hidden=pmHidden;
   const b=document.getElementById('pmToggle');
