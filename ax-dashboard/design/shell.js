@@ -2,7 +2,7 @@
 'use strict';
 const $=s=>document.querySelector(s), ic=n=>'<svg class="i" aria-hidden="true"><use href="#i-'+n+'"/></svg>';
 const IC={overview:'dash',route:'route',tasks:'list',analytics:'chart',ops:'note',bench:'build',outputs:'box',arch:'net',settings:'set'};
-const SUB={overview:'사업 전체 진척률과 오늘 할 세부과제를 한눈에 봅니다.',tasks:'12개 전략과제를 갤러리, 표, 보드로 봅니다. 보드에서는 끌어서 상태를 바꿉니다.',analytics:'부서별 담당 과제와 세부과제 진척을 봅니다.',route:'사업 단계와 핵심목표별 간트를 봅니다.',bench:'다른 병원과 기업의 AX 사례를 봅니다.'};
+const SUB={tasks:'12개 전략과제를 갤러리, 표, 보드로 봅니다. 보드에서는 끌어서 상태를 바꿉니다.',analytics:'부서별 담당 과제와 세부과제 진척을 봅니다.',route:'사업 단계와 핵심목표별 간트를 봅니다.',bench:'다른 병원과 기업의 AX 사례를 봅니다.'};
 // 상단바
 const top=document.createElement('header'); top.id='nhTop';
 top.innerHTML='<button class="nh-btn" id="nhMenu" type="button" aria-label="메뉴 열고 닫기">'+ic('menu')+'</button><span class="logo-plate"><img class="brand-logo" alt="국민건강보험 일산병원"></span><span class="sep"></span><span class="tool-name">AX 추진대시보드</span><span class="sp"></span>'+
@@ -33,7 +33,7 @@ document.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.ta
 const cur=()=>document.querySelectorAll('#tabbar .tab').forEach(t=>{ if(!t.querySelector('.ic')){ const n=t.textContent.trim().replace(/^[^\w가-힣]+/,''); t.innerHTML='<span class="ic">'+ic(IC[t.dataset.t]||'dash')+'</span><span class="lb"></span>'; t.querySelector('.lb').textContent=n; t.tabIndex=0; t.setAttribute('role','button'); } const on=t.classList.contains('active'); if(on!==(t.getAttribute('aria-current')==='page')) on?t.setAttribute('aria-current','page'):t.removeAttribute('aria-current'); });
 cur(); new MutationObserver(cur).observe($('#tabbar'),{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 // 화면 제목과 설명
-$('#v-overview .wrap').insertAdjacentHTML('afterbegin','<div class="nh-vh"><h2>개요</h2><p class="nh-vs" style="margin-bottom:0">'+SUB.overview+'</p></div>');
+$('#v-overview').setAttribute('aria-label','개요');
 ['tasks','analytics','route','bench'].forEach(k=>{ const t=document.querySelector('#v-'+k+' .sec-title'); if(t){ const h=t.querySelector('.hint'); if(h)h.remove(); t.insertAdjacentHTML('afterend','<p class="nh-vs">'+SUB[k]+'</p>'); } });
 const fab=()=>{ const f=$('#agentFab'); if(f&&!f.querySelector('.i')) f.insertAdjacentHTML('afterbegin',ic('chat')); const home=matchMedia('(max-width:640px)').matches?top:document.body; if(f&&f.parentNode!==home){ home.append($('#axHistBtn')||'',f); } };
 const names={fGoal:'핵심목표 고르기',fTeam:'담당팀 고르기',fOwner:'담당자 고르기',fStatus:'상태 고르기',rGoal:'핵심목표 고르기',bmCat:'분류 고르기',axTodoFilter:'담당자 고르기'};
