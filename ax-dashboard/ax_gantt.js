@@ -33,7 +33,7 @@
   }
   function _goalHex(g){
     const G=_G(g);
-    return (G&&G.hex)||['','#3d5a98','#0e8c86','#c1791d'][g]||'#3d5a98';
+    return (G&&G.hex)||['','#003D94','#0e8c86','#c1791d'][g]||'#003D94';
   }
   function _goalName(g){
     const G=_G(g);
@@ -86,24 +86,24 @@
     #gantt.rg .rg-in{min-width:720px}
     #gantt.rg .rg-h{display:grid;grid-template-columns:var(--lw) 1fr;align-items:end;
       position:sticky;top:0;z-index:3;background:var(--card);padding-bottom:5px}
-    #gantt.rg .rg-hl{font-size:.72rem;font-weight:800;color:var(--muted);padding-left:4px}
+    #gantt.rg .rg-hl{font-size:12px;font-weight:700;color:var(--muted);padding-left:4px}
     #gantt.rg .rg-hm{display:flex;border-bottom:1px solid var(--border)}
-    #gantt.rg .rg-hm span{flex:1;text-align:center;font-size:.68rem;font-weight:700;color:var(--muted);
+    #gantt.rg .rg-hm span{flex:1;text-align:center;font-size:12px;font-weight:700;color:var(--muted);
       border-left:1px solid var(--border);padding-bottom:3px}
     #gantt.rg .rg-hm span:first-child{border-left:0}
     #gantt.rg .rg-r{display:grid;grid-template-columns:var(--lw) 1fr;align-items:center;
       min-height:26px;border-radius:6px}
-    #gantt.rg .rg-r:hover{background:rgba(61,90,152,.05)}
+    #gantt.rg .rg-r:hover{background:rgba(0,61,148,.05)}
     #gantt.rg .rg-l{display:flex;align-items:center;gap:5px;min-width:0;padding:2px 6px 2px 4px;cursor:default}
     #gantt.rg .rg-r.click .rg-l{cursor:pointer}
-    #gantt.rg .rg-tg{width:13px;flex:0 0 13px;text-align:center;font-size:.6rem;color:var(--muted);
+    #gantt.rg .rg-tg{width:13px;flex:0 0 13px;text-align:center;font-size:12px;color:var(--muted);
       cursor:pointer;user-select:none}
     #gantt.rg .rg-nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    #gantt.rg .rg-pc{font-size:.68rem;font-weight:800;color:var(--muted);
+    #gantt.rg .rg-pc{font-size:12px;font-weight:700;color:var(--muted);
       font-variant-numeric:tabular-nums;flex:0 0 auto}
-    #gantt.rg .lv1 .rg-nm{font-size:.82rem;font-weight:800;color:var(--text)}
-    #gantt.rg .lv2 .rg-nm{font-size:.78rem;font-weight:700;color:var(--text)}
-    #gantt.rg .lv3 .rg-nm{font-size:.72rem;font-weight:500;color:var(--muted)}
+    #gantt.rg .lv1 .rg-nm{font-size:14px;font-weight:700;color:var(--text)}
+    #gantt.rg .lv2 .rg-nm{font-size:12px;font-weight:700;color:var(--text)}
+    #gantt.rg .lv3 .rg-nm{font-size:12px;font-weight:400;color:var(--muted)}
     #gantt.rg .lv2 .rg-l{padding-left:14px}
     #gantt.rg .lv3 .rg-l{padding-left:30px}
     #gantt.rg .rg-t{position:relative;height:100%;min-height:26px}
@@ -116,10 +116,10 @@
     #gantt.rg .rg-f{position:absolute;top:50%;transform:translateY(-50%);height:11px;border-radius:6px;
       background:var(--c);min-width:2px}
     #gantt.rg .lv1 .rg-f{height:14px}
-    #gantt.rg .rg-now{position:absolute;top:0;bottom:0;width:2px;background:#e24b4a;opacity:.65;z-index:2}
+    #gantt.rg .rg-now{position:absolute;top:0;bottom:0;width:2px;background:var(--color-error);opacity:.65;z-index:2}
     #gantt.rg .rg-sec{height:7px}
-    #gantt.rg .rg-empty{font-size:.72rem;color:var(--muted);padding:2px 0 2px 30px}
-    #gantt.rg .rg-cap{font-size:.7rem;color:var(--muted);margin-top:8px}`;
+    #gantt.rg .rg-empty{font-size:12px;color:var(--muted);padding:2px 0 2px 30px}
+    #gantt.rg .rg-cap{font-size:12px;color:var(--muted);margin-top:8px}`;
     document.head.appendChild(st);
   }
 

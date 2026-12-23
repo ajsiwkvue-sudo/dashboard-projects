@@ -27,7 +27,7 @@
     st.textContent=[
       '#axTopRow{display:grid;grid-template-columns:minmax(360px,440px) 1fr;gap:12px;margin-bottom:14px;align-items:stretch}',
       '#axTopRow .vision-hero{margin-bottom:0;padding:16px 22px}',
-      '#axTopRow .vision-hero .vh-txt{font-size:1.1rem;line-height:1.3}',
+      '#axTopRow .vision-hero .vh-txt{font-size:17px;line-height:1.3}',
       '#axTopRow #kpiGrid{margin-bottom:0;align-self:center;grid-template-columns:repeat(6,minmax(0,1fr))}',
       '@media(max-width:1200px){#axTopRow #kpiGrid{grid-template-columns:repeat(3,1fr)}}',
       '#axMainRow{display:grid;grid-template-columns:320px 1fr;gap:14px;align-items:start}',
@@ -36,22 +36,22 @@
       '#axMetricsRow{display:grid;grid-template-columns:1fr 1fr;gap:16px}',
       '#axMetricsRow>.card{margin:0 !important;min-width:0}',
       '#axTodo{display:flex;flex-direction:column;min-height:0}',
-      '#axTodo .ax-td-h{font-size:1rem;font-weight:800;display:flex;align-items:center;gap:6px}',
-      '#axTodo .ax-td-sub{font-size:.72rem;color:var(--muted);margin:3px 0 8px}',
-      '#axTodo select{width:100%;font-size:.82rem;padding:7px 9px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);margin-bottom:8px;font-family:inherit}',
-      '#axTodo .ax-td-cnt{font-size:.72rem;color:var(--muted);margin-bottom:8px}',
+      '#axTodo .ax-td-h{font-size:16px;font-weight:700;display:flex;align-items:center;gap:6px}',
+      '#axTodo .ax-td-sub{font-size:12px;color:var(--muted);margin:3px 0 8px}',
+      '#axTodo select{width:100%;font-size:14px;padding:7px 9px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);margin-bottom:8px;font-family:inherit}',
+      '#axTodo .ax-td-cnt{font-size:12px;color:var(--muted);margin-bottom:8px}',
       '#axTodo .ax-td-list{overflow-y:auto;flex:1;min-height:0;padding-right:4px}',
-      '.ax-grp{border-left:3px solid #3d5a98;padding-left:9px;margin-bottom:12px}',
-      '.ax-grp.g1{border-color:#3d5a98}.ax-grp.g2{border-color:#0e8c86}.ax-grp.g3{border-color:#c1791d}',
-      '.ax-grp .ax-tt{font-size:.8rem;font-weight:700}',
-      '.ax-grp .ax-ph{font-size:.72rem;color:var(--muted);margin:4px 0 1px}',
-      '.ax-it{font-size:.78rem;padding:3px 2px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start;cursor:pointer;border-radius:6px}',
-      '.ax-it:hover{background:rgba(61,90,152,.07)}',
+      '.ax-grp{border-left:3px solid var(--color-primary);padding-left:9px;margin-bottom:12px}',
+      '.ax-grp.g1{border-color:var(--color-primary)}.ax-grp.g2{border-color:#0e8c86}.ax-grp.g3{border-color:#c1791d}',
+      '.ax-grp .ax-tt{font-size:14px;font-weight:700}',
+      '.ax-grp .ax-ph{font-size:12px;color:var(--muted);margin:4px 0 1px}',
+      '.ax-it{font-size:12px;padding:3px 2px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start;cursor:pointer;border-radius:6px}',
+      '.ax-it:hover{background:rgba(0,61,148,.07)}',
       '.ax-it .ax-nm{min-width:0}',
-      '.ax-it .ax-dd{font-size:.72rem;font-weight:700;white-space:nowrap;padding-top:1px}',
-      '.ax-it .ax-dd.urg{color:#c0492f}.ax-it .ax-dd.soon{color:#d98324}.ax-it .ax-dd.far{color:var(--muted)}.ax-it .ax-dd.done{color:#2e8b57}',
+      '.ax-it .ax-dd{font-size:12px;font-weight:700;white-space:nowrap;padding-top:1px}',
+      '.ax-it .ax-dd.urg{color:var(--color-error)}.ax-it .ax-dd.soon{color:var(--color-warning-text)}.ax-it .ax-dd.far{color:var(--muted)}.ax-it .ax-dd.done{color:var(--color-success)}',
       '.ax-it.done .ax-nm{color:var(--muted);text-decoration:line-through}',
-      '.ax-td-empty{font-size:.8rem;color:var(--muted);padding:8px 2px}',
+      '.ax-td-empty{font-size:14px;color:var(--muted);padding:8px 2px}',
       '#mainScroll>.footer{display:none !important}',
       '.nz-card .nz-cover{height:14px !important}',
       '.nz-card .nz-cbody{padding:11px 13px 12px !important}',
@@ -63,10 +63,10 @@
       '.ax-goalcard .chart-box{flex:1;display:flex}',
       '.ax-goalbars{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-around;gap:12px;padding:6px 0}',
       '.ax-goalbars .ax-gr{display:flex;align-items:center;gap:11px}',
-      '.ax-goalbars .ax-gl{width:118px;font-size:.82rem;color:var(--muted);flex-shrink:0}',
+      '.ax-goalbars .ax-gl{width:118px;font-size:14px;color:var(--muted);flex-shrink:0}',
       '.ax-goalbars .ax-gt{flex:1;height:22px;background:rgba(120,132,150,.16);border-radius:6px;overflow:hidden}',
       '.ax-goalbars .ax-gf{display:block;height:100%;border-radius:6px}',
-      '.ax-goalbars .ax-gp{width:44px;text-align:right;font-weight:800;font-size:.86rem}',
+      '.ax-goalbars .ax-gp{width:44px;text-align:right;font-weight:700;font-size:14px}',
       '@media(max-width:900px){#axTopRow{grid-template-columns:1fr}#axMainRow{grid-template-columns:1fr}#axMetricsRow{grid-template-columns:1fr}#axTodo{max-height:60vh}}'
     ].join('\n');
     document.head.appendChild(st);
@@ -153,7 +153,7 @@
   function buildTodoShell(){
     var d=document.createElement('div'); d.id='axTodo'; d.className='card';
     d.innerHTML=
-      '<div class="ax-td-h">📅 오늘 일정 세부과제</div>'+
+      '<div class="ax-td-h">오늘 일정 세부과제</div>'+
       '<div class="ax-td-sub" id="axTodoSub"></div>'+
       '<select id="axTodoFilter"><option value="">담당자 전체</option></select>'+
       '<div class="ax-td-cnt" id="axTodoCnt"></div>'+
@@ -223,7 +223,7 @@
         var bars=box.querySelector('.ax-goalbars');
         if(!bars){ bars=document.createElement('div'); bars.className='ax-goalbars'; box.appendChild(bars); }
         var gs=(typeof goals!=='undefined')?goals:[];
-        var colors=['#3d5a98','#0e8c86','#c1791d'];
+        var colors=['#003D94','#0e8c86','#c1791d'];
         bars.innerHTML=gs.map(function(g,i){
           var p=goalProgress(g.id);   // 세부과제가 있는 과제가 없으면 null
           return '<div class="ax-gr"><span class="ax-gl">목표'+g.id+' '+esc(g.axis)+'</span>'+

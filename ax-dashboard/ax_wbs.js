@@ -3,7 +3,7 @@
  * -------------------------------------------------------------------------
  * index.html 은 건드리지 않고 런타임에 얹는다.
  *  ① 패널 폭 확대 (가로를 더 넓게)
- *  ② "📅 일정만" 버튼 — 날짜 중심 열만 남기고 나머지 열을 임시로 숨김
+ *  ② "일정만" 버튼 — 날짜 중심 열만 남기고 나머지 열을 임시로 숨김
  *     (저장된 열 설정 schedCfg 는 건드리지 않는다. 버튼 토글로만 동작)
  *  ③ 대과제 라벨 전용 드래그 핸들 — 그룹 헤더를 잡고 끌면 그 대과제의
  *     세부과제 전체가 통째로 이동. (행 번호칸 드래그 = 세부과제 하나만 이동)
@@ -33,7 +33,7 @@
       '.sw-overlay,#swOverlay{padding:10px!important}',
       '#axDateOnlyBtn.on{background:#0e8c86!important;color:#fff!important;border-color:#0e8c86!important}',
       '.sw-table tr.wbs-grp .ax-ghandle{display:inline-flex;align-items:center;gap:3px;cursor:grab;user-select:none;',
-      '  font-size:.68rem;font-weight:800;line-height:1;margin-right:7px;padding:2px 7px;border-radius:11px;',
+      '  font-size:12px;font-weight:700;line-height:1;margin-right:7px;padding:2px 7px;border-radius:11px;',
       '  color:#7a5c00;background:#fbe6a8;border:1px solid #e6c766;vertical-align:middle}',
       '.sw-table tr.wbs-grp .ax-ghandle:hover{background:#f5d97a;color:#5c4500}',
       '.sw-table tr.wbs-grp .ax-ghandle:active{cursor:grabbing}',
@@ -198,7 +198,7 @@
   /* ── 일정만 버튼을 리본에 심는다 ── */
   function mountBtn(){
     const rb=document.querySelector('#swPanel .sw-ribbon'); if(!rb || rb.querySelector('#axDateOnlyBtn'))return;
-    const b=document.createElement('button'); b.id='axDateOnlyBtn'; b.className='rb-ib'; b.textContent='📅 일정만';
+    const b=document.createElement('button'); b.id='axDateOnlyBtn'; b.className='rb-ib'; b.textContent='일정만';
     b.title='날짜 중심 열만 보기 (가중치·차이·담당·산출물 등 임시 숨김)';
     b.onclick=function(){ window.__wbsDateOnly=!window.__wbsDateOnly; b.classList.toggle('on',window.__wbsDateOnly); _render(); };
     // 접기/펼치기 버튼 근처에 놓는다
@@ -238,9 +238,9 @@
  * =======================================================================*/
 (function(){
   'use strict';
-  var S_TOP='color:var(--muted); font-size:.8rem; font-weight:700;';
-  var S_ARR='color:var(--border); margin:0 5px; font-size:.7rem;';
-  var S_LEAF='font-weight:800;';
+  var S_TOP='color:var(--muted); font-size:14px; font-weight:700;';
+  var S_ARR='color:var(--border); margin:0 5px; font-size:12px;';
+  var S_LEAF='font-weight:700;';
   function _esc(s){ try{ if(typeof escH==='function')return escH(s); }catch(e){}
     return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
   function _leaves(rows){ try{ if(typeof _wbsLeaves==='function')return _wbsLeaves(rows||[]); }catch(e){} return []; }
@@ -280,6 +280,7 @@
       try{
         var o=hierList(key);
         if(typeof modalTask!=='undefined'){ try{ modalTask=null; }catch(e){} }
+        if(typeof listReopen!=='undefined') listReopen=function(){ w(key); };
         document.getElementById('modal').innerHTML=
           '<div class="mh"><div class="mt">'+o.title+'</div><button class="close" onclick="closeModal()">×</button></div>'+
           '<div class="hint" style="margin:2px 0 10px">항목을 클릭하면 해당 전략과제의 세부과제로 이동합니다.</div>'+
@@ -336,7 +337,7 @@
     if(!pf || document.getElementById('axPhaseNote')) return;
     var note=document.createElement('div');
     note.id='axPhaseNote';
-    note.style.cssText='font-size:.72rem;color:var(--muted);margin:2px 0 8px;line-height:1.5';
+    note.style.cssText='font-size:12px;color:var(--muted);margin:2px 0 8px;line-height:1.5';
     note.textContent='※ 아래 단계별 진행률은 로드맵 단계(마일스톤 날짜) 기준입니다. 세부과제 기준 진척률은 개요의 전체 사업 진척률에서 볼 수 있습니다.';
     pf.parentElement.insertBefore(note, pf);
   }

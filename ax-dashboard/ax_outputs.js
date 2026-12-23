@@ -48,12 +48,12 @@
  *   ① 전략과제 기대산출물 : ax_outputs(kind='goal') 가 원본 — 이 화면에서 추가·수정·삭제한다.
  *      (예전에는 index.html 의 TASKS[].outcome 하드코딩이었고, DB로 이관했다)
  *   ② 세부과제 산출물     : ax_schedules.deliverable 이 원본 — 이름은 세부계획에서만 고친다.
- *      ax_outputs 는 그 행의 상태·파일·링크만 보관하고, 이름은 표시에 쓰지 않는다.
+ *      ax_outputs 는 그 행의 파일·링크만 보관하고, 이름은 표시에 쓰지 않는다.
  *      따라서 세부계획에서 산출물명을 바꾸면 이 탭도 즉시 따라간다(사본 불일치 없음).
  * 저장은 ax_outputs 한 테이블. kind='goal'(task_id+idx) / 'sched'(sched_id) 로 구분.
  *
- * 지표: 전략별 "산출물 등록률" = 세부과제 산출물 중 status='완료' 인 비율.
- *   담당자가 상태를 직접 '완료'로 바꿔야 집계된다(파일 첨부만으로는 오르지 않는다).
+ * 지표: 전략별 "산출물 등록률" = 세부과제 산출물 중 파일이나 링크가 올라온 비율.
+ *   예정·진행중·완료 같은 상태는 두지 않는다. DB 의 status 열은 화면에서 읽지 않는다.
  *   이는 일정 진척률(taskProgress)과 별개의 지표다 — 혼동 주의.
  * 수량형 기대산출물(예: "AI Agent 30종")은 목표/실적을 입력해 진행률을 직접 트래킹한다.
  * index.html 은 건드리지 않는다 — 탭·뷰를 런타임에 주입한다.
@@ -103,7 +103,7 @@
 
   /* ── 정의된 산출물 목록(두 층) ──
    *  기대산출물(goal) : ax_outputs 가 원본. (예전엔 TASKS[].outcome 하드코딩이었다)
-   *  세부과제 산출물(sched) : ax_schedules.deliverable 이 원본. ax_outputs 는 첨부·상태만 보관.
+   *  세부과제 산출물(sched) : ax_schedules.deliverable 이 원본. ax_outputs 는 첨부만 보관.
    *    → 이름은 항상 세부계획에서 읽는다. ax_outputs.text 는 표시에 쓰지 않는다. */
   function rows(){
     const out=[];
@@ -156,12 +156,12 @@
     }catch(e){ console.warn('[outputs] delGoal:',e&&e.message); toast('삭제 실패: '+(e&&e.message||'')); }
   }
 
-  /* ── 등록 판정: 상태가 '완료' 여야 등록으로 센다 ── */
-  function isDone(r){ const s=OUT[r.key]||{}; return s.status==='완료'; }
+  /* ── 등록 판정: 파일이나 링크가 있으면 등록으로 센다 ── */
+  function hasAttach(r){ const s=OUT[r.key]||{}; return !!(s.file_path||s.link); }
   /* 전략과제별 산출물 등록률 (세부과제 산출물 기준) */
   function laneStat(tid, list){
     const mic=list.filter(r=>r.task_id===tid && r.kind==='sched');
-    const dn=mic.filter(isDone).length;
+    const dn=mic.filter(hasAttach).length;
     return {done:dn, total:mic.length, pct: mic.length?Math.round(dn/mic.length*100):0};
   }
 
@@ -216,19 +216,19 @@
     st.textContent=`
     #v-outputs .op-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
     #v-outputs .op-kpi{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
-    #v-outputs .op-kpi b{display:block;font-size:1.5rem;font-weight:800;color:var(--text);line-height:1.1;font-variant-numeric:tabular-nums}
-    #v-outputs .op-kpi span{font-size:.74rem;color:var(--muted)}
-    #v-outputs .op-hint{font-size:.78rem;color:var(--muted);margin-bottom:14px;line-height:1.6}
+    #v-outputs .op-kpi b{display:block;font-size:24px;font-weight:700;color:var(--text);line-height:1.1;font-variant-numeric:tabular-nums}
+    #v-outputs .op-kpi span{font-size:12px;color:var(--muted)}
+    #v-outputs .op-hint{font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.6}
 
     /* 목표 그룹 */
     #v-outputs .gz{margin-bottom:14px}
     #v-outputs .gz-h{display:flex;align-items:center;gap:9px;padding:9px 12px;cursor:pointer;
       background:var(--card);border:1px solid var(--border);border-left:4px solid var(--c);border-radius:10px}
-    #v-outputs .gz-h:hover{background:rgba(61,90,152,.04)}
-    #v-outputs .gz-tg{font-size:.66rem;color:var(--muted);width:12px;text-align:center}
-    #v-outputs .gz-n{flex:1;min-width:0;font-size:.88rem;font-weight:800;color:var(--c);
+    #v-outputs .gz-h:hover{background:rgba(0,61,148,.04)}
+    #v-outputs .gz-tg{font-size:12px;color:var(--muted);width:12px;text-align:center}
+    #v-outputs .gz-n{flex:1;min-width:0;font-size:14px;font-weight:700;color:var(--c);
       overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    #v-outputs .gz-c{font-size:.74rem;color:var(--muted);font-variant-numeric:tabular-nums}
+    #v-outputs .gz-c{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
     #v-outputs .gz-b{display:none;margin-top:12px}
     #v-outputs .gz.open .gz-b{display:block}
 
@@ -236,67 +236,57 @@
     #v-outputs .sw{display:grid;grid-template-columns:1fr 1.2fr 1.5fr;gap:16px;background:var(--bg);
       padding:14px;border-radius:12px;border:1px solid var(--border);margin-bottom:12px}
     #v-outputs .swc{display:flex;flex-direction:column;gap:9px;min-width:0}
-    #v-outputs .swh{font-size:.7rem;font-weight:800;color:var(--muted);letter-spacing:.04em}
+    #v-outputs .swh{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.04em}
     #v-outputs .swh i{font-style:normal;background:var(--border);color:var(--text);padding:1px 6px;
-      border-radius:9px;font-size:.66rem;margin-left:4px;font-variant-numeric:tabular-nums}
+      border-radius:9px;font-size:12px;margin-left:4px;font-variant-numeric:tabular-nums}
     #v-outputs .swh .gadd{float:right;background:var(--bg);border:1px solid var(--border);border-radius:6px;
-      width:20px;height:20px;line-height:1;cursor:pointer;color:var(--muted);font-weight:800;padding:0}
+      width:20px;height:20px;line-height:1;cursor:pointer;color:var(--muted);font-weight:700;padding:0}
     #v-outputs .swh .gadd:hover{border-color:var(--c);color:var(--c);background:var(--card)}
     #v-outputs .gops{display:none;gap:4px;margin-top:6px}
     #v-outputs .jc:hover .gops{display:flex}
-    #v-outputs .mn{font-size:.82rem;font-weight:700;color:var(--text);line-height:1.45;flex:1;min-width:0;word-break:break-word}
-    #v-outputs .stsel{border-radius:20px;border:1px solid transparent;padding:2px 6px;font-size:.68rem;
-      font-weight:800;cursor:pointer;flex-shrink:0;-webkit-appearance:none;appearance:none;text-align:center}
-    #v-outputs .stsel.plan{background:rgba(31,99,198,.12);color:var(--plan)}
-    #v-outputs .stsel.prog{background:rgba(217,131,36,.12);color:var(--warning)}
-    #v-outputs .stsel.done{background:rgba(29,158,117,.14);color:#0e8c86}
-    #v-outputs .stsel:hover{border-color:var(--c)}
+    #v-outputs .mn{font-size:14px;font-weight:700;color:var(--text);line-height:1.45;flex:1;min-width:0;word-break:break-word}
     #v-outputs .jc{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px;
       box-shadow:0 1px 3px rgba(0,0,0,.04);transition:box-shadow .18s,border-color .18s}
-    #v-outputs .jc:hover{box-shadow:0 4px 12px rgba(61,90,152,.10);border-color:var(--c)}
-    #v-outputs .mc .mt{font-size:.92rem;font-weight:800;color:var(--text);line-height:1.4;margin-bottom:11px}
+    #v-outputs .jc:hover{box-shadow:0 4px 12px rgba(0,61,148,.10);border-color:var(--c)}
+    #v-outputs .mc .mt{font-size:15px;font-weight:700;color:var(--text);line-height:1.4;margin-bottom:11px}
     #v-outputs .mc .mp{display:flex;align-items:center;gap:8px}
     #v-outputs .mc .mb{flex:1;height:8px;background:var(--track);border-radius:4px;overflow:hidden}
     #v-outputs .mc .mb i{display:block;height:100%;background:var(--c);border-radius:4px}
-    #v-outputs .mc .mv{font-size:.78rem;font-weight:800;color:var(--c);font-variant-numeric:tabular-nums}
-    #v-outputs .mc .mm{font-size:.7rem;color:var(--muted);margin-top:8px}
+    #v-outputs .mc .mv{font-size:12px;font-weight:700;color:var(--c);font-variant-numeric:tabular-nums}
+    #v-outputs .mc .mm{font-size:12px;color:var(--muted);margin-top:8px}
 
-    #v-outputs .cl{display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:.83rem;
+    #v-outputs .cl{display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:14px;
       font-weight:700;line-height:1.4;color:var(--text)}
     #v-outputs .cl input{margin-top:3px;accent-color:var(--c);cursor:pointer;flex:0 0 auto}
     #v-outputs .num{display:flex;align-items:center;gap:5px;margin:9px 0 0 21px}
     #v-outputs .num input{width:46px;padding:3px 5px;border:1px solid var(--border);border-radius:5px;
-      background:var(--bg);color:var(--text);font-family:inherit;font-size:.75rem;text-align:right;
+      background:var(--bg);color:var(--text);font-family:inherit;font-size:12px;text-align:right;
       font-variant-numeric:tabular-nums}
-    #v-outputs .num em{font-style:normal;font-size:.71rem;color:var(--muted)}
-    #v-outputs .num b{margin-left:auto;font-size:.75rem;font-weight:800;color:var(--c)}
+    #v-outputs .num em{font-style:normal;font-size:12px;color:var(--muted)}
+    #v-outputs .num b{margin-left:auto;font-size:12px;font-weight:700;color:var(--c)}
 
     #v-outputs .scroll{display:flex;flex-direction:column;gap:9px;max-height:290px;overflow-y:auto;
       padding-right:4px;overscroll-behavior:contain}
     #v-outputs .scroll::-webkit-scrollbar{width:5px}
     #v-outputs .scroll::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
     #v-outputs .sh{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:5px}
-    #v-outputs .sd{font-size:.73rem;color:var(--muted);margin:0 0 9px 21px;line-height:1.45}
+    #v-outputs .sd{font-size:12px;color:var(--muted);margin:0 0 9px 21px;line-height:1.45}
     #v-outputs .sf{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-left:21px;
       padding-top:8px;border-top:1px dashed var(--border)}
-    #v-outputs .due{font-size:.69rem;color:var(--muted);font-weight:700;white-space:nowrap}
+    #v-outputs .due{font-size:12px;color:var(--muted);font-weight:700;white-space:nowrap}
     #v-outputs .acts{display:flex;gap:5px}
     #v-outputs .bs{background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:3px 8px;
-      font-size:.69rem;font-weight:700;color:var(--text);cursor:pointer;transition:.15s;font-family:inherit;white-space:nowrap}
+      font-size:12px;font-weight:700;color:var(--text);cursor:pointer;transition:.15s;font-family:inherit;white-space:nowrap}
     #v-outputs .bs:hover{background:var(--c);color:#fff;border-color:var(--c)}
     #v-outputs .bs.on{border-color:var(--c);color:var(--c)}
     #v-outputs .grp{display:inline-flex;gap:0}
     #v-outputs .grp .bs{border-radius:0}
     #v-outputs .grp .bs:first-child{border-radius:5px 0 0 5px}
     #v-outputs .grp .bs:last-child{border-radius:0 5px 5px 0;border-left:none}
-    #v-outputs .grp .bs.mini{padding:3px 5px;font-size:.66rem;border-left:none}
-    #v-outputs .bs.mini.del:hover{background:var(--danger);border-color:var(--danger);color:#fff}
+    #v-outputs .grp .bs.mini{padding:3px 5px;font-size:12px;border-left:none}
+    #v-outputs .bs.mini.del:hover{background:var(--danger);border-color:var(--danger);color:var(--color-on-primary)}
     #v-outputs .jc .sf{flex-wrap:wrap}
-    #v-outputs .bg{font-size:.64rem;padding:2px 6px;border-radius:4px;font-weight:800;white-space:nowrap;flex:0 0 auto}
-    #v-outputs .bg.plan{background:rgba(31,99,198,.12);color:var(--plan)}
-    #v-outputs .bg.prog{background:rgba(217,131,36,.12);color:var(--warning)}
-    #v-outputs .bg.done{background:rgba(29,158,117,.14);color:#0e8c86}
-    #v-outputs .none{font-size:.74rem;color:var(--muted);padding:10px 2px}
+    #v-outputs .none{font-size:12px;color:var(--muted);padding:10px 2px}
 
     @media(max-width:1024px){
       #v-outputs .sw{grid-template-columns:1fr}
@@ -310,8 +300,8 @@
     const view=document.getElementById('v-outputs'); if(!view) return;
     const list=rows();
     const micAll=list.filter(r=>r.kind==='sched');
-    const done=micAll.filter(isDone).length;
-    const files=list.filter(r=>(OUT[r.key]||{}).file_path||(OUT[r.key]||{}).link).length;
+    const done=micAll.filter(hasAttach).length;
+    const files=list.filter(hasAttach).length;
     const goals=list.filter(r=>r.kind==='goal').length;
     // 닫힘은 '0' 으로 표시한다. 예전엔 빈 문자열이라 ||'1' 에 걸려 목표1이 다시 열렸다(접기 불가 버그).
     if(view.dataset.g===undefined || view.dataset.g==='') view.dataset.g='1';
@@ -320,11 +310,11 @@
     const zones=[1,2,3].map(g=>{
       let G={}; try{ if(typeof GOALS!=='undefined' && GOALS && GOALS['G'+g]) G=GOALS['G'+g]; }catch(e){}
       if(!G.name) G=(window.GOALS&&window.GOALS['G'+g])||{};
-      const hex=G.hex||['','#3d5a98','#0e8c86','#c1791d'][g];
+      const hex=G.hex||['','#003D94','#0e8c86','#c1791d'][g];
       const mine=_tasks().filter(t=>String(t.goal)===String(g));
       if(!mine.length) return '';
       const all=list.filter(r=>mine.some(t=>t.id===r.task_id) && r.kind==='sched');
-      const dn=all.filter(isDone).length;
+      const dn=all.filter(hasAttach).length;
       const op=String(openG)===String(g)?' open':'';
       return `<div class="gz${op}" data-g="${g}" style="--c:${hex}">
         <div class="gz-h"><span class="gz-tg">${op?'▾':'▸'}</span>
@@ -334,15 +324,15 @@
     }).join('');
 
     view.innerHTML=`<div class="wrap">
-      <div class="sec-title">📦 산출물</div>
+      <div class="sec-title">산출물</div>
       <p class="op-hint">사업계획서에 정의된 산출물입니다. <b>세부과제 산출물</b>의 이름은 세부과제(WBS)의 산출물 열이 원본이라 그곳에서 고치면 여기도 함께 바뀝니다.
-      전략별 <b>산출물 등록률</b>은 상태를 <b>완료</b>로 바꾼 건수 기준이며, 일정 진척률과는 다른 지표입니다.
+      전략별 <b>산출물 등록률</b>은 파일이나 링크가 올라온 건수 기준이며, 일정 진척률과는 다른 지표입니다.
       기대산출물은 ＋ 버튼으로 직접 추가·수정할 수 있습니다.</p>
       <div class="op-sum">
-        <div class="op-kpi"><b>${done}/${micAll.length}</b><span>산출물 등록(완료)</span></div>
+        <div class="op-kpi"><b>${done}/${micAll.length}</b><span>세부과제 산출물 등록</span></div>
         <div class="op-kpi"><b>${goals}</b><span>전략과제 기대산출물</span></div>
         <div class="op-kpi"><b>${list.length-goals}</b><span>세부과제 산출물</span></div>
-        <div class="op-kpi"><b>${files}</b><span>파일·링크 등록</span></div>
+        <div class="op-kpi"><b>${files}</b><span>파일·링크 등록(기대산출물 포함)</span></div>
       </div>${zones}</div>`;
   }
 
@@ -354,7 +344,7 @@
     return `<div class="sw" data-t="${esc(t.id)}" style="--c:${hex}">
       <div class="swc"><div class="swh">전략 개요</div>
         <div class="jc mc"><div class="mt">${esc(t.id)} ${esc(t.title)}</div>
-          <div class="mp" title="세부과제 산출물 중 상태가 '완료'인 비율입니다. 일정 진척률과는 다릅니다.">
+          <div class="mp" title="세부과제 산출물 중 파일이나 링크가 올라온 비율입니다. 일정 진척률과는 다릅니다.">
             <span class="mb"><i style="width:${st.pct}%"></i></span>
             <span class="mv">${st.done}/${st.total}</span></div>
           <div class="mm">산출물 등록률 ${st.pct}% · ${esc(t.team||'-')} · 세부과제 ${n}건</div></div></div>
@@ -368,17 +358,17 @@
   }
 
   /* ── 첨부(파일·링크) 조작 버튼 — 기대산출물·세부과제 산출물이 함께 쓴다 ──
-   *  올린 뒤에도 교체(🔄)·삭제(✕)가 가능해야 한다. 예전엔 열기만 됐다. */
+   *  올린 뒤에도 교체()·삭제(✕)가 가능해야 한다. 예전엔 열기만 됐다. */
   function attachBtns(r){
     const s=OUT[r.key]||{}, k=esc(r.key), fn=esc(s.file_name||'');
     const file = s.file_path
-      ? '<span class="grp"><button class="bs on" data-act="open" data-k="'+k+'" title="'+(fn||'첨부파일 열기')+'">📎 파일</button>'
-        +'<button class="bs mini" data-act="refile" data-k="'+k+'" title="다른 파일로 교체">🔄</button>'
+      ? '<span class="grp"><button class="bs on" data-act="open" data-k="'+k+'" title="'+(fn||'첨부파일 열기')+'">파일</button>'
+        +'<button class="bs mini" data-act="refile" data-k="'+k+'" title="다른 파일로 교체"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg></button>'
         +'<button class="bs mini del" data-act="delfile" data-k="'+k+'" title="첨부파일 삭제">✕</button></span>'
       : '<button class="bs" data-act="up" data-k="'+k+'">＋파일</button>';
     const link = s.link
-      ? '<span class="grp"><button class="bs on" data-act="openlink" data-k="'+k+'" title="'+esc(s.link)+'">🔗 링크</button>'
-        +'<button class="bs mini" data-act="link" data-k="'+k+'" title="링크 수정">✎</button>'
+      ? '<span class="grp"><button class="bs on" data-act="openlink" data-k="'+k+'" title="'+esc(s.link)+'">링크</button>'
+        +'<button class="bs mini" data-act="link" data-k="'+k+'" title="링크 수정"><svg class="i" aria-hidden="true"><use href="#i-edit"/></svg></button>'
         +'<button class="bs mini del" data-act="dellink" data-k="'+k+'" title="링크 삭제">✕</button></span>'
       : '<button class="bs" data-act="link" data-k="'+k+'">＋링크</button>';
     return file+link;
@@ -395,8 +385,8 @@
     const pct=pctOf(r,s);
     return `<div class="jc"><label class="cl"><input type="checkbox" data-act="done" data-k="${esc(r.key)}"
         ${s.done?'checked':''} ${numeric?'disabled title="수량 입력으로 자동 판정"':''}><span>${esc(r.text)}</span></label>
-      <div class="gops"><button class="bs" data-act="gedit" data-k="${esc(r.key)}" title="이름 수정">✎</button>
-        <button class="bs" data-act="gdel" data-k="${esc(r.key)}" title="삭제">🗑</button></div>
+      <div class="gops"><button class="bs" data-act="gedit" data-k="${esc(r.key)}" title="이름 수정"><svg class="i" aria-hidden="true"><use href="#i-edit"/></svg></button>
+        <button class="bs" data-act="gdel" data-k="${esc(r.key)}" title="삭제"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg></button></div>
       ${numeric?`<div class="num"><input data-act="cur" data-k="${esc(r.key)}" value="${cur}"><em>/</em>
         <input data-act="tg" data-k="${esc(r.key)}" value="${tg}"><em>${esc(unit)}</em><b>${pct}%</b></div>`:''}
       <div class="sf"><div class="acts">${attachBtns(r)}</div></div></div>`;
@@ -404,14 +394,8 @@
 
   function micCard(r){
     const s=OUT[r.key]||{};
-    // 상태는 담당자가 직접 지정한다(등록 판정 기준). 미지정이면 '예정'.
-    const cs=s.status||'예정';
-    const st = cs==='완료'?['done','완료'] : cs==='진행중'?['prog','진행중'] : ['plan','예정'];
     return `<div class="jc">
-      <div class="sh"><span class="mn">${esc(r.text)}</span>
-        <select class="stsel ${st[0]}" data-act="status" data-k="${esc(r.key)}" title="산출물 상태 — '완료'로 바꾸면 등록률에 반영됩니다">
-          ${['예정','진행중','완료'].map(o=>`<option ${o===cs?'selected':''}>${o}</option>`).join('')}
-        </select></div>
+      <div class="sh"><span class="mn">${esc(r.text)}</span></div>
       ${r.sub?`<div class="sd">${esc(r.sub)}</div>`:''}
       <div class="sf"><span class="due">${r.due?'~'+esc(r.due):'기한 미정'}</span>
         <div class="acts">${attachBtns(r)}</div></div></div>`;
@@ -427,7 +411,7 @@
 
       // 기대산출물 추가는 대상 행이 없으므로 먼저 처리한다
       if(act==='gadd'){
-        if(!_authed()){ toast('🔐 구글 로그인 후 추가할 수 있어요.'); return; }
+        if(!_authed()){ toast('구글 로그인 후 추가할 수 있어요.'); return; }
         const tid=b.dataset.t;
         const v=prompt('추가할 기대산출물 이름'); if(v===null) return;
         const txt=v.trim(); if(!txt) return;
@@ -437,19 +421,19 @@
       const r=rows().find(x=>x.key===key); if(!r) return;
       const s=OUT[key]||{};
       if(act==='gedit'){
-        if(!_authed()){ toast('🔐 구글 로그인 후 수정할 수 있어요.'); return; }
+        if(!_authed()){ toast('구글 로그인 후 수정할 수 있어요.'); return; }
         const v=prompt('기대산출물 이름 수정', r.text); if(v===null) return;
         const txt=v.trim(); if(!txt||txt===r.text) return;
         await save(r,{text:txt}); return;
       }
       if(act==='gdel'){
-        if(!_authed()){ toast('🔐 구글 로그인 후 삭제할 수 있어요.'); return; }
+        if(!_authed()){ toast('구글 로그인 후 삭제할 수 있어요.'); return; }
         if(!confirm('이 기대산출물을 삭제할까요?\n\n'+r.text)) return;
         await delGoal(r); return;
       }
       if(act==='done'){ await save(r,{done:b.checked, status:b.checked?'완료':'예정'}); return; }
       if(act==='link'){
-        if(!_authed()){ toast('🔐 구글 로그인 후 편집할 수 있어요.'); return; }
+        if(!_authed()){ toast('구글 로그인 후 편집할 수 있어요.'); return; }
         const v=prompt('파일서버 경로 또는 URL', s.link||''); if(v===null) return;
         await save(r,{link:v.trim()}); return;
       }
@@ -461,7 +445,7 @@
         return;
       }
       if(act==='dellink'){
-        if(!_authed()){ toast('🔐 구글 로그인 후 삭제할 수 있어요.'); return; }
+        if(!_authed()){ toast('구글 로그인 후 삭제할 수 있어요.'); return; }
         if(!confirm('링크를 삭제할까요?\n\n'+s.link)) return;
         await save(r,{link:null}); toast('링크를 삭제했어요.'); return;
       }
@@ -472,7 +456,7 @@
         }catch(err){ toast('파일 열기 실패'); } return;
       }
       if(act==='delfile'){
-        if(!_authed()){ toast('🔐 구글 로그인 후 삭제할 수 있어요.'); return; }
+        if(!_authed()){ toast('구글 로그인 후 삭제할 수 있어요.'); return; }
         if(!s.file_path) return;
         if(!confirm('첨부파일을 삭제할까요?\n\n'+(s.file_name||s.file_path))) return;
         const sb=_sb(); if(!sb) return;
@@ -485,7 +469,7 @@
         return;
       }
       if(act==='up' || act==='refile'){
-        if(!_authed()){ toast('🔐 구글 로그인 후 첨부할 수 있어요.'); return; }
+        if(!_authed()){ toast('구글 로그인 후 첨부할 수 있어요.'); return; }
         const oldPath = (act==='refile') ? s.file_path : null;
         const inp=document.createElement('input'); inp.type='file';
         inp.onchange=async()=>{
@@ -506,14 +490,6 @@
       }
     });
     view.addEventListener('change',async e=>{
-      const sel=e.target.closest('select[data-act="status"]');
-      if(sel){
-        const r=rows().find(x=>x.key===sel.dataset.k); if(!r) return;
-        if(!_authed()){ toast('🔐 구글 로그인 후 변경할 수 있어요.'); render(); return; }
-        const v=sel.value;
-        await save(r,{status:v, done:(v==='완료')});
-        return;
-      }
       const i=e.target.closest('input[data-act="cur"],input[data-act="tg"]'); if(!i) return;
       const r=rows().find(x=>x.key===i.dataset.k); if(!r) return;
       const box=i.closest('.num');
@@ -535,7 +511,7 @@
     const tab=document.createElement('div');
     tab.className='tab'; tab.dataset.t='outputs';
     tab.title='사업계획서에 정의된 기대산출물·세부과제 산출물을 한 곳에서 관리';
-    tab.textContent='📦 산출물';
+    tab.textContent='산출물';
     nav.appendChild(tab);
 
     const view=document.createElement('div');

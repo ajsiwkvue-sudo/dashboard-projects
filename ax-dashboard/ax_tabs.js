@@ -40,10 +40,10 @@
     st.textContent=[
       'nav.tabs .tab{cursor:pointer}',
       'nav.tabs .tab.ax-tdrag{opacity:.45}',
-      'nav.tabs .tab.ax-tover{box-shadow:inset 3px 0 0 var(--primary,#3d5a98)}',
-      'nav.tabs .tab.ax-tover-r{box-shadow:inset -3px 0 0 var(--primary,#3d5a98)}',
+      'nav.tabs .tab.ax-tover{box-shadow:inset 3px 0 0 var(--primary,var(--color-primary))}',
+      'nav.tabs .tab.ax-tover-r{box-shadow:inset -3px 0 0 var(--primary,var(--color-primary))}',
       '#axTabReset{margin-left:8px;background:none;border:1px dashed var(--border);color:var(--muted);',
-      '  border-radius:6px;font-size:.66rem;padding:2px 7px;cursor:pointer;font-family:inherit}',
+      '  border-radius:6px;font-size:12px;padding:2px 7px;cursor:pointer;font-family:inherit}',
       '#axTabReset:hover{color:var(--text);border-style:solid}'
     ].join('\n');
     document.head.appendChild(st);
