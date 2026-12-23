@@ -16,7 +16,7 @@
 <style>
 :root{
   --primary:#3d5a98; --primary-light:#4f6bab; --accent:#0e8c86; --accent2:#6c4bd8;
-  --success:#2e8b57; --warning:#d98324; --danger:#c0492f; --gray:#6c7d8e;
+  --success:#2e8b57; --warning:#d98324; --danger:#c0492f; --plan:#1f63c6; --gray:#6c7d8e;
   --bg:#e9eef3; --card:#ffffff; --border:#d3dde6; --text:#12263a; --muted:#6c7d8e;
   --shadow:0 1px 2px rgba(18,38,58,.06),0 8px 24px rgba(18,38,58,.06); --radius:12px; --font:'Noto Sans KR',sans-serif;
   --g1:#3d5a98; --g2:#0e8c86; --g3:#c1791d;
@@ -24,7 +24,7 @@
 }
 [data-theme="dark"]{
   --primary:#6f8fca; --primary-light:#84a0d6; --accent:#3bb3ac; --accent2:#a07ce0;
-  --success:#4caf7a; --warning:#ffb74d; --danger:#ef6b6b; --gray:#9aa4b2;
+  --success:#4caf7a; --warning:#ffb74d; --danger:#ef6b6b; --plan:#79adff; --gray:#9aa4b2;
   --bg:#151a22; --card:#1e242e; --border:#333c48; --text:#e2e8f0; --muted:#9aa4b2;
   --shadow:0 2px 10px rgba(0,0,0,.35);
   --g1:#6f8fca; --g2:#3bb3ac; --g3:#d69a4a; --track:#2b3340;
@@ -120,6 +120,7 @@ input[type="color"]{-webkit-appearance:none;appearance:none}
 .kpi.s{border-top-color:var(--success)}.kpi.s .v{color:var(--success)}
 .kpi.w{border-top-color:var(--warning)}.kpi.w .v{color:var(--warning)}
 .kpi.d{border-top-color:var(--danger)}.kpi.d .v{color:var(--danger)}
+.kpi.b{border-top-color:var(--plan)}.kpi.b .v{color:var(--plan)}
 .kpi.p{border-top-color:var(--border)}.kpi.p .v{color:var(--text)}
 /* Cards & charts */
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
@@ -239,7 +240,7 @@ input[type="color"]{-webkit-appearance:none;appearance:none}
 .kan-col.drop{border-color:var(--primary);background:rgba(61,90,152,.08);box-shadow:inset 0 0 0 2px var(--primary)}
 .kan-head{display:flex;align-items:center;gap:6px;font-weight:800;font-size:.86rem;padding:6px 8px 10px}
 .kan-head .kan-cnt{margin-left:auto;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:0 8px;font-size:.72rem;color:var(--muted)}
-.kan-head.done{color:var(--success)}.kan-head.prog{color:var(--warning)}.kan-head.over{color:var(--danger)}.kan-head.plan{color:var(--muted)}
+.kan-head.done{color:var(--success)}.kan-head.prog{color:var(--warning)}.kan-head.plan{color:var(--plan)}
 .kan-body{display:flex;flex-direction:column;gap:8px;min-height:40px}
 .kan-card{background:var(--card);border:1px solid var(--border);border-left:4px solid var(--primary);border-radius:9px;padding:9px 10px;box-shadow:var(--shadow);cursor:grab}
 .kan-card:active{cursor:grabbing}
@@ -275,7 +276,7 @@ input[type="color"]{-webkit-appearance:none;appearance:none}
 .tprog .pt{font-size:.78rem;font-weight:800;min-width:38px;text-align:right}
 .mstat{display:flex;gap:5px;margin-top:9px;font-size:.7rem;color:var(--muted);flex-wrap:wrap}
 .dot{width:9px;height:9px;border-radius:50%;display:inline-block;vertical-align:middle;margin-right:3px}
-.dot.done{background:var(--success)}.dot.prog{background:var(--warning)}.dot.plan{background:var(--gray)}.dot.over{background:var(--danger)}
+.dot.done{background:var(--success)}.dot.prog{background:var(--warning)}.dot.plan,.dot.late{background:var(--plan)}
 /* Modal */
 /* Modal (중앙 팝업으로 변경) */
 .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.42);z-index:1000;justify-content:center;align-items:center;padding:20px;overflow:hidden}
@@ -323,8 +324,7 @@ input[type="color"]{-webkit-appearance:none;appearance:none}
 .mile .ms{font-size:.72rem;font-weight:800;padding:3px 8px;border-radius:10px}
 .ms.done{background:rgba(46,139,87,.16);color:var(--success)}
 .ms.prog{background:rgba(217,131,36,.16);color:var(--warning)}
-.ms.plan{background:rgba(108,125,142,.16);color:var(--gray)}
-.ms.over{background:rgba(192,73,47,.16);color:var(--danger)}
+.ms.plan{background:rgba(31,99,198,.12);color:var(--plan)}
 .hint{font-size:.76rem;color:var(--muted);margin-top:6px}
 /* Roadmap gantt */
 .gantt{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;overflow-x:auto}
@@ -416,8 +416,7 @@ input[type="color"]{-webkit-appearance:none;appearance:none}
 .ms-select{font-size:.76rem;font-weight:800;padding:4px 6px;border-radius:8px;border:1.5px solid;cursor:pointer;font-family:var(--font);flex-shrink:0}
 .ms-select.done{color:var(--success);border-color:var(--success);background:rgba(46,139,87,.1)}
 .ms-select.prog{color:var(--warning);border-color:var(--warning);background:rgba(217,131,36,.1)}
-.ms-select.plan{color:var(--gray);border-color:var(--gray);background:rgba(108,125,142,.1)}
-.ms-select.over{color:var(--danger);border-color:var(--danger);background:rgba(192,73,47,.1)}
+.ms-select.plan{color:var(--plan);border-color:var(--plan);background:rgba(31,99,198,.1)}
 /* 담당/협업 부서 라인 */
 .dept-line{display:flex;align-items:center;gap:10px;margin:6px 0}
 .dept-lbl{font-size:.76rem;font-weight:800;color:#fff;background:var(--muted);padding:3px 10px;border-radius:6px;flex-shrink:0;min-width:64px;text-align:center}
@@ -539,9 +538,8 @@ input[type="color"]{-webkit-appearance:none;appearance:none}
 .wbs-stat{display:inline-block;padding:1px 7px;border-radius:10px;font-size:.68rem;font-weight:800;white-space:nowrap}
 .wbs-stat.s-done{background:rgba(46,139,87,.16);color:#2e8b57}
 .wbs-stat.s-prog{background:rgba(217,131,36,.18);color:#a6660f}
-.wbs-stat.s-over{background:rgba(192,73,47,.16);color:#c0492f}
 .wbs-stat.s-late{background:rgba(192,73,47,.10);color:#b0553f}
-.wbs-stat.s-plan{background:#eef1f5;color:#6c7d8e}
+.wbs-stat.s-plan{background:rgba(31,99,198,.12);color:var(--plan)}
 .sw-sel{width:100%;border:1px solid var(--border);border-radius:5px;font-family:var(--font);font-size:.73rem;padding:2px 3px;background:var(--card);color:inherit}
 .sw-ninput{width:100%;border:1px solid var(--border);border-radius:5px;font-family:var(--font);font-size:.74rem;padding:2px 4px;background:transparent;color:inherit;text-align:center;box-sizing:border-box}
 .sw-ninput:focus{outline:none;border-color:var(--primary)}
@@ -946,7 +944,6 @@ input[type="color"]{-webkit-appearance:none;appearance:none}
         <span class="li"><span class="dot done"></span><b>완료</b> <small>끝난 일</small></span>
         <span class="li"><span class="dot prog"></span><b>진행중</b> <small>이번 달 진행</small></span>
         <span class="li"><span class="dot plan"></span><b>예정</b> <small>앞으로 할 일</small></span>
-        <span class="li"><span class="dot over"></span><b>지연</b> <small>기한 지남</small></span>
       </div>
     </div>
   </div>
@@ -988,7 +985,7 @@ input[type="color"]{-webkit-appearance:none;appearance:none}
     <select id="fGoal"><option value="">전체 핵심목표</option></select>
     <select id="fTeam"><option value="">전체 담당팀</option></select>
     <select id="fOwner"><option value="">전체 담당자</option></select>
-    <select id="fStatus"><option value="">전체 상태</option><option value="over">지연</option><option value="prog">진행중</option><option value="plan">예정</option><option value="done">완료</option></select>
+    <select id="fStatus"><option value="">전체 상태</option><option value="prog">진행중</option><option value="plan">예정</option><option value="done">완료</option></select>
     <button class="reset-btn" id="resetProg">진척 초기화</button>
     <span class="chip" id="taskCount"></span>
   </div>
@@ -1057,7 +1054,7 @@ input[type="color"]{-webkit-appearance:none;appearance:none}
   <div class="agent-wh"><span>🤖 AX 사업계획 비서</span><button id="agentClose" title="닫기">×</button></div>
   <div class="chat-log" id="chatLog"></div>
   <div class="chips" id="chatChips"></div>
-  <div class="chat-input"><input type="text" id="chatInput" placeholder="예: 이번 달 할 일, 지연 과제, 1-3 요약"><button id="chatSend">전송</button></div>
+  <div class="chat-input"><input type="text" id="chatInput" placeholder="예: 이번 달 할 일, 기한 지난 예정, 1-3 요약"><button id="chatSend">전송</button></div>
 </div>
 
 <!-- Modal -->
@@ -1186,17 +1183,19 @@ function autoStatus(m){
   if(m.y===cy && m.m===cm) return 'prog';
   return 'plan';
 }
-function statusOf(tid,i,m){const k=mkey(tid,i);return overrides[k]||autoStatus(m);}
+// 기한이 지난 항목(over)은 화면에서 '예정'으로 보여준다. 저장된 값은 그대로 둔다
+function statusRaw(tid,i,m){return overrides[mkey(tid,i)]||autoStatus(m);}
+function statusOf(tid,i,m){const s=statusRaw(tid,i,m);return s==='over'?'plan':s;}
 function setStatus(tid,i,st){const k=mkey(tid,i);overrides[k]=st;localStorage.setItem(STORE_KEY,JSON.stringify(overrides));pushState(k);}
 // ── 진척율: WBS 세부계획(가중 롤업) 기반. 세부계획 없으면 0%(미작성) ──
 function _wbsLeaves(rows){const seqs=rows.map(r=>_seqParts(r.seq).join('.'));return rows.filter((r,i)=>{const s=seqs[i];if(!s)return true;return !seqs.some((o,j)=>j!==i&&o&&o.indexOf(s+'.')===0);});}
 function taskHasWbs(t){return ((schedCache[t.id]||[]).length>0);}
 function taskProgress(t){const rows=schedCache[t.id]||[];if(!rows.length)return 0;const leaves=_wbsLeaves(rows);let sw=0,swp=0,n=0,sp=0;leaves.forEach(r=>{const w=+r.weight||0;const pr=Math.max(0,Math.min(100,+r.progress||0));if(w>0){sw+=w;swp+=w*pr;}n++;sp+=pr;});return sw>0?Math.round(swp/sw):(n?Math.round(sp/n):0);}
 function taskPlanned(t){const rows=schedCache[t.id]||[];if(!rows.length)return 0;const leaves=_wbsLeaves(rows);let sw=0,swp=0,n=0,sp=0;leaves.forEach(r=>{const w=+r.weight||0;const pl=plannedPct(r);if(w>0){sw+=w;swp+=w*pl;}n++;sp+=pl;});return sw>0?Math.round(swp/sw):(n?Math.round(sp/n):0);}
-function taskStatusSummary(t){const c={done:0,prog:0,plan:0,over:0};const rows=schedCache[t.id]||[];if(!rows.length)return c;_wbsLeaves(rows).forEach(r=>{const s=wbsStatus(r);c[s==='완료'?'done':s==='진행중'?'prog':s==='지연'?'over':'plan']++;});return c;}
+function taskStatusSummary(t){const c={done:0,prog:0,plan:0};const rows=schedCache[t.id]||[];if(!rows.length)return c;_wbsLeaves(rows).forEach(r=>{const s=wbsStatus(r);c[s==='완료'?'done':s==='진행중'?'prog':'plan']++;});return c;}
 function progColor(p){return p>=1?'#6b7a8c':'#c2ccd6';}
-const STAT_LABEL={done:'완료',prog:'진행중',plan:'예정',over:'지연'};
-const STAT_COLOR={done:'#2e8b57',prog:'#d98324',plan:'#8a94a6',over:'#c0492f'};
+const STAT_LABEL={done:'완료',prog:'진행중',plan:'예정'};
+const STAT_COLOR={done:'#2e8b57',prog:'#d98324',plan:'#1f63c6'};
 
 /* ---------- 탭 ---------- */
 const TABS=[
@@ -1238,10 +1237,10 @@ function overallProgress(){const wt=TASKS.filter(taskHasWbs);const pct=avgProgre
 function ddayText(){const end=new Date(2026,11,31);const diff=Math.ceil((end-TODAY)/(1000*3600*24));return diff>0?`D-${diff} · 사업종료 2026.12`:`사업기간 종료`;}
 function renderOverview(){
   const op=overallProgress();
-  let allStat={done:0,prog:0,plan:0,over:0};
+  let allStat={done:0,prog:0,plan:0};
   TASKS.forEach(t=>{const c=taskStatusSummary(t);for(const k in c)allStat[k]+=c[k];});
-  const totLeaf=allStat.done+allStat.prog+allStat.plan+allStat.over;
-  const kpis=[{v:goals.length,l:"핵심목표",c:"",key:"goals"},{v:TASKS.length,l:"전략과제",c:"a",key:"tasks"},{v:totLeaf,l:"세부계획",c:"p",key:"miles"},{v:allStat.done,l:"완료",c:"s",key:"done"},{v:allStat.prog,l:"진행중",c:"w",key:"prog"},{v:allStat.over,l:"지연",c:"d",key:"over"}];
+  const totLeaf=allStat.done+allStat.prog+allStat.plan;
+  const kpis=[{v:goals.length,l:"핵심목표",c:"",key:"goals"},{v:TASKS.length,l:"전략과제",c:"a",key:"tasks"},{v:totLeaf,l:"세부계획",c:"p",key:"miles"},{v:allStat.done,l:"완료",c:"s",key:"done"},{v:allStat.prog,l:"진행중",c:"w",key:"prog"},{v:allStat.plan,l:"예정",c:"b",key:"plan"}];
   document.getElementById('kpiGrid').innerHTML=kpis.map(k=>`<div class="kpi ${k.c}" onclick="openKpiList('${k.key}')" title="클릭하면 목록 보기"><div class="v">${k.v}</div><div class="l">${k.l}</div></div>`).join('');
   document.getElementById('ovFill').style.width=op.pct+'%';
   document.getElementById('ovPct').textContent=op.pct+'%';
@@ -1341,7 +1340,7 @@ function renderBoard(){
   let list=TASKS.filter(t=>(!g||t.goal==g)&&(!tm||t.team===tm));
   const cells=[];list.forEach(t=>t.miles.forEach((m,i)=>cells.push({tid:t.id,i,m,st:statusOf(t.id,i,m),goal:t.goal,title:t.title})));
   document.getElementById('taskCount').textContent=`마일스톤 ${cells.length}개 · 드래그로 상태 변경`;
-  const cols=[['plan','예정'],['prog','진행중'],['done','완료'],['over','지연']];
+  const cols=[['plan','예정'],['prog','진행중'],['done','완료']];
   document.getElementById('taskGrid').innerHTML=`<div class="kanban">`+cols.map(([k,label])=>{
     const items=cells.filter(c=>c.st===k);
     const cardsHtml=items.map(c=>`<div class="kan-card g${c.goal}" draggable="true" ondragstart="kanStart(event,'${c.tid}',${c.i})" onclick="openTask('${c.tid}')"><div class="kc-top">${c.tid} · ${escH(c.m.dstr||'-')}</div><div class="kc-lbl">${escH(c.m.label)}</div><div class="kc-team">${escH(c.title)}</div></div>`).join('')||'<div class="kan-empty">여기로 드래그</div>';
@@ -1358,7 +1357,7 @@ function openTask(tid){
     ${OWNERS[t.id]?`<div class="dept-line"><span class="dept-lbl">담당자</span><span class="dept-badges"><span class="badge b-coop">정 ${OWNERS[t.id].main}</span>${OWNERS[t.id].sub?`<span class="badge b-coop">부 ${OWNERS[t.id].sub}</span>`:''}</span></div>`:''}
     <button class="open-sched-btn" onclick="openSchedule('${t.id}')">📅 실행계획(세부계획) 워크스페이스 열기</button>
     <div class="msec"><h4>추진목표</h4><div class="txt">${t.obj}</div></div>
-    <div class="msec"><h4>마일스톤 <span style="font-weight:400;font-size:.74rem;color:var(--muted)">(상태=목록 선택 · ✏️=일정 수정 · 자동저장)</span></h4>${t.miles.map((m,i)=>{const s=statusOf(t.id,i,m);const ed=mileEdits[mkey(t.id,i)];if(editingMile===mkey(t.id,i)){return `<div class="mef"><div class="mef-row"><label>일정</label><input id="edD" value="${(m.dstr||'').replace(/"/g,'&quot;')}" placeholder="예: 2026.09 또는 2026.7~9"></div><div class="mef-row"><label>내용</label><input id="edL" value="${m.label.replace(/"/g,'&quot;')}"></div><div class="mef-btns">${ed?`<button class="mef-reset" onclick="resetMile('${t.id}',${i})">원래대로</button>`:''}<button class="mef-cancel" onclick="cancelEdit('${t.id}')">취소</button><button class="mef-save" onclick="saveMile('${t.id}',${i})">저장</button></div></div>`;}return `<div class="mile"><span class="md">${m.dstr||'-'}</span><span class="ml">${m.label} <span style="color:var(--muted);font-size:.72rem">(${m.kind})${ed?' <span class="edited">✎수정됨</span>':''}</span></span><select class="ms-select ${s}" onchange="setMileStatus('${t.id}',${i},this.value)">${['plan','prog','done','over'].map(k=>`<option value="${k}"${k===s?' selected':''}>${STAT_LABEL[k]}</option>`).join('')}</select><button class="mile-edit" onclick="editMile('${t.id}',${i})" title="일정 수정">✏️</button></div>`;}).join('')}<div class="hint">상태는 각 항목의 목록(예정·진행중·완료·지연)에서 선택하세요.</div></div>
+    <div class="msec"><h4>마일스톤 <span style="font-weight:400;font-size:.74rem;color:var(--muted)">(상태=목록 선택 · ✏️=일정 수정 · 자동저장)</span></h4>${t.miles.map((m,i)=>{const s=statusOf(t.id,i,m);const ed=mileEdits[mkey(t.id,i)];if(editingMile===mkey(t.id,i)){return `<div class="mef"><div class="mef-row"><label>일정</label><input id="edD" value="${(m.dstr||'').replace(/"/g,'&quot;')}" placeholder="예: 2026.09 또는 2026.7~9"></div><div class="mef-row"><label>내용</label><input id="edL" value="${m.label.replace(/"/g,'&quot;')}"></div><div class="mef-btns">${ed?`<button class="mef-reset" onclick="resetMile('${t.id}',${i})">원래대로</button>`:''}<button class="mef-cancel" onclick="cancelEdit('${t.id}')">취소</button><button class="mef-save" onclick="saveMile('${t.id}',${i})">저장</button></div></div>`;}return `<div class="mile"><span class="md">${m.dstr||'-'}</span><span class="ml">${m.label} <span style="color:var(--muted);font-size:.72rem">(${m.kind})${ed?' <span class="edited">✎수정됨</span>':''}</span></span><select class="ms-select ${s}" onchange="setMileStatus('${t.id}',${i},this.value)">${['plan','prog','done'].map(k=>`<option value="${k}"${k===s?' selected':''}>${STAT_LABEL[k]}</option>`).join('')}</select><button class="mile-edit" onclick="editMile('${t.id}',${i})" title="일정 수정">✏️</button></div>`;}).join('')}<div class="hint">상태는 각 항목의 목록(예정·진행중·완료)에서 선택하세요.</div></div>
     <div class="msec"><h4>기대 산출물</h4><div class="txt">${t.outcome}</div></div>
     <div class="msec"><h4>고려사항</h4><div class="txt">${t.review}</div></div>`;
   document.getElementById('overlay').classList.add('open');refreshBodyLock();
@@ -1385,9 +1384,9 @@ function openKpiList(key){
     body=TASKS.map(t=>`<div class="kl-item click" onclick="openTask('${t.id}')"><span class="kl-main">${t.id} ${t.title}</span><span class="kl-sub">담당 ${t.team}</span><span class="kl-pct">${taskProgress(t)}%</span></div>`).join('');
   }else{
     const all=[];TASKS.forEach(t=>{const rows=schedCache[t.id]||[];_wbsLeaves(rows).forEach(r=>all.push({r,tid:t.id,title:t.title}));});
-    const stKey={done:'완료',prog:'진행중',over:'지연'};
-    const filt=(key==='miles')?all:all.filter(x=>wbsStatus(x.r)===stKey[key]);
-    const lab={miles:'세부계획(WBS) 전체',done:'완료 세부과제',prog:'진행중 세부과제',over:'지연 세부과제'};
+    const stKey={done:['완료'],prog:['진행중'],plan:['예정','미착수']};
+    const filt=(key==='miles')?all:all.filter(x=>stKey[key].includes(wbsStatus(x.r)));
+    const lab={miles:'세부계획(WBS) 전체',done:'완료 세부과제',prog:'진행중 세부과제',plan:'예정 세부과제'};
     title=`${lab[key]} ${filt.length}개`;
     body=filt.map(x=>{const s=wbsStatus(x.r);const sk=statusKey(s);return `<div class="kl-item click" onclick="openSchedule('${x.tid}')"><span class="kl-main"><span class="dot ${sk}"></span>${escH(x.r.seq)} ${escH(x.r.name)}</span><span class="kl-sub">${x.tid} · ${escH(x.title)}</span><span class="ms ${sk}">${s}</span></div>`;}).join('')||'<div class="hint">세부계획 항목이 없습니다.</div>';
   }
@@ -1399,17 +1398,16 @@ document.getElementById('overlay').onclick=e=>{if(e.target.id==='overlay')closeM
 /* ---------- 진척 분석 ---------- */
 function teamStats(){
   const st={};
-  Object.keys(teams).forEach(t=>st[t]={tasks:0, wbsCnt:0, done:0, prog:0, plan:0, over:0, totalPct:0});
+  Object.keys(teams).forEach(t=>st[t]={tasks:0, wbsCnt:0, done:0, prog:0, plan:0, totalPct:0});
   TASKS.forEach(t=>{
     const s=st[t.team];
     s.tasks++;
     s.totalPct += taskProgress(t); // WBS 기반 과제 진척률 합산
     const c=taskStatusSummary(t);  // WBS 기준 상태 집계
-    s.wbsCnt += (c.done + c.prog + c.plan + c.over);
+    s.wbsCnt += (c.done + c.prog + c.plan);
     s.done += c.done;
     s.prog += c.prog;
     s.plan += c.plan;
-    s.over += c.over;
   });
   return st;
 }
@@ -1423,12 +1421,12 @@ function renderAnalytics(){
   const st=teamStats();const names=Object.keys(teams);
   const prog=names.map(n=>st[n].miles?Math.round(st[n].done/st[n].miles*100):0);
   const op=overallProgress();
-  let totOver=0,totProg=0;names.forEach(n=>{totOver+=st[n].over;totProg+=st[n].prog;});
+  let totPlan=0,totProg=0;names.forEach(n=>{totPlan+=st[n].plan;totProg+=st[n].prog;});
   document.getElementById('teamKpi').innerHTML=[
     {v:names.length,l:"담당 부서",c:""},
     {v:op.pct+'%',l:"전사 공동 진척률 (TF 공동 목표)",c:"s"},
     {v:totProg,l:"이번 달 함께 완료할 일 (진행중)",c:"w"},
-    {v:totOver,l:"함께 줄여야 할 지연 (공동 관리)",c:"d"}
+    {v:totPlan,l:"앞으로 함께 할 일 (예정)",c:"b"}
   ].map(k=>`<div class="kpi ${k.c}"><div class="v" style="font-size:${(''+k.v).length>5?'1.1rem':'2.1rem'}">${k.v}</div><div class="l">${k.l}</div></div>`).join('');
   const df={};TASKS.forEach(t=>t.coop.forEach(c=>df[c]=(df[c]||0)+1));
   const de=Object.entries(df).sort((a,b)=>b[1]-a[1]).slice(0,8);
@@ -1456,10 +1454,10 @@ function deptCardHtml(n,st){
         <div class="dm" onclick="openDeptList('${n}','all')"><b>${s.wbsCnt}</b>세부계획(WBS)</div>
         <div class="dm" onclick="openDeptList('${n}','done')"><b style="color:var(--success)">${s.done}</b>완료</div>
         <div class="dm" onclick="openDeptList('${n}','prog')"><b style="color:var(--warning)">${s.prog}</b>진행중</div>
-        <div class="dm" onclick="openDeptList('${n}','over')"><b style="color:var(--danger)">${s.over}</b>지연</div>
+        <div class="dm" onclick="openDeptList('${n}','plan')"><b style="color:var(--plan)">${s.plan}</b>예정</div>
       </div>
       <div class="dept-gauge"><div class="bar"><div class="fill" style="width:${pct}%;background:${teams[n]}"></div></div><div class="pct" style="color:${teams[n]}">${pct}%</div></div>
-      <div class="dept-tasklist">${tt.map(t=>{const p=taskProgress(t);const c=taskStatusSummary(t);return `<div class="dept-task" onclick="openTask('${t.id}')" title="${t.title}"><span class="dt-id">${t.id}</span><span class="dt-title">${t.title}</span><span class="dt-dots">${['done','prog','over'].map(k=>c[k]?`<span class="dot ${k}" title="${STAT_LABEL[k]} ${c[k]}"></span>`:'').join('')}</span><div class="dt-bar"><div class="dt-bf" style="width:${p}%;background:${progColor(p)}"></div></div><span class="dt-pct">${p}%</span></div>`;}).join('')}</div>
+      <div class="dept-tasklist">${tt.map(t=>{const p=taskProgress(t);const c=taskStatusSummary(t);return `<div class="dept-task" onclick="openTask('${t.id}')" title="${t.title}"><span class="dt-id">${t.id}</span><span class="dt-title">${t.title}</span><span class="dt-dots">${['done','prog','plan'].map(k=>c[k]?`<span class="dot ${k}" title="${STAT_LABEL[k]} ${c[k]}"></span>`:'').join('')}</span><div class="dt-bar"><div class="dt-bf" style="width:${p}%;background:${progColor(p)}"></div></div><span class="dt-pct">${p}%</span></div>`;}).join('')}</div>
     </div>`;
 }
 function renderDeptDetail(st){
@@ -1476,13 +1474,13 @@ function openDeptList(team,key){
     title+='담당 과제 '+tt.length+'개';
     body=tt.map(t=>`<div class="kl-item click" onclick="openTask('${t.id}')"><span class="kl-main">${t.id} ${t.title}</span><span class="kl-pct">${taskProgress(t)}%</span></div>`).join('');
   } else {
-    const lab={all:'세부계획(WBS) 전체',done:'완료 세부계획',prog:'진행중 세부계획',over:'지연 세부계획'};
+    const lab={all:'세부계획(WBS) 전체',done:'완료 세부계획',prog:'진행중 세부계획',plan:'예정 세부계획'};
     const arr=[];
     tt.forEach(t=>{
       const rows=schedCache[t.id]||[];
       _wbsLeaves(rows).forEach(r=>{
         const s=wbsStatus(r);
-        const stMap=s==='완료'?'done':s==='진행중'?'prog':s==='지연'?'over':'plan';
+        const stMap=s==='완료'?'done':s==='진행중'?'prog':'plan';
         if(key==='all'||stMap===key) arr.push({r,st:stMap,stLabel:s,tid:t.id, tTitle:t.title});
       });
     });
@@ -1603,23 +1601,23 @@ function initBench(){
 }
 
 /* ---------- AI 비서 ---------- */
-const CHIPS=["이번 달 할 일","지연 과제","다음 마일스톤","전체 진척률","데이터·시스템 연계팀 현황","1-3 요약","루닛 관련","벤치마크 추천","추천 다음 액션"];
+const CHIPS=["이번 달 할 일","기한 지난 예정","다음 마일스톤","전체 진척률","데이터·시스템 연계팀 현황","1-3 요약","루닛 관련","벤치마크 추천","추천 다음 액션"];
 function addMsg(txt,who){const log=document.getElementById('chatLog');const d=document.createElement('div');d.className='msg '+who;d.innerHTML=txt;log.appendChild(d);log.scrollTop=log.scrollHeight;}
-function nextMileObj(t){let best=null;t.miles.forEach((m,i)=>{const s=statusOf(t.id,i,m);if((s==='plan'||s==='prog'||s==='over')&&m.y){if(!best||(m.y*12+m.m)<(best.y*12+best.m))best=Object.assign({},m,{tid:t.id});}});return best;}
+function nextMileObj(t){let best=null;t.miles.forEach((m,i)=>{const s=statusOf(t.id,i,m);if((s==='plan'||s==='prog')&&m.y){if(!best||(m.y*12+m.m)<(best.y*12+best.m))best=Object.assign({},m,{tid:t.id});}});return best;}
 function nextMile(t){const n=nextMileObj(t);return n?`${n.dstr} ${n.label}`:null;}
 function botReply(q){
   const s=q.trim();const ls=s.toLowerCase();
   const idm=s.match(/([1-3])\s*[-.]\s*([1-4])/);
-  if(idm){const tid=idm[1]+'-'+idm[2];const t=TASKS.find(x=>x.id===tid);if(t){const c=taskStatusSummary(t);return `<b>${t.id} ${t.title}</b>\n담당: ${t.team}\n협력: ${t.coop.join(', ')}\n진척률: <b>${taskProgress(t)}%</b> (완료 ${c.done}·진행 ${c.prog}·예정 ${c.plan}·지연 ${c.over})\n목표: ${t.obj}\n다음 할 일: ${nextMile(t)||'없음'}`;}}
+  if(idm){const tid=idm[1]+'-'+idm[2];const t=TASKS.find(x=>x.id===tid);if(t){const c=taskStatusSummary(t);return `<b>${t.id} ${t.title}</b>\n담당: ${t.team}\n협력: ${t.coop.join(', ')}\n진척률: <b>${taskProgress(t)}%</b> (완료 ${c.done}·진행 ${c.prog}·예정 ${c.plan})\n목표: ${t.obj}\n다음 할 일: ${nextMile(t)||'없음'}`;}}
   if(/(이번\s*달|이달|당월|이번달)/.test(s)){const items=[];TASKS.forEach(t=>t.miles.forEach((m,i)=>{if(statusOf(t.id,i,m)==='prog')items.push(`• ${m.dstr} [${t.id}] ${m.label}`);}));return items.length?`<b>이번 달(2026.7) 진행할 마일스톤 ${items.length}건</b>\n`+items.join('\n'):'이번 달 진행 예정 마일스톤이 없습니다.';}
-  if(/(지연|늦|밀린|초과|딜레이)/.test(ls)){const items=[];TASKS.forEach(t=>t.miles.forEach((m,i)=>{if(statusOf(t.id,i,m)==='over')items.push(`• ${m.dstr} [${t.id}] ${m.label}`);}));return items.length?`<b>⚠️ 기한 초과(지연) ${items.length}건 — 우선 조치 권장</b>\n`+items.join('\n'):'✅ 현재 지연된 마일스톤이 없습니다.';}
+  if(/(지연|늦|밀린|초과|딜레이|지난)/.test(ls)){const items=[];TASKS.forEach(t=>t.miles.forEach((m,i)=>{if(statusRaw(t.id,i,m)==='over')items.push(`• ${m.dstr} [${t.id}] ${m.label}`);}));return items.length?`<b>기한이 지난 예정 ${items.length}건</b>\n`+items.join('\n'):'✅ 기한이 지난 마일스톤이 없습니다.';}
   if(/다음\s*마일/.test(s)||/(다음|앞으로|예정).*(마일|일정|할)/.test(ls)){const up=[];TASKS.forEach(t=>{const n=nextMileObj(t);if(n)up.push(n);});up.sort((a,b)=>(a.y*12+a.m)-(b.y*12+b.m));return `<b>다가오는 마일스톤 Top 6</b>\n`+up.slice(0,6).map(u=>`• ${u.dstr} [${u.tid}] ${u.label}`).join('\n');}
-  if(/(전체|총).*(진척|진행|현황)|진척률/.test(ls)){const op=overallProgress();let st={done:0,prog:0,plan:0,over:0};TASKS.forEach(t=>{const c=taskStatusSummary(t);for(const k in c)st[k]+=c[k];});return `<b>전체 사업 진척률: ${op.pct}%</b>\n마일스톤 ${op.tot}개 중 ${op.done}개 완료\n(진행중 ${st.prog} · 예정 ${st.plan} · 지연 ${st.over})\n목표별: `+goals.map(g=>`목표${g.id} ${pctText(goalProgress(g.id))}`).join(' / ');}
+  if(/(전체|총).*(진척|진행|현황)|진척률/.test(ls)){const op=overallProgress();let st={done:0,prog:0,plan:0};TASKS.forEach(t=>{const c=taskStatusSummary(t);for(const k in c)st[k]+=c[k];});return `<b>전체 사업 진척률: ${op.pct}%</b>\n마일스톤 ${op.tot}개 중 ${op.done}개 완료\n(진행중 ${st.prog} · 예정 ${st.plan})\n목표별: `+goals.map(g=>`목표${g.id} ${pctText(goalProgress(g.id))}`).join(' / ');}
   for(const tm of Object.keys(teams)){if(s.includes(tm)||ls.includes(shortTeam(tm).toLowerCase())){const tt=TASKS.filter(t=>t.team===tm);if(tt.length){let mi=0,dn=0;tt.forEach(t=>t.miles.forEach((m,i)=>{mi++;if(statusOf(t.id,i,m)==='done')dn++;}));return `<b>${tm}</b>\n담당 과제 ${tt.length}개: ${tt.map(t=>t.id).join(', ')}\n마일스톤 ${mi}개 중 ${dn}개 완료 (진척 ${Math.round(dn/mi*100)}%)\n`+tt.map(t=>`• ${t.id} ${t.title} — ${taskProgress(t)}%`).join('\n');}}}
   if(/(루닛|lunit|파운데이션|mou|산학연|국가사업)/.test(ls)){return `<b>산·학·연 / 루닛 관련 (과제 1-4)</b>\n• 2026.5 ㈜루닛-일산병원 AX 협력 MOU 체결\n• 환자안전기술개발사업·AI 신속상용화 지원사업 선정\n벤치마크: 루닛은 16B→32B 파운데이션 모델을 9개 병원+2제약사 컨소시엄으로 확산 중. '벤치마크' 탭 참고.`;}
   if(/(벤치|사례|타\s*병원|다른|경쟁|참고)/.test(ls)){return `<b>추천 벤치마크</b>\n• Cleveland Clinic — 앰비언트 문서화로 하루 14분 절감 (시간절감 KPI, 과제 1-3)\n• Mayo Clinic — 심전도 AI로 신규진단 32%↑ (실증형 KPI, 과제 2-3/3-3)\n• 서울대병원 — KMed.AI 소버린 의료 LLM\n'벤치마크' 탭에서 출처와 함께 8건 확인 가능.`;}
-  if(/(추천|다음\s*액션|뭐부터|우선|어떻게)/.test(ls)){const ov=[];TASKS.forEach(t=>t.miles.forEach((m,i)=>{if(statusOf(t.id,i,m)==='over')ov.push(`${t.id} ${m.label}`);}));const pr=[];TASKS.forEach(t=>t.miles.forEach((m,i)=>{if(statusOf(t.id,i,m)==='prog')pr.push(`${t.id} ${m.label}`);}));let r='<b>🤖 비서 추천 액션</b>\n';r+=ov.length?`1) 지연 ${ov.length}건 즉시 조치: ${ov.slice(0,3).join(' / ')}\n`:'1) 지연 없음 — 양호 ✅\n';r+=pr.length?`2) 진행중 마무리: ${pr.slice(0,3).join(' / ')}\n`:'2) 이번 달 착수 항목 점검\n';r+=`3) '경로 추천' 탭에서 안정/빠른 경로로 순서 최적화\n4) KPI(과제 1-3)는 10월 지표 도출이 분기점 — 미리 HIMSS DHI 검토 권장`;return r;}
-  return `질문을 이해하지 못했어요. 예시를 눌러보세요:\n• "이번 달 할 일" / "지연 과제" / "전체 진척률"\n• 과제번호 (예: 2-3) / 팀명 (예: 전략·거버넌스팀)\n• "추천 다음 액션" / "벤치마크 추천"`;
+  if(/(추천|다음\s*액션|뭐부터|우선|어떻게)/.test(ls)){const ov=[];TASKS.forEach(t=>t.miles.forEach((m,i)=>{if(statusRaw(t.id,i,m)==='over')ov.push(`${t.id} ${m.label}`);}));const pr=[];TASKS.forEach(t=>t.miles.forEach((m,i)=>{if(statusOf(t.id,i,m)==='prog')pr.push(`${t.id} ${m.label}`);}));let r='<b>🤖 비서 추천 액션</b>\n';r+=ov.length?`1) 기한 지난 예정 ${ov.length}건 먼저 확인: ${ov.slice(0,3).join(' / ')}\n`:'1) 기한 지난 항목 없음 ✅\n';r+=pr.length?`2) 진행중 마무리: ${pr.slice(0,3).join(' / ')}\n`:'2) 이번 달 착수 항목 점검\n';r+=`3) '경로 추천' 탭에서 안정/빠른 경로로 순서 최적화\n4) KPI(과제 1-3)는 10월 지표 도출이 분기점 — 미리 HIMSS DHI 검토 권장`;return r;}
+  return `질문을 이해하지 못했어요. 예시를 눌러보세요:\n• "이번 달 할 일" / "기한 지난 예정" / "전체 진척률"\n• 과제번호 (예: 2-3) / 팀명 (예: 전략·거버넌스팀)\n• "추천 다음 액션" / "벤치마크 추천"`;
 }
 function initChat(){
   document.getElementById('chatChips').innerHTML=CHIPS.map(c=>`<button class="chip-btn">${c}</button>`).join('');
@@ -1896,8 +1894,7 @@ let schedInitScroll=false;   // 열릴 때 현재 월로 초기 스크롤
 let schedView={sort:null,dir:'asc',filters:{}};   // 개인 뷰: 정렬/필터
 let schedViewRows=[];   // 현재 표시(정렬·필터 적용) 행 순서
 function cellVal(r,f){if(f&&f.indexOf('extra:')===0)return (r.extra&&r.extra[f.slice(6)])||'';if(f&&f.indexOf('calc_')===0)return wbsCalc(r,f.slice(5));return r[f]==null?'':String(r[f]);}
-function applyView(rows){let out=rows.slice();const fs=schedView.filters||{};Object.keys(fs).forEach(f=>{const allow=fs[f];if(!allow)return;out=out.filter(r=>allow.has(cellVal(r,f)));});if(schedView.delayedOnly)out=out.filter(r=>wbsStatus(r)==='지연');if(schedView.sort){const f=schedView.sort,dir=schedView.dir==='desc'?-1:1;out.sort((a,b)=>{const av=cellVal(a,f),bv=cellVal(b,f);return av<bv?-dir:av>bv?dir:0;});}return out;}
-function toggleDelayedOnly(){schedView.delayedOnly=!schedView.delayedOnly;renderSchedule(currentSchedTask);}
+function applyView(rows){let out=rows.slice();const fs=schedView.filters||{};Object.keys(fs).forEach(f=>{const allow=fs[f];if(!allow)return;out=out.filter(r=>allow.has(cellVal(r,f)));});if(schedView.sort){const f=schedView.sort,dir=schedView.dir==='desc'?-1:1;out.sort((a,b)=>{const av=cellVal(a,f),bv=cellVal(b,f);return av<bv?-dir:av>bv?dir:0;});}return out;}
 function gotoToday(){const wrap=document.querySelector('.sw-tablewrap');const el=wrap&&wrap.querySelector('.sw-today');if(el&&wrap){wrap.scrollLeft=Math.max(0,el.offsetLeft-wrap.clientWidth*0.5);}else toast('오늘이 표시 기간(6개월) 밖이에요.');}
 // ── 대과제 계층: 접기/펼치기 + 상위 자동집계 ──
 let collapsedPhases=new Set((()=>{try{return JSON.parse(localStorage.getItem('ax_wbs_collapsed')||'[]');}catch(_){return[];}})());
@@ -2117,11 +2114,11 @@ function _dparse(ds){if(!ds)return null;const d=new Date(ds+'T00:00:00');return 
 function _today0(){const d=new Date();d.setHours(0,0,0,0);return d;}
 function _days(a,b){return Math.round((b-a)/86400000);}
 function _bizDays(a,b){if(!a||!b)return 0;let s=new Date(a),e=new Date(b);if(s>e){const t=s;s=e;e=t;}let n=0;const d=new Date(s);while(d<=e){const w=d.getDay();if(w!==0&&w!==6)n++;d.setDate(d.getDate()+1);}return n;}
-function wbsStatus(r){const pr=Math.max(0,Math.min(100,+r.progress||0));const t=_today0();const ps=_dparse(r.start_date),pe=_dparse(r.end_date);if(pr>=100)return '완료';if(pe&&t>pe)return '지연';if(pr>0)return '진행중';if(ps&&t>=ps)return '미착수';return '예정';}
+function wbsStatus(r){const pr=Math.max(0,Math.min(100,+r.progress||0));const t=_today0();const ps=_dparse(r.start_date),pe=_dparse(r.end_date);if(pr>=100)return '완료';if(pe&&t>pe)return '예정';if(pr>0)return '진행중';if(ps&&t>=ps)return '미착수';return '예정';}
 // WBS 계층 레벨: 세부과제 번호 깊이 (2=중과제, 3+=소과제). 대과제는 자동 그룹 헤더(level 1).
 function _seqParts(s){return String(s==null?'':s).replace(/[^0-9.]/g,'').replace(/\.+$/,'').split('.').map(x=>parseInt(x,10)).filter(x=>!isNaN(x));}
 function seqLevel(r){const n=_seqParts(r.seq).length;return n>=3?3:2;}
-function statusKey(s){return s==='완료'?'done':s==='진행중'?'prog':s==='지연'?'over':s==='미착수'?'late':'plan';}
+function statusKey(s){return s==='완료'?'done':s==='진행중'?'prog':s==='미착수'?'late':'plan';}
 function _fmtDT(ts){if(!ts)return '';const d=new Date(ts);if(isNaN(d))return '';return `${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;}
 function wbsCalc(r,kind){const t=_today0();const ps=_dparse(r.start_date),pe=_dparse(r.end_date);const pr=Math.max(0,Math.min(100,+r.progress||0));
   if(kind==='dur'){return (ps&&pe)?_bizDays(ps,pe)+'일':'';}
@@ -2268,7 +2265,7 @@ function renderSchedule(tid){
         <button class="rb-ib rb-add" onclick="importWbsClick()" title="WBS 엑셀(xlsx) 파일을 올려 자동 입력">⬆ 가져오기</button>
         <button class="rb-ib" onclick="exportScheduleXlsx()" title="현재 표를 엑셀(CSV)로 저장">📥 엑셀</button>
       </span>
-      ${(schedView.sort||Object.keys(schedView.filters).length||schedView.delayedOnly)?`<span class="rb-div"></span><button class="rb-ib" onclick="clearView()" title="정렬·필터 초기화">⧉ 필터·정렬 해제</button>`:''}
+      ${(schedView.sort||Object.keys(schedView.filters).length)?`<span class="rb-div"></span><button class="rb-ib" onclick="clearView()" title="정렬·필터 초기화">⧉ 필터·정렬 해제</button>`:''}
       <span class="rb-div"></span>
       <span class="rb-sel" id="swSel">선택: 없음</span>
       <span class="rb-hint">셀·행 클릭 → 서식 <b>즉시 적용</b> · 복사 <b>⌘/Ctrl+C</b> · 붙여넣기 <b>⌘/Ctrl+V</b> · 되돌리기 <b>⌘/Ctrl+Z</b> · 행/열 추가·삭제·필터는 <b>번호·머리글 우클릭</b></span>

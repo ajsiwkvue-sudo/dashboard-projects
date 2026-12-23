@@ -1,6 +1,6 @@
 /* =========================================================================
  * ax_overview.js — 개요 탭 재구성
- *  · 상단: 비전 배너(축소) + KPI(핵심목표~지연) 나란히
+ *  · 상단: 비전 배너(축소) + KPI(핵심목표~예정) 나란히
  *  · 좌: "오늘 진행중인 세부계획"(시스템 날짜 기준 WBS 일자 매칭)
  *        전략과제 › 대과제(겹치면 한 번) › 세부과제 · D-day, 담당자 필터, 완료=회색
  *        높이는 우측 컬럼(성장사이클 하단)에 맞추고 넘치면 박스 안 스크롤
@@ -235,11 +235,10 @@
   function updateLegend(){
     try{
       var leg=document.getElementById('ovLegend'); if(!leg) return;
-      var totLeaf=0, done=0, over=0;
-      TASKS_().forEach(function(t){ leaves_(CACHE_()[t.id]||[]).forEach(function(r){ totLeaf++; var s=''; try{s=wbsStatus(r);}catch(e){} if(s==='완료')done++; else if(s==='지연')over++; }); });
+      var totLeaf=0, done=0, plan=0;
+      TASKS_().forEach(function(t){ leaves_(CACHE_()[t.id]||[]).forEach(function(r){ totLeaf++; var s=''; try{s=wbsStatus(r);}catch(e){} if(s==='완료')done++; else if(s!=='진행중')plan++; }); });
       var inRange=collect().length;
-      var plan=Math.max(0, totLeaf - inRange - done - over);
-      leg.innerHTML='오늘 진행 '+inRange+' · 완료 '+done+' · 예정 '+plan+' · 지연 '+over+' · 세부과제 '+totLeaf+'개';
+      leg.innerHTML='오늘 진행 '+inRange+' · 완료 '+done+' · 예정 '+plan+' · 세부과제 '+totLeaf+'개';
     }catch(e){ console.warn('[ax-ov] legend',e&&e.message); }
   }
 
