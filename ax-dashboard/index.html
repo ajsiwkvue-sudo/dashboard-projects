@@ -224,7 +224,7 @@ input[type="color"]{-webkit-appearance:none;appearance:none}
 .nz-card .nz-prog{margin-bottom:8px}
 /* 표 */
 .nz-table{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;box-shadow:var(--shadow)}
-.nz-tr{display:grid;grid-template-columns:minmax(220px,2.2fr) 1fr 1.5fr .6fr 1fr 1fr;align-items:center;border-bottom:1px solid var(--border);cursor:pointer}
+.nz-tr{display:grid;grid-template-columns:minmax(220px,2.1fr) 1.2fr 1.5fr .6fr 1fr 1fr;align-items:center;border-bottom:1px solid var(--border);cursor:pointer}
 .nz-owner-td{white-space:normal;display:flex;flex-wrap:wrap;gap:4px}
 .nz-owner{display:flex;flex-wrap:wrap;gap:5px;margin:-1px 0 9px}
 .nz-ow{font-size:.7rem;font-weight:600;color:var(--text);background:var(--soft);border:1px solid var(--border);border-radius:6px;padding:1px 7px;white-space:nowrap}
@@ -235,7 +235,12 @@ input[type="color"]{-webkit-appearance:none;appearance:none}
 .nz-th{background:var(--bg);cursor:default;font-size:.74rem;color:var(--muted);font-weight:800;position:sticky;top:0}
 .nz-td{padding:9px 12px;font-size:.82rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nz-tt{white-space:normal}
-.nz-td.nz-num{color:var(--muted)}
+/* 표 레이아웃 : 열 제목과 값은 가운데, 긴 과제명만 왼쪽. 글자는 검은색(다크는 밝은 글자색) */
+.nz-table{--text:#000;--muted:#000}
+[data-theme="dark"] .nz-table{--text:#e2e8f0;--muted:#e2e8f0}
+.nz-table .nz-td{text-align:center;color:var(--text);padding:9px 8px;word-break:keep-all}
+.nz-table .nz-tr:not(.nz-th) .nz-tt{text-align:left}
+.nz-table .nz-owner-td,.nz-table .nz-stats,.nz-table .nz-prog{justify-content:center}
 /* 리스트 */
 .nz-list{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;box-shadow:var(--shadow)}
 .nz-li{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border);cursor:pointer}
