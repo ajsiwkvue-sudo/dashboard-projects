@@ -48,12 +48,12 @@
  *   ① 전략과제 기대산출물 : ax_outputs(kind='goal') 가 원본 — 이 화면에서 추가·수정·삭제한다.
  *      (예전에는 index.html 의 TASKS[].outcome 하드코딩이었고, DB로 이관했다)
  *   ② 세부과제 산출물     : ax_schedules.deliverable 이 원본 — 이름은 세부계획에서만 고친다.
- *      ax_outputs 는 그 행의 상태·파일·링크만 보관하고, 이름은 표시에 쓰지 않는다.
+ *      ax_outputs 는 그 행의 파일·링크만 보관하고, 이름은 표시에 쓰지 않는다.
  *      따라서 세부계획에서 산출물명을 바꾸면 이 탭도 즉시 따라간다(사본 불일치 없음).
  * 저장은 ax_outputs 한 테이블. kind='goal'(task_id+idx) / 'sched'(sched_id) 로 구분.
  *
- * 지표: 전략별 "산출물 등록률" = 세부과제 산출물 중 status='완료' 인 비율.
- *   담당자가 상태를 직접 '완료'로 바꿔야 집계된다(파일 첨부만으로는 오르지 않는다).
+ * 지표: 전략별 "산출물 등록률" = 세부과제 산출물 중 파일이나 링크가 올라온 비율.
+ *   예정·진행중·완료 같은 상태는 두지 않는다. DB 의 status 열은 화면에서 읽지 않는다.
  *   이는 일정 진척률(taskProgress)과 별개의 지표다 — 혼동 주의.
  * 수량형 기대산출물(예: "AI Agent 30종")은 목표/실적을 입력해 진행률을 직접 트래킹한다.
  * index.html 은 건드리지 않는다 — 탭·뷰를 런타임에 주입한다.
@@ -103,7 +103,7 @@
 
   /* ── 정의된 산출물 목록(두 층) ──
    *  기대산출물(goal) : ax_outputs 가 원본. (예전엔 TASKS[].outcome 하드코딩이었다)
-   *  세부과제 산출물(sched) : ax_schedules.deliverable 이 원본. ax_outputs 는 첨부·상태만 보관.
+   *  세부과제 산출물(sched) : ax_schedules.deliverable 이 원본. ax_outputs 는 첨부만 보관.
    *    → 이름은 항상 세부계획에서 읽는다. ax_outputs.text 는 표시에 쓰지 않는다. */
   function rows(){
     const out=[];
@@ -156,12 +156,12 @@
     }catch(e){ console.warn('[outputs] delGoal:',e&&e.message); toast('삭제 실패: '+(e&&e.message||'')); }
   }
 
-  /* ── 등록 판정: 상태가 '완료' 여야 등록으로 센다 ── */
-  function isDone(r){ const s=OUT[r.key]||{}; return s.status==='완료'; }
+  /* ── 등록 판정: 파일이나 링크가 있으면 등록으로 센다 ── */
+  function hasAttach(r){ const s=OUT[r.key]||{}; return !!(s.file_path||s.link); }
   /* 전략과제별 산출물 등록률 (세부과제 산출물 기준) */
   function laneStat(tid, list){
     const mic=list.filter(r=>r.task_id===tid && r.kind==='sched');
-    const dn=mic.filter(isDone).length;
+    const dn=mic.filter(hasAttach).length;
     return {done:dn, total:mic.length, pct: mic.length?Math.round(dn/mic.length*100):0};
   }
 
@@ -245,12 +245,6 @@
     #v-outputs .gops{display:none;gap:4px;margin-top:6px}
     #v-outputs .jc:hover .gops{display:flex}
     #v-outputs .mn{font-size:.82rem;font-weight:700;color:var(--text);line-height:1.45;flex:1;min-width:0;word-break:break-word}
-    #v-outputs .stsel{border-radius:20px;border:1px solid transparent;padding:2px 6px;font-size:.68rem;
-      font-weight:800;cursor:pointer;flex-shrink:0;-webkit-appearance:none;appearance:none;text-align:center}
-    #v-outputs .stsel.plan{background:rgba(31,99,198,.12);color:var(--plan)}
-    #v-outputs .stsel.prog{background:rgba(217,131,36,.12);color:var(--warning)}
-    #v-outputs .stsel.done{background:rgba(29,158,117,.14);color:#0e8c86}
-    #v-outputs .stsel:hover{border-color:var(--c)}
     #v-outputs .jc{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px;
       box-shadow:0 1px 3px rgba(0,0,0,.04);transition:box-shadow .18s,border-color .18s}
     #v-outputs .jc:hover{box-shadow:0 4px 12px rgba(61,90,152,.10);border-color:var(--c)}
@@ -292,10 +286,6 @@
     #v-outputs .grp .bs.mini{padding:3px 5px;font-size:.66rem;border-left:none}
     #v-outputs .bs.mini.del:hover{background:var(--danger);border-color:var(--danger);color:#fff}
     #v-outputs .jc .sf{flex-wrap:wrap}
-    #v-outputs .bg{font-size:.64rem;padding:2px 6px;border-radius:4px;font-weight:800;white-space:nowrap;flex:0 0 auto}
-    #v-outputs .bg.plan{background:rgba(31,99,198,.12);color:var(--plan)}
-    #v-outputs .bg.prog{background:rgba(217,131,36,.12);color:var(--warning)}
-    #v-outputs .bg.done{background:rgba(29,158,117,.14);color:#0e8c86}
     #v-outputs .none{font-size:.74rem;color:var(--muted);padding:10px 2px}
 
     @media(max-width:1024px){
@@ -310,8 +300,8 @@
     const view=document.getElementById('v-outputs'); if(!view) return;
     const list=rows();
     const micAll=list.filter(r=>r.kind==='sched');
-    const done=micAll.filter(isDone).length;
-    const files=list.filter(r=>(OUT[r.key]||{}).file_path||(OUT[r.key]||{}).link).length;
+    const done=micAll.filter(hasAttach).length;
+    const files=list.filter(hasAttach).length;
     const goals=list.filter(r=>r.kind==='goal').length;
     // 닫힘은 '0' 으로 표시한다. 예전엔 빈 문자열이라 ||'1' 에 걸려 목표1이 다시 열렸다(접기 불가 버그).
     if(view.dataset.g===undefined || view.dataset.g==='') view.dataset.g='1';
@@ -324,7 +314,7 @@
       const mine=_tasks().filter(t=>String(t.goal)===String(g));
       if(!mine.length) return '';
       const all=list.filter(r=>mine.some(t=>t.id===r.task_id) && r.kind==='sched');
-      const dn=all.filter(isDone).length;
+      const dn=all.filter(hasAttach).length;
       const op=String(openG)===String(g)?' open':'';
       return `<div class="gz${op}" data-g="${g}" style="--c:${hex}">
         <div class="gz-h"><span class="gz-tg">${op?'▾':'▸'}</span>
@@ -336,13 +326,13 @@
     view.innerHTML=`<div class="wrap">
       <div class="sec-title">📦 산출물</div>
       <p class="op-hint">사업계획서에 정의된 산출물입니다. <b>세부과제 산출물</b>의 이름은 세부과제(WBS)의 산출물 열이 원본이라 그곳에서 고치면 여기도 함께 바뀝니다.
-      전략별 <b>산출물 등록률</b>은 상태를 <b>완료</b>로 바꾼 건수 기준이며, 일정 진척률과는 다른 지표입니다.
+      전략별 <b>산출물 등록률</b>은 파일이나 링크가 올라온 건수 기준이며, 일정 진척률과는 다른 지표입니다.
       기대산출물은 ＋ 버튼으로 직접 추가·수정할 수 있습니다.</p>
       <div class="op-sum">
-        <div class="op-kpi"><b>${done}/${micAll.length}</b><span>산출물 등록(완료)</span></div>
+        <div class="op-kpi"><b>${done}/${micAll.length}</b><span>세부과제 산출물 등록</span></div>
         <div class="op-kpi"><b>${goals}</b><span>전략과제 기대산출물</span></div>
         <div class="op-kpi"><b>${list.length-goals}</b><span>세부과제 산출물</span></div>
-        <div class="op-kpi"><b>${files}</b><span>파일·링크 등록</span></div>
+        <div class="op-kpi"><b>${files}</b><span>파일·링크 등록(기대산출물 포함)</span></div>
       </div>${zones}</div>`;
   }
 
@@ -354,7 +344,7 @@
     return `<div class="sw" data-t="${esc(t.id)}" style="--c:${hex}">
       <div class="swc"><div class="swh">전략 개요</div>
         <div class="jc mc"><div class="mt">${esc(t.id)} ${esc(t.title)}</div>
-          <div class="mp" title="세부과제 산출물 중 상태가 '완료'인 비율입니다. 일정 진척률과는 다릅니다.">
+          <div class="mp" title="세부과제 산출물 중 파일이나 링크가 올라온 비율입니다. 일정 진척률과는 다릅니다.">
             <span class="mb"><i style="width:${st.pct}%"></i></span>
             <span class="mv">${st.done}/${st.total}</span></div>
           <div class="mm">산출물 등록률 ${st.pct}% · ${esc(t.team||'-')} · 세부과제 ${n}건</div></div></div>
@@ -404,14 +394,8 @@
 
   function micCard(r){
     const s=OUT[r.key]||{};
-    // 상태는 담당자가 직접 지정한다(등록 판정 기준). 미지정이면 '예정'.
-    const cs=s.status||'예정';
-    const st = cs==='완료'?['done','완료'] : cs==='진행중'?['prog','진행중'] : ['plan','예정'];
     return `<div class="jc">
-      <div class="sh"><span class="mn">${esc(r.text)}</span>
-        <select class="stsel ${st[0]}" data-act="status" data-k="${esc(r.key)}" title="산출물 상태 — '완료'로 바꾸면 등록률에 반영됩니다">
-          ${['예정','진행중','완료'].map(o=>`<option ${o===cs?'selected':''}>${o}</option>`).join('')}
-        </select></div>
+      <div class="sh"><span class="mn">${esc(r.text)}</span></div>
       ${r.sub?`<div class="sd">${esc(r.sub)}</div>`:''}
       <div class="sf"><span class="due">${r.due?'~'+esc(r.due):'기한 미정'}</span>
         <div class="acts">${attachBtns(r)}</div></div></div>`;
@@ -506,14 +490,6 @@
       }
     });
     view.addEventListener('change',async e=>{
-      const sel=e.target.closest('select[data-act="status"]');
-      if(sel){
-        const r=rows().find(x=>x.key===sel.dataset.k); if(!r) return;
-        if(!_authed()){ toast('🔐 구글 로그인 후 변경할 수 있어요.'); render(); return; }
-        const v=sel.value;
-        await save(r,{status:v, done:(v==='완료')});
-        return;
-      }
       const i=e.target.closest('input[data-act="cur"],input[data-act="tg"]'); if(!i) return;
       const r=rows().find(x=>x.key===i.dataset.k); if(!r) return;
       const box=i.closest('.num');
