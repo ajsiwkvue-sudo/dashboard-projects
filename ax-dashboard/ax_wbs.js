@@ -302,7 +302,7 @@
  *       세로 스크롤 시 주차 줄이 월 줄을 덮어 "월이 사라지고 주차만 남는" 문제.
  *       월 헤더 높이만큼 주차 헤더 top 을 내려 두 줄이 계단식으로 남게 한다.
  *  (나) 사업 타임라인 탭의 "단계 흐름" 위젯 진행률은 마일스톤(statusOf) 기준이라
- *       같은 화면의 전체 사업 진척률(WBS 롤업)과 값이 다르다. 개요 탭처럼
+ *       개요 탭의 전체 사업 진척률(WBS 롤업)과 값이 다르다. 개요 탭처럼
  *       "마일스톤 기준" 안내 라벨을 붙여 지표 혼동을 막는다.
  * =======================================================================*/
 (function(){
@@ -337,7 +337,7 @@
     var note=document.createElement('div');
     note.id='axPhaseNote';
     note.style.cssText='font-size:.72rem;color:var(--muted);margin:2px 0 8px;line-height:1.5';
-    note.textContent='※ 아래 단계별 진행률은 로드맵 단계(마일스톤 날짜) 기준입니다. 실제 사업 진척은 위 전체 사업 진척률(세부과제 WBS 롤업)을 보세요.';
+    note.textContent='※ 아래 단계별 진행률은 로드맵 단계(마일스톤 날짜) 기준입니다. 세부과제 기준 진척률은 개요의 전체 사업 진척률에서 볼 수 있습니다.';
     pf.parentElement.insertBefore(note, pf);
   }
   function wrapRoute(){
