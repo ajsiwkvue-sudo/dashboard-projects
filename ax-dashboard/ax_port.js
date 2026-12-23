@@ -87,9 +87,9 @@ function injectAxStyles(){
   st.textContent=`
   /* AI 비서 버튼: 문구 제거 · 말풍선 아이콘만 · 크기 통일 */
   #agentFab .fab-label{display:none!important}
-  #agentFab{width:52px!important;min-width:52px!important;height:52px!important;padding:0!important;border-radius:50%!important;font-size:1.5rem!important;display:flex!important;align-items:center;justify-content:center;line-height:1}
+  #agentFab{width:52px!important;min-width:52px!important;height:52px!important;padding:0!important;border-radius:50%!important;font-size:24px!important;display:flex!important;align-items:center;justify-content:center;line-height:1}
   /* 모바일 : AI 비서 버튼을 상단 바 안에 넣어 본문을 가리지 않게 한다 */
-  .topbar>#agentFab{position:static;flex:none;margin-left:auto;width:44px!important;min-width:44px!important;height:44px!important;font-size:1.25rem!important;box-shadow:none}
+  .topbar>#agentFab{position:static;flex:none;margin-left:auto;width:44px!important;min-width:44px!important;height:44px!important;font-size:20px!important;box-shadow:none}
   .topbar>#agentFab:hover{transform:none}
   /* 변경 이력 버튼과 창 */
   #axHistBtn{position:fixed;right:84px;bottom:22px;z-index:9998;width:52px;height:52px;padding:0;border-radius:50%;border:1px solid var(--border);background:var(--card);color:var(--primary);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 20px rgba(18,38,58,.18);transition:transform .2s}
@@ -104,26 +104,26 @@ function injectAxStyles(){
   body.axa-dr-on #axHistBtn{visibility:hidden}
   #axHist{position:fixed;right:22px;bottom:86px;z-index:9998;width:400px;max-width:calc(100vw - 24px);max-height:min(560px,calc(100vh - 110px));background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.28);display:flex;flex-direction:column;overflow:hidden}
   #axHist[hidden]{display:none}
-  #axHist .hh{display:flex;justify-content:space-between;align-items:center;padding:10px 10px 10px 16px;border-bottom:1px solid var(--border);font-size:1rem}
-  #axHist .hh button{width:32px;height:32px;border:0;border-radius:8px;background:none;color:var(--text);font-size:1.3rem;line-height:1;cursor:pointer}
+  #axHist .hh{display:flex;justify-content:space-between;align-items:center;padding:10px 10px 10px 16px;border-bottom:1px solid var(--border);font-size:16px}
+  #axHist .hh button{width:32px;height:32px;border:0;border-radius:8px;background:none;color:var(--text);font-size:24px;line-height:1;cursor:pointer}
   #axHist .hh button:hover{background:var(--soft)}
   #axHist .hb{overflow-y:auto;overscroll-behavior:contain;padding:0 16px 12px}
-  #axHist h4{position:sticky;top:0;background:var(--card);padding:12px 0 4px;font-size:.8rem;font-weight:700}
-  #axHist .hr{display:grid;grid-template-columns:44px 1fr auto;gap:8px;padding:5px 0;font-size:.86rem;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+  #axHist h4{position:sticky;top:0;background:var(--card);padding:12px 0 4px;font-size:14px;font-weight:700}
+  #axHist .hr{display:grid;grid-template-columns:44px 1fr auto;gap:8px;padding:5px 0;font-size:14px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
   #axHist .hr time{font-variant-numeric:tabular-nums;opacity:.75}
   #axHist .hr em{font-style:normal;opacity:.75;white-space:nowrap}
-  #axHist .he{padding:20px 0;text-align:center;font-size:.86rem}
+  #axHist .he{padding:20px 0;text-align:center;font-size:14px}
   @media(max-width:640px){#axHist{top:72px;bottom:auto;right:12px;max-height:calc(100vh - 96px)}}
   #axGrowthCard{font-family:'Noto Sans KR',sans-serif}
-  #axGrowthCard .eyebrow{font-size:.72rem;font-weight:800;letter-spacing:.08em;color:#0e8c86;text-transform:uppercase;margin-bottom:4px}
-  #axGrowthCard h2{font-size:1.12rem;margin:0 0 8px;color:#12263a}
+  #axGrowthCard .eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;color:#0e8c86;text-transform:uppercase;margin-bottom:4px}
+  #axGrowthCard h2{font-size:18px;margin:0 0 8px;color:#14253A}
   #axGrowthCard .cyc-grid{display:grid;grid-template-columns:minmax(280px,400px) 1fr;gap:24px;align-items:center;margin-top:4px}
-  #axGrowthCard .cyc-ring{display:grid;place-items:center;background:radial-gradient(120% 120% at 50% 0%,#f4f8fb,#e8eef4);border:1px solid #dbe4ec;border-radius:14px;padding:12px}
+  #axGrowthCard .cyc-ring{display:grid;place-items:center;background:radial-gradient(120% 120% at 50% 0%,#F4F7FA,#F4F7FA);border:1px solid #DCE5EE;border-radius:14px;padding:12px}
   #axGrowthCard .cyc-ring svg{max-width:370px}
-  #axGrowthCard .lede{font-size:.86rem;color:#3a4a5a;line-height:1.62;margin:0 0 12px}
-  #axGrowthCard .handoff{border-left:3px solid #0e8c86;padding:10px 14px;background:#f4faf9;border-radius:8px}
-  #axGrowthCard .handoff .label{font-weight:800;color:#0e8c86;font-size:.78rem;margin-bottom:3px}
-  #axGrowthCard .handoff p{margin:0;font-size:.82rem;color:#3a4a5a;line-height:1.55}
+  #axGrowthCard .lede{font-size:14px;color:#5A6A7D;line-height:1.62;margin:0 0 12px}
+  #axGrowthCard .handoff{border-left:3px solid #0e8c86;padding:10px 14px;background:#E7F4F5;border-radius:8px}
+  #axGrowthCard .handoff .label{font-weight:700;color:#0e8c86;font-size:12px;margin-bottom:3px}
+  #axGrowthCard .handoff p{margin:0;font-size:14px;color:#5A6A7D;line-height:1.55}
   @media(max-width:900px){#axGrowthCard .cyc-grid{grid-template-columns:1fr}}
   #axGrowthCard .cyc-arc{stroke-dasharray:7 7;animation:cycDash 1s linear infinite}
   @keyframes cycDash{to{stroke-dashoffset:-14}}
@@ -149,9 +149,9 @@ function mountGrowthCycle(){
   try{ window.renderCycle(card); }catch(e){ console.warn('[growth]',e); card.remove(); }
 }
 function styleFabs(){
-  // AI 비서 버튼: 로봇 이모지 → 말풍선(💬), 라벨은 CSS로 숨김
+  // AI 비서 버튼: 로봇 이모지 → 말풍선(), 라벨은 CSS로 숨김
   const ai=document.getElementById('agentFab');
-  if(ai){ const n=[...ai.childNodes].find(c=>c.nodeType===3 && c.nodeValue.trim()); if(n) n.nodeValue='💬'; else if(!ai.querySelector('.ax-bubble')){ const s=document.createElement('span'); s.className='ax-bubble'; s.textContent='💬'; ai.insertBefore(s,ai.firstChild); } }
+  if(ai){ const n=[...ai.childNodes].find(c=>c.nodeType===3 && c.nodeValue.trim()); if(n) n.nodeValue=''; else if(!ai.querySelector('.ax-bubble')){ const s=document.createElement('span'); s.className='ax-bubble'; s.textContent=''; ai.insertBefore(s,ai.firstChild); } }
 }
 function placeFab(){
   const ai=document.getElementById('agentFab'), hist=document.getElementById('axHistBtn'); if(!ai)return;
@@ -166,7 +166,7 @@ function placeFab(){
 /* ==================== 세부계획(WBS) 리본: 산출물 탭으로 이동 ==================== */
 function injectSchedTaskBtn(tid){
   const rb=document.querySelector('#swPanel .sw-ribbon'); if(!rb || rb.querySelector('#axSchedTaskBtn'))return;
-  const b=document.createElement('button'); b.id='axSchedTaskBtn'; b.className='rb-ib rb-add'; b.textContent='📦 산출물 보기 →';
+  const b=document.createElement('button'); b.id='axSchedTaskBtn'; b.className='rb-ib rb-add'; b.textContent='산출물 보기 →';
   b.title='이 과제의 산출물을 산출물 탭에서 봅니다';
   // 예전에는 여기서 빈 목록을 띄우는 팝업을 열었다. 이제 산출물 탭으로 보낸다.
   b.onclick=()=>{
@@ -187,7 +187,7 @@ function _wrapFn(name, auditLabel){
   const orig = window[name];
   if(typeof orig !== 'function' || orig.__axWrapped) return;
   const w = function(){
-    if(!isAuthed()){ toast('🔐 구글 로그인 후 편집할 수 있어요.'); return; }
+    if(!isAuthed()){ toast('구글 로그인 후 편집할 수 있어요.'); return; }
     const ret = orig.apply(this, arguments);
     if(auditLabel){ try{ Promise.resolve(ret).then(()=>{ audit(auditLabel, ''); }).catch(()=>{}); }catch(e){} }
     return ret;

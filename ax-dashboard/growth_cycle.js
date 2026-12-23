@@ -69,7 +69,7 @@
  * =======================================================================*/
 
 const GOALS = {
-  G1:{no:"①",name:"AI 통합 거버넌스 구축",hex:"#3d5a98"},
+  G1:{no:"①",name:"AI 통합 거버넌스 구축",hex:"#003D94"},
   G2:{no:"②",name:"AI 기반 업무 프로세스 운영",hex:"#0e8c86"},
   G3:{no:"③",name:"전 직원 AX 문화 조성",hex:"#c1791d"}
 };
@@ -116,7 +116,7 @@ function _cycStyles(){
   const st=document.createElement('style'); st.id='cycStyles';
   st.textContent=`
   #axGrowthCard{padding-top:16px!important;padding-bottom:16px!important}
-  #axGrowthCard .cy-h{font-size:1.05rem;font-weight:800;color:var(--text);margin:0 0 2px}
+  #axGrowthCard .cy-h{font-size:17px;font-weight:700;color:var(--text);margin:0 0 2px}
   #axGrowthCard .cy-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
     gap:20px;align-items:center;margin-top:6px}
 
@@ -141,18 +141,18 @@ function _cycStyles(){
 
   #axGrowthCard .cy-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
     text-align:center;pointer-events:none;opacity:0}
-  #axGrowthCard .cy-c1{display:block;font-size:1.7rem;font-weight:800;color:var(--text);line-height:1;
+  #axGrowthCard .cy-c1{display:block;font-size:28px;font-weight:700;color:var(--text);line-height:1;
     font-variant-numeric:tabular-nums}
-  #axGrowthCard .cy-c2{display:block;font-size:.68rem;color:var(--muted);letter-spacing:.09em;margin-top:3px}
+  #axGrowthCard .cy-c2{display:block;font-size:12px;color:var(--muted);letter-spacing:.09em;margin-top:3px}
 
   #axGrowthCard .cy-n{position:absolute;transform:translate(-50%,-50%);width:18px;height:18px;
     padding:0;border:0;background:none;cursor:pointer;opacity:0}
   #axGrowthCard .cy-n::before{content:'';position:absolute;inset:-9px;border-radius:50%}
   #axGrowthCard .cy-dot{display:flex;align-items:center;justify-content:center;width:18px;height:18px;
     border-radius:50%;background:var(--c);transition:transform .22s ease}
-  #axGrowthCard .cy-num{font-size:.58rem;font-weight:700;color:#fff;line-height:1;
+  #axGrowthCard .cy-num{font-size:12px;font-weight:700;color:#fff;line-height:1;
     font-variant-numeric:tabular-nums;letter-spacing:0}
-  #axGrowthCard .cy-lab{position:absolute;white-space:nowrap;font-size:.71rem;font-weight:700;
+  #axGrowthCard .cy-lab{position:absolute;white-space:nowrap;font-size:12px;font-weight:700;
     color:var(--muted);transition:color .22s ease}
   #axGrowthCard .cy-n.r .cy-lab{left:25px;top:50%;transform:translateY(-50%)}
   #axGrowthCard .cy-n.l .cy-lab{right:25px;top:50%;transform:translateY(-50%)}
@@ -160,7 +160,7 @@ function _cycStyles(){
   #axGrowthCard .cy-n.b .cy-lab{left:50%;top:24px;transform:translateX(-50%)}
   #axGrowthCard .cy-n:hover .cy-dot{transform:scale(1.22)}
   #axGrowthCard .cy-n:hover .cy-lab{color:var(--text)}
-  #axGrowthCard .cy-n:focus-visible .cy-dot{box-shadow:0 0 0 3px rgba(61,90,152,.25)}
+  #axGrowthCard .cy-n:focus-visible .cy-dot{box-shadow:0 0 0 3px rgba(0,61,148,.25)}
   #axGrowthCard .cy-n.on .cy-dot{transform:scale(1.3);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 18%,transparent)}
   #axGrowthCard .cy-n.on .cy-lab{color:var(--text)}
   #axGrowthCard .cy-nodes{position:absolute;inset:0}
@@ -183,38 +183,38 @@ function _cycStyles(){
   #axGrowthCard .cy-in{min-height:340px;display:flex;flex-direction:column;justify-content:center;
     transition:opacity .16s ease}
   #axGrowthCard .cy-in.out{opacity:0}
-  #axGrowthCard .cy-hint{font-size:.74rem;color:var(--muted);margin-bottom:9px}
+  #axGrowthCard .cy-hint{font-size:12px;color:var(--muted);margin-bottom:9px}
   #axGrowthCard .cy-list{display:grid;gap:1px}
   #axGrowthCard .cy-ph{display:flex;align-items:baseline;gap:7px;padding:9px 0 4px 4px;margin-top:2px;
     border-top:1px solid var(--border)}
   #axGrowthCard .cy-list>.cy-ph:first-child{border-top:0;padding-top:0;margin-top:0}
-  #axGrowthCard .cy-phn{font-size:.72rem;font-weight:800;color:var(--c);letter-spacing:.02em}
-  #axGrowthCard .cy-phg{font-size:.68rem;color:var(--muted)}
-  #axGrowthCard .cy-li em{font-style:normal;font-size:.66rem;font-weight:800;color:var(--muted);
+  #axGrowthCard .cy-phn{font-size:12px;font-weight:700;color:var(--c);letter-spacing:.02em}
+  #axGrowthCard .cy-phg{font-size:12px;color:var(--muted)}
+  #axGrowthCard .cy-li em{font-style:normal;font-size:12px;font-weight:700;color:var(--muted);
     font-variant-numeric:tabular-nums;text-align:right}
   #axGrowthCard .cy-li{display:grid;grid-template-columns:14px 16px 1fr auto auto;align-items:center;gap:9px;
     width:100%;text-align:left;padding:5px 8px 5px 4px;border:0;border-radius:7px;background:transparent;
     font-family:inherit;cursor:pointer;transition:background .15s ease}
-  #axGrowthCard .cy-li:hover{background:rgba(61,90,152,.06)}
+  #axGrowthCard .cy-li:hover{background:rgba(0,61,148,.06)}
   #axGrowthCard .cy-li i{width:6px;height:6px;border-radius:50%;background:var(--c);justify-self:center}
-  #axGrowthCard .cy-li b{font-size:.78rem;font-weight:600;color:var(--text);min-width:0;overflow:hidden;
+  #axGrowthCard .cy-li b{font-size:12px;font-weight:700;color:var(--text);min-width:0;overflow:hidden;
     text-overflow:ellipsis;white-space:nowrap}
-  #axGrowthCard .cy-li s{font-size:.68rem;color:var(--muted);text-decoration:none;font-variant-numeric:tabular-nums}
-  #axGrowthCard .cy-li u{font-size:.72rem;color:var(--muted);text-decoration:none;min-width:26px;
+  #axGrowthCard .cy-li s{font-size:12px;color:var(--muted);text-decoration:none;font-variant-numeric:tabular-nums}
+  #axGrowthCard .cy-li u{font-size:12px;color:var(--muted);text-decoration:none;min-width:26px;
     text-align:right;font-variant-numeric:tabular-nums}
   #axGrowthCard .cy-acc{height:2px;border-radius:2px;background:var(--c);width:34px;margin-bottom:10px}
-  #axGrowthCard .cy-code{font-size:.71rem;font-weight:800;color:var(--c);letter-spacing:.04em}
-  #axGrowthCard .cy-title{font-size:.98rem;font-weight:800;color:var(--text);line-height:1.45;margin:4px 0 12px}
-  #axGrowthCard .cy-meta{display:grid;grid-template-columns:52px 1fr;gap:4px 10px;font-size:.78rem;
+  #axGrowthCard .cy-code{font-size:12px;font-weight:700;color:var(--c);letter-spacing:.04em}
+  #axGrowthCard .cy-title{font-size:15px;font-weight:700;color:var(--text);line-height:1.45;margin:4px 0 12px}
+  #axGrowthCard .cy-meta{display:grid;grid-template-columns:52px 1fr;gap:4px 10px;font-size:12px;
     line-height:1.5;margin-bottom:12px}
   #axGrowthCard .cy-meta dt{color:var(--muted);font-weight:700}
   #axGrowthCard .cy-meta dd{margin:0;color:var(--text)}
   #axGrowthCard .cy-bar{display:flex;align-items:center;gap:9px;margin-bottom:14px}
   #axGrowthCard .cy-tr{flex:1;height:4px;border-radius:3px;background:var(--track,#e6eaef);overflow:hidden}
   #axGrowthCard .cy-tr i{display:block;height:100%;border-radius:3px;background:var(--c)}
-  #axGrowthCard .cy-pct{font-size:.78rem;font-weight:800;color:var(--c);font-variant-numeric:tabular-nums}
+  #axGrowthCard .cy-pct{font-size:12px;font-weight:700;color:var(--c);font-variant-numeric:tabular-nums}
   #axGrowthCard .cy-btn,#axGrowthCard .cy-back{padding:6px 11px;border-radius:8px;border:1px solid var(--border);
-    background:transparent;color:var(--muted);font-family:inherit;font-size:.75rem;font-weight:700;
+    background:transparent;color:var(--muted);font-family:inherit;font-size:12px;font-weight:700;
     cursor:pointer;transition:border-color .15s ease,color .15s ease}
   #axGrowthCard .cy-btn{align-self:flex-start;margin-bottom:10px;color:var(--text)}
   #axGrowthCard .cy-back{align-self:flex-start}
@@ -237,14 +237,14 @@ function _cycStyles(){
   /* ── 원격 편집 표시: 고정 열 배경 비침 보정 ── */
   .sw-table td.peer-edit.peer-edit{
     background-color:var(--card)!important;
-    background-image:linear-gradient(rgba(61,90,152,.07),rgba(61,90,152,.07))!important;
+    background-image:linear-gradient(rgba(0,61,148,.07),rgba(0,61,148,.07))!important;
   }
   /* ── 모션 완화 ── */
-  .mm-center{animation:none!important;box-shadow:0 10px 30px rgba(61,90,152,.4)!important}
+  .mm-center{animation:none!important;box-shadow:0 10px 30px rgba(0,61,148,.4)!important}
   .mm-node{transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease!important}
-  .mm-node:hover{transform:translateY(-2px)!important;border-color:var(--primary)!important;box-shadow:0 8px 24px rgba(61,90,152,.15)!important}
-  .kl-item.click:hover{background:rgba(61,90,152,.10)!important;transform:none!important}
-  .dept-task:hover{background:rgba(61,90,152,.09)!important;transform:none!important}
+  .mm-node:hover{transform:translateY(-2px)!important;border-color:var(--primary)!important;box-shadow:0 8px 24px rgba(0,61,148,.15)!important}
+  .kl-item.click:hover{background:rgba(0,61,148,.10)!important;transform:none!important}
+  .dept-task:hover{background:rgba(0,61,148,.09)!important;transform:none!important}
   `;
   document.head.appendChild(st);
 }
