@@ -249,7 +249,7 @@
 
   function hierList(key){
     var stKey={done:['완료'],prog:['진행중'],plan:['예정','미착수']};
-    var lab={miles:'세부계획(WBS) 전체',done:'완료 세부계획',prog:'진행중 세부계획',plan:'예정 세부계획'};
+    var lab={miles:'세부과제(WBS) 전체',done:'완료 세부과제',prog:'진행중 세부과제',plan:'예정 세부과제'};
     var all=[];
     _tasks().forEach(function(t){ _leaves(_cacheOf(t.id)).forEach(function(r){ all.push({r:r,tid:t.id,title:t.title}); }); });
     var filt=(key==='miles')?all:all.filter(function(x){ return stKey[key].indexOf(wbsStatus(x.r))>=0; });
@@ -267,7 +267,7 @@
         '<span style="'+S_LEAF+'">'+_esc(x.r.seq||'')+' '+_esc(x.r.name||'')+'</span></span>'+
         '<span class="kl-sub">시작일: '+_esc(x.r.start_date||'-')+'</span>'+
         '<span class="ms '+sk+'">'+s+'</span></div>';
-    }).join('')||'<div class="hint">세부계획 항목이 없습니다.</div>';
+    }).join('')||'<div class="hint">세부과제 항목이 없습니다.</div>';
     return {title:lab[key]+' '+filt.length+'개', body:body};
   }
 
@@ -282,7 +282,7 @@
         if(typeof modalTask!=='undefined'){ try{ modalTask=null; }catch(e){} }
         document.getElementById('modal').innerHTML=
           '<div class="mh"><div class="mt">'+o.title+'</div><button class="close" onclick="closeModal()">×</button></div>'+
-          '<div class="hint" style="margin:2px 0 10px">항목을 클릭하면 해당 전략과제의 세부계획으로 이동합니다.</div>'+
+          '<div class="hint" style="margin:2px 0 10px">항목을 클릭하면 해당 전략과제의 세부과제로 이동합니다.</div>'+
           '<div class="kl-list">'+o.body+'</div>';
         document.getElementById('overlay').classList.add('open');
         if(typeof refreshBodyLock==='function') refreshBodyLock();
@@ -337,7 +337,7 @@
     var note=document.createElement('div');
     note.id='axPhaseNote';
     note.style.cssText='font-size:.72rem;color:var(--muted);margin:2px 0 8px;line-height:1.5';
-    note.textContent='※ 아래 단계별 진행률은 로드맵 단계(마일스톤 날짜) 기준입니다. 실제 사업 진척은 위 종합 진척률(세부계획 WBS 롤업)을 보세요.';
+    note.textContent='※ 아래 단계별 진행률은 로드맵 단계(마일스톤 날짜) 기준입니다. 실제 사업 진척은 위 종합 진척률(세부과제 WBS 롤업)을 보세요.';
     pf.parentElement.insertBefore(note, pf);
   }
   function wrapRoute(){

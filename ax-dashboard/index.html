@@ -140,7 +140,6 @@ input[type="color"]{-webkit-appearance:none;appearance:none}
 .yr-bar i{display:block;height:100%;border-radius:5px;background:var(--success);transition:width .8s}
 .yr-pct{font-weight:800;text-align:right}
 .yr-sub{grid-column:2/-1;font-size:.76rem;color:color-mix(in srgb,var(--muted) 75%,var(--text))}
-.yr-note{font-size:.76rem;color:color-mix(in srgb,var(--muted) 75%,var(--text));word-break:keep-all}
 .gauge .pct{font-size:1.6rem;font-weight:900;color:var(--success);min-width:70px;text-align:right}
 /* Vision map */
 .vision{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:10px}
@@ -958,10 +957,9 @@ input[type="color"]{-webkit-appearance:none;appearance:none}
   </div>
   <div class="kpi-grid" id="kpiGrid"></div>
   <div class="card" style="margin-bottom:16px">
-    <h3>📊 전체 사업 진척률 <span style="font-weight:400;font-size:.78rem;color:var(--muted);word-break:keep-all">(세부계획 작성된 과제 기준)</span></h3>
+    <h3>📊 전체 사업 진척률 <span style="font-weight:400;font-size:.78rem;color:var(--muted);word-break:keep-all">(세부과제가 있는 전략과제 기준)</span></h3>
     <div class="gauge"><div class="bar"><div class="fill" id="ovFill"></div></div><div class="pct" id="ovPct">0%</div></div>
     <div class="yr-prog" id="ovYears"></div>
-    <div class="mstat" id="ovLegend"></div>
   </div>
   <div class="grid3" style="margin-bottom: 16px;">
     <div id="focusBox"></div> <!-- 이번 분기 초점 -->
@@ -970,15 +968,15 @@ input[type="color"]{-webkit-appearance:none;appearance:none}
   </div>
   <div id="kpiBox" style="margin-bottom: 16px;"></div> <!-- 전체 성과지표(KPI) -->
   <div class="grid2">
-    <div class="card"><h3>핵심목표별 진척도 <span style="font-weight:400;font-size:.78rem;color:var(--muted)">(WBS 세부계획 롤업)</span></h3><div class="chart-box"><canvas id="goalChart"></canvas></div></div>
-    <div class="card"><h3>📋 세부계획(WBS) 진척 현황 <span style="font-weight:400;font-size:.78rem;color:var(--muted)">(전략과제별 · 클릭 → 세부계획)</span></h3><div id="wbsCover"></div></div>
+    <div class="card"><h3>핵심목표별 진척도 <span style="font-weight:400;font-size:.78rem;color:var(--muted)">(WBS 세부과제 롤업)</span></h3><div class="chart-box"><canvas id="goalChart"></canvas></div></div>
+    <div class="card"><h3>📋 세부과제(WBS) 진척 현황 <span style="font-weight:400;font-size:.78rem;color:var(--muted)">(전략과제별 · 클릭 → 세부과제)</span></h3><div id="wbsCover"></div></div>
   </div>
   <div class="card">
     <h3>🎯 비전 체계도 <span class="tip" data-tip="병원 AX를 이끄는 3대 핵심목표(거버넌스·프로세스·문화)와 12개 전략과제의 달성률을 보여줍니다. 막대가 길수록 많이 진행된 과제예요.">?</span> <span style="font-weight:400;font-size:.82rem;color:var(--muted)">거버넌스·프로세스·문화 · 3대 핵심목표 · 12개 전략과제</span></h3>
     <div class="vision" id="visionMap"></div>
   </div>
   <div class="card" style="margin-top:16px">
-    <h3 style="color:var(--muted)">📅 월별 마일스톤 추이 <span style="font-weight:400;font-size:.78rem;color:var(--muted)">(참고용 · 마일스톤 기준 · 진척율은 위 WBS 세부계획으로 산정)</span></h3>
+    <h3 style="color:var(--muted)">📅 월별 마일스톤 추이 <span style="font-weight:400;font-size:.78rem;color:var(--muted)">(참고용 · 마일스톤 기준 · 진척율은 위 WBS 세부과제로 산정)</span></h3>
     <div class="chart-box"><canvas id="monthChart"></canvas></div>
   </div>
 </div></section>
@@ -1254,9 +1252,7 @@ function yearProgress(y){
   return {pct:per.length?Math.round(per.reduce((s,rows)=>s+meanPct(rows,donePct),0)/per.length):null,tasks:per.length,rows:per.reduce((s,rows)=>s+rows.length,0)};
 }
 function yearProgressHTML(){
-  const undated=yearProgress(null).rows;
-  return PROGRESS_YEARS.map(y=>{const p=yearProgress(y);return `<div class="yr-row"><b>${y}년</b><span class="yr-bar"><i style="width:${p.pct||0}%"></i></span><span class="yr-pct">${pctText(p.pct)}</span><span class="yr-sub">${p.rows?`전략과제 ${p.tasks}개 · 세부과제 ${p.rows}개`:'세부과제 없음'}</span></div>`;}).join('')
-    +`<div class="yr-note">전체 진척률은 모든 세부과제를 합쳐 계산 · 두 해에 걸친 전략과제는 양쪽에 포함${undated?` · 날짜 없는 세부과제 ${undated}개는 연도별 계산에서 제외`:''}</div>`;
+  return PROGRESS_YEARS.map(y=>{const p=yearProgress(y);return `<div class="yr-row"><b>${y}년</b><span class="yr-bar"><i style="width:${p.pct||0}%"></i></span><span class="yr-pct">${pctText(p.pct)}</span><span class="yr-sub">${p.rows?`전략과제 ${p.tasks}개 · 세부과제 ${p.rows}개`:'세부과제 없음'}</span></div>`;}).join('');
 }
 const PROGRESS_YEARS=[2026,2027];
 function ddayText(){const end=new Date(2026,11,31);const diff=Math.ceil((end-_today0())/(1000*3600*24));return diff>0?`D-${diff} · 사업종료 2026.12`:`사업기간 종료`;}
@@ -1265,12 +1261,11 @@ function renderOverview(){
   let allStat={done:0,prog:0,plan:0};
   TASKS.forEach(t=>{const c=taskStatusSummary(t);for(const k in c)allStat[k]+=c[k];});
   const totLeaf=allStat.done+allStat.prog+allStat.plan;
-  const kpis=[{v:goals.length,l:"핵심목표",c:"",key:"goals"},{v:TASKS.length,l:"전략과제",c:"a",key:"tasks"},{v:totLeaf,l:"세부계획",c:"p",key:"miles"},{v:allStat.done,l:"완료",c:"s",key:"done"},{v:allStat.prog,l:"진행중",c:"w",key:"prog"},{v:allStat.plan,l:"예정",c:"b",key:"plan"}];
+  const kpis=[{v:goals.length,l:"핵심목표",c:"",key:"goals"},{v:TASKS.length,l:"전략과제",c:"a",key:"tasks"},{v:totLeaf,l:"세부과제",c:"p",key:"miles"},{v:allStat.done,l:"완료",c:"s",key:"done"},{v:allStat.prog,l:"진행중",c:"w",key:"prog"},{v:allStat.plan,l:"예정",c:"b",key:"plan"}];
   document.getElementById('kpiGrid').innerHTML=kpis.map(k=>`<div class="kpi ${k.c}" onclick="openKpiList('${k.key}')" title="클릭하면 목록 보기"><div class="v">${k.v}</div><div class="l">${k.l}</div></div>`).join('');
   document.getElementById('ovFill').style.width=op.pct+'%';
   document.getElementById('ovPct').textContent=op.pct+'%';
   document.getElementById('ovYears').innerHTML=yearProgressHTML();
-  document.getElementById('ovLegend').innerHTML=Object.keys(allStat).map(k=>`<span><span class="dot ${k}"></span>${STAT_LABEL[k]} ${allStat[k]}</span>`).join(' &nbsp; ')+` &nbsp; <span style="color:var(--muted)">· 세부과제(WBS) ${totLeaf}개 · 세부계획 작성 ${op.wbsCount}/${TASKS.length}과제</span>`;
   renderWbsCover();
   document.getElementById('visionMap').innerHTML=goals.map(g=>{const gt=TASKS.filter(t=>t.goal===g.id);return `<div class="vcol v${g.id}"><div class="axis">${g.axis} 축 · 핵심목표 ${g.id}</div><div class="goal">${g.name}</div>${gt.map(t=>{const p=taskProgress(t);const nx=nextMile(t);return `<div class="mini" title="담당: ${t.team}${nx?' · 다음 할 일: '+nx:''}"><span class="mt2">${t.id} ${t.title}</span><div class="mrow"><div class="mbar"><div class="mbf" style="width:${p}%"></div></div><span class="mpct">${p}%</span></div></div>`;}).join('')}</div>`;}).join('');
   drawGoalChart();drawMonthChart();
@@ -1294,9 +1289,9 @@ function renderWbsCover(){
   const el=document.getElementById('wbsCover');if(!el)return;
   const rows=TASKS.map(t=>{
     const has=taskHasWbs(t);
-    if(!has)return `<div class="wc-row wc-empty"><span class="wc-id">${t.id}</span><span class="wc-tt" title="${t.title}">${t.title}</span><span class="wc-tag">세부계획 미작성</span></div>`;
+    if(!has)return `<div class="wc-row wc-empty"><span class="wc-id">${t.id}</span><span class="wc-tt" title="${t.title}">${t.title}</span><span class="wc-tag">세부과제 없음</span></div>`;
     const p=taskProgress(t),pl=taskPlanned(t),diff=p-pl;const dc=diff<0?'#c0492f':(diff>0?'#2e8b57':'var(--muted)');
-    return `<div class="wc-row click" onclick="openSchedule('${t.id}')" title="세부계획 열기"><span class="wc-id">${t.id}</span><span class="wc-tt" title="${t.title}">${t.title}</span><div class="wc-bar"><div class="wc-bf" style="width:${p}%"></div></div><span class="wc-pct">${p}%</span><span class="wc-spi" style="color:${dc}" title="계획 ${pl}% 대비 차이">${diff>0?'+':''}${diff}</span></div>`;
+    return `<div class="wc-row click" onclick="openSchedule('${t.id}')" title="세부과제 열기"><span class="wc-id">${t.id}</span><span class="wc-tt" title="${t.title}">${t.title}</span><div class="wc-bar"><div class="wc-bf" style="width:${p}%"></div></div><span class="wc-pct">${p}%</span><span class="wc-spi" style="color:${dc}" title="계획 ${pl}% 대비 차이">${diff>0?'+':''}${diff}</span></div>`;
   }).join('');
   el.innerHTML=`<div class="wc-list">${rows}</div><div class="wc-foot">막대=실제 진척(WBS 롤업) · 우측 숫자=계획 대비 차이(＋초과/－지연)</div>`;
 }
@@ -1381,7 +1376,7 @@ function openTask(tid){
     <div class="dept-line"><span class="dept-lbl">담당 부서</span><span class="badge b-team">${t.team}</span></div>
     <div class="dept-line"><span class="dept-lbl">협업 부서</span><span class="dept-badges">${t.coop.map(c=>`<span class="badge b-coop">${c}</span>`).join('')}</span></div>
     ${OWNERS[t.id]?`<div class="dept-line"><span class="dept-lbl">담당자</span><span class="dept-badges"><span class="badge b-coop">정 ${OWNERS[t.id].main}</span>${OWNERS[t.id].sub?`<span class="badge b-coop">부 ${OWNERS[t.id].sub}</span>`:''}</span></div>`:''}
-    <button class="open-sched-btn" onclick="openSchedule('${t.id}')">📅 실행계획(세부계획) 워크스페이스 열기</button>
+    <button class="open-sched-btn" onclick="openSchedule('${t.id}')">📅 세부과제 워크스페이스 열기</button>
     <div class="msec"><h4>추진목표</h4><div class="txt">${t.obj}</div></div>
     <div class="msec"><h4>마일스톤 <span style="font-weight:400;font-size:.74rem;color:var(--muted)">(상태=목록 선택 · ✏️=일정 수정 · 자동저장)</span></h4>${t.miles.map((m,i)=>{const s=statusOf(t.id,i,m);const ed=mileEdits[mkey(t.id,i)];if(editingMile===mkey(t.id,i)){return `<div class="mef"><div class="mef-row"><label>일정</label><input id="edD" value="${(m.dstr||'').replace(/"/g,'&quot;')}" placeholder="예: 2026.09 또는 2026.7~9"></div><div class="mef-row"><label>내용</label><input id="edL" value="${m.label.replace(/"/g,'&quot;')}"></div><div class="mef-btns">${ed?`<button class="mef-reset" onclick="resetMile('${t.id}',${i})">원래대로</button>`:''}<button class="mef-cancel" onclick="cancelEdit('${t.id}')">취소</button><button class="mef-save" onclick="saveMile('${t.id}',${i})">저장</button></div></div>`;}return `<div class="mile"><span class="md">${m.dstr||'-'}</span><span class="ml">${m.label} <span style="color:var(--muted);font-size:.72rem">(${m.kind})${ed?' <span class="edited">✎수정됨</span>':''}</span></span><select class="ms-select ${s}" onchange="setMileStatus('${t.id}',${i},this.value)">${['plan','prog','done'].map(k=>`<option value="${k}"${k===s?' selected':''}>${STAT_LABEL[k]}</option>`).join('')}</select><button class="mile-edit" onclick="editMile('${t.id}',${i})" title="일정 수정">✏️</button></div>`;}).join('')}<div class="hint">상태는 각 항목의 목록(예정·진행중·완료)에서 선택하세요.</div></div>
     <div class="msec"><h4>기대 산출물</h4><div class="txt">${t.outcome}</div></div>
@@ -1412,9 +1407,9 @@ function openKpiList(key){
     const all=[];TASKS.forEach(t=>{const rows=schedCache[t.id]||[];_wbsLeaves(rows).forEach(r=>all.push({r,tid:t.id,title:t.title}));});
     const stKey={done:['완료'],prog:['진행중'],plan:['예정','미착수']};
     const filt=(key==='miles')?all:all.filter(x=>stKey[key].includes(wbsStatus(x.r)));
-    const lab={miles:'세부계획(WBS) 전체',done:'완료 세부과제',prog:'진행중 세부과제',plan:'예정 세부과제'};
+    const lab={miles:'세부과제(WBS) 전체',done:'완료 세부과제',prog:'진행중 세부과제',plan:'예정 세부과제'};
     title=`${lab[key]} ${filt.length}개`;
-    body=filt.map(x=>{const s=wbsStatus(x.r);const sk=statusKey(s);return `<div class="kl-item click" onclick="openSchedule('${x.tid}')"><span class="kl-main"><span class="dot ${sk}"></span>${escH(x.r.seq)} ${escH(x.r.name)}</span><span class="kl-sub">${x.tid} · ${escH(x.title)}</span><span class="ms ${sk}">${s}</span></div>`;}).join('')||'<div class="hint">세부계획 항목이 없습니다.</div>';
+    body=filt.map(x=>{const s=wbsStatus(x.r);const sk=statusKey(s);return `<div class="kl-item click" onclick="openSchedule('${x.tid}')"><span class="kl-main"><span class="dot ${sk}"></span>${escH(x.r.seq)} ${escH(x.r.name)}</span><span class="kl-sub">${x.tid} · ${escH(x.title)}</span><span class="ms ${sk}">${s}</span></div>`;}).join('')||'<div class="hint">세부과제 항목이 없습니다.</div>';
   }
   document.getElementById('modal').innerHTML=`<div class="mh"><div class="mt">${title}</div><button class="close" onclick="closeModal()">×</button></div><div class="hint" style="margin:2px 0 10px">항목을 클릭하면 해당 전략과제 상세로 이동합니다.</div><div class="kl-list">${body}</div>`;
   document.getElementById('overlay').classList.add('open');refreshBodyLock();
@@ -1476,7 +1471,7 @@ function deptCardHtml(n,st){
       <div class="dept-role">${teamRole[n]||''}</div>
       <div class="dept-metrics">
         <div class="dm" onclick="openDeptList('${n}','tasks')"><b>${s.tasks}</b>담당 과제</div>
-        <div class="dm" onclick="openDeptList('${n}','all')"><b>${s.wbsCnt}</b>세부계획(WBS)</div>
+        <div class="dm" onclick="openDeptList('${n}','all')"><b>${s.wbsCnt}</b>세부과제(WBS)</div>
         <div class="dm" onclick="openDeptList('${n}','done')"><b style="color:var(--success)">${s.done}</b>완료</div>
         <div class="dm" onclick="openDeptList('${n}','prog')"><b style="color:var(--warning)">${s.prog}</b>진행중</div>
         <div class="dm" onclick="openDeptList('${n}','plan')"><b style="color:var(--plan)">${s.plan}</b>예정</div>
@@ -1499,7 +1494,7 @@ function openDeptList(team,key){
     title+='담당 과제 '+tt.length+'개';
     body=tt.map(t=>`<div class="kl-item click" onclick="openTask('${t.id}')"><span class="kl-main">${t.id} ${t.title}</span><span class="kl-pct">${taskProgress(t)}%</span></div>`).join('');
   } else {
-    const lab={all:'세부계획(WBS) 전체',done:'완료 세부계획',prog:'진행중 세부계획',plan:'예정 세부계획'};
+    const lab={all:'세부과제(WBS) 전체',done:'완료 세부과제',prog:'진행중 세부과제',plan:'예정 세부과제'};
     const arr=[];
     tt.forEach(t=>{
       const rows=schedCache[t.id]||[];
@@ -1526,7 +1521,7 @@ function openDeptList(team,key){
       </div>`).join('')||'<div class="hint">항목이 없습니다.</div>';
   }
 
-  document.getElementById('modal').innerHTML=`<div class="mh"><div class="mt">${title}</div><button class="close" onclick="closeModal()">×</button></div><div class="hint" style="margin:2px 0 10px">항목을 클릭하면 해당 전략과제의 세부계획으로 이동합니다.</div><div class="kl-list">${body}</div>`;
+  document.getElementById('modal').innerHTML=`<div class="mh"><div class="mt">${title}</div><button class="close" onclick="closeModal()">×</button></div><div class="hint" style="margin:2px 0 10px">항목을 클릭하면 해당 전략과제의 세부과제로 이동합니다.</div><div class="kl-list">${body}</div>`;
   document.getElementById('overlay').classList.add('open');
   refreshBodyLock();
 }
@@ -1702,7 +1697,7 @@ document.addEventListener('keydown',e=>{
   const sw=document.getElementById('swOverlay');const swOpen=sw&&sw.classList.contains('open');
   const a=document.activeElement;
   const inText=a&&((a.getAttribute&&a.getAttribute('contenteditable')==='true')||a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT');
-  if(inText&&!swOpen)return;              // 세부계획 밖에서는 입력창 네이티브 undo 존중
+  if(inText&&!swOpen)return;              // 세부과제 밖에서는 입력창 네이티브 undo 존중
   if(!undoStack.length){if(swOpen){e.preventDefault();toast('되돌릴 작업이 없습니다.');}return;}
   e.preventDefault();if(inText&&a.blur)a.blur();   // 셀 편집 중이면 커밋 후 앱 되돌리기
   undoAction();
@@ -1840,7 +1835,7 @@ let presenceChannel=null;
 let myView='개요',myCell=null,presenceUsers=[];
 function colorFor(s){const c=['#0b4f9e','#00a3b4','#6a3fb5','#2e9e5b','#e8890c','#d64545','#1e6fc4','#c2185b','#00897b','#5e35b1','#f4511e','#3949ab','#00838f','#ad1457'];let h=0;s=s||'?';for(let i=0;i<s.length;i++)h=(h*131+s.charCodeAt(i))>>>0;return c[h%c.length];}
 function myPresence(){const nm=whoAmI();return {id:CLIENT_ID,name:nm,initial:(nm.trim()[0]||'?').toUpperCase(),color:colorFor(nm),login:!!authUser,view:myView,task:currentSchedTask||null,cell:myCell};}
-function locLabel(u){if(u.task){return `📝 ${u.task} 세부계획${u.cell?' 편집중':''}`;}return (u.view||'둘러보는 중');}
+function locLabel(u){if(u.task){return `📝 ${u.task} 세부과제${u.cell?' 편집중':''}`;}return (u.view||'둘러보는 중');}
 function ensurePresence(){
   if(!supa)return null;
   const s=presenceChannel&&presenceChannel.state;
@@ -2027,9 +2022,9 @@ async function _applyWbsImport(){
     if(insErr){
       if(oldRows.length){
         const {error:rbErr}=await supa.from('ax_schedules').insert(oldRows);
-        if(rbErr){window.__wbsRescue={task_id:tid,rows:oldRows};throw new Error(insErr.message+'\n\n※ 기존 세부계획 복구까지 실패했습니다. 이 탭을 닫지 마시고 관리자에게 알려주세요. (복구용 데이터는 window.__wbsRescue 에 남아 있습니다)');}
+        if(rbErr){window.__wbsRescue={task_id:tid,rows:oldRows};throw new Error(insErr.message+'\n\n※ 기존 세부과제 복구까지 실패했습니다. 이 탭을 닫지 마시고 관리자에게 알려주세요. (복구용 데이터는 window.__wbsRescue 에 남아 있습니다)');}
       }
-      throw new Error(insErr.message+'\n\n기존 세부계획은 그대로 복구했습니다.');
+      throw new Error(insErr.message+'\n\n기존 세부과제는 그대로 복구했습니다.');
     }
     pushUndo({label:'WBS 가져오기',run:async()=>{await supa.from('ax_schedules').delete().eq('task_id',tid);if(oldRows.length)await supa.from('ax_schedules').insert(oldRows);await reloadSched(tid);await loadAllSchedules();}});
     _closeWbsImport();_wbsImportRows=null;
@@ -2272,7 +2267,7 @@ function renderSchedule(tid){
     });
   });
   const totalCols=1+leftD.length+wkCount+rightD.length;
-  if(!viewRows.length)body=`<tr><td colspan="${totalCols}" style="text-align:center;color:var(--muted);padding:24px">${rows.length?'필터 조건에 맞는 항목이 없습니다. (필터·정렬 해제 버튼으로 초기화)':'아직 등록된 세부계획이 없습니다.'+(canEdit?' 왼쪽 행번호(#)를 우클릭 → “행 삽입”으로 시작하세요.':'')}</td></tr>`;
+  if(!viewRows.length)body=`<tr><td colspan="${totalCols}" style="text-align:center;color:var(--muted);padding:24px">${rows.length?'필터 조건에 맞는 항목이 없습니다. (필터·정렬 해제 버튼으로 초기화)':'아직 등록된 세부과제가 없습니다.'+(canEdit?' 왼쪽 행번호(#)를 우클릭 → “행 삽입”으로 시작하세요.':'')}</td></tr>`;
   const ribbon=canEdit?`<div class="sw-ribbon">
       <span class="rb-grp">
         <button class="rb-ib" onclick="fmtBold()" title="굵게 (Ctrl/⌘+B)"><b>가</b></button>
@@ -2306,10 +2301,10 @@ function renderSchedule(tid){
       <span class="rb-sel" id="swSel">선택: 없음</span>
       <span class="rb-hint">셀·행 클릭 → 서식 <b>즉시 적용</b> · 복사 <b>⌘/Ctrl+C</b> · 붙여넣기 <b>⌘/Ctrl+V</b> · 되돌리기 <b>⌘/Ctrl+Z</b> · 행/열 추가·삭제·필터는 <b>번호·머리글 우클릭</b></span>
     </div>`:
-    `<div class="sw-login"><span>🔒 세부계획 편집은 <b>구글 로그인</b> 후 가능합니다.</span><button class="sw-login-btn" onclick="signInGoogle()">🔑 구글 로그인</button></div>`;
+    `<div class="sw-login"><span>🔒 세부과제 편집은 <b>구글 로그인</b> 후 가능합니다.</span><button class="sw-login-btn" onclick="signInGoogle()">🔑 구글 로그인</button></div>`;
   document.getElementById('swPanel').innerHTML=`
     <div class="sw-head" style="border-color:${gcol}">
-      <div><div class="sw-title">${t.id}. ${t.title} <span style="font-size:.72rem;font-weight:700;color:var(--muted)">· WBS 세부실행계획</span></div><div class="sw-sub">담당 ${o.main||'-'}${o.sub?' · 부담당 '+o.sub:''} · 세부계획 ${viewRows.length!==rows.length?viewRows.length+'/'+rows.length:rows.length}건${authUser?' · 로그인: '+(authUser.name||authUser.email):''}</div></div>
+      <div><div class="sw-title">${t.id}. ${t.title} <span style="font-size:.72rem;font-weight:700;color:var(--muted)">· WBS 세부과제</span></div><div class="sw-sub">담당 ${o.main||'-'}${o.sub?' · 부담당 '+o.sub:''} · 세부과제 ${viewRows.length!==rows.length?viewRows.length+'/'+rows.length:rows.length}건${authUser?' · 로그인: '+(authUser.name||authUser.email):''}</div></div>
       <div class="wbs-sum">
         <div class="wbs-sum-top"><span class="wbs-sum-lbl">과제 진척율 (세부과제 평균)</span><span class="wbs-sum-pct" style="color:${gcol}">${roll.prog}%</span></div>
         <div class="wbs-sum-bar"><i style="width:${roll.prog}%;background:${gcol}"></i></div>
@@ -2605,7 +2600,7 @@ function _autoSeq(sel,level,all){
   const minors=all.map(r=>_seqParts(r.seq)).filter(q=>q[0]===major&&q.length>=2).map(q=>q[1]);const nx=(minors.length?Math.max(...minors):0)+1;return major+'.'+nx;
 }
 async function insertRow(pos,level){if(!authUser){alert('구글 로그인 후 이용하세요.');return;}const rows=(schedViewRows&&schedViewRows.length)?schedViewRows:(schedCache[currentSchedTask]||[]);let sort;const i=selectedSchedId?rows.findIndex(r=>r.id===selectedSchedId):-1;if(i>=0&&pos!=='end'){const sel=rows[i];const prev=rows[i-1],next=rows[i+1];sort=(pos==='above')?((prev?prev.sort_order:sel.sort_order-20)+sel.sort_order)/2:((next?next.sort_order:sel.sort_order+20)+sel.sort_order)/2;}else sort=(rows.length?Math.max(...rows.map(r=>r.sort_order||0)):0)+10;
-  const all=schedCache[currentSchedTask]||[];const sel=selectedSchedId?all.find(r=>r.id===selectedSchedId):null;let seq='';let nm='새 세부계획';
+  const all=schedCache[currentSchedTask]||[];const sel=selectedSchedId?all.find(r=>r.id===selectedSchedId):null;let seq='';let nm='새 세부과제';
   if(level){seq=_autoSeq(sel,level,all);nm=(level===3?'새 소과제':'새 중과제');}
   const row={task_id:currentSchedTask,phase:'',seq:seq,name:nm,start_date:null,end_date:null,deliverable:null,note:null,extra:{},fmt:{},sort_order:sort,created_by:whoAmI(),updated_by:whoAmI()};try{const {data,error}=await supa.from('ax_schedules').insert(row).select();if(error)throw error;const nid=data&&data[0]&&data[0].id;selectedSchedId=nid;pushUndo({label:'행 삽입',run:async()=>{await supa.from('ax_schedules').delete().eq('id',nid);if(selectedSchedId===nid)selectedSchedId=null;await reloadSched(currentSchedTask);}});await reloadSched(currentSchedTask);}catch(e){alert('추가 실패: '+e.message);}}
 // ── 계층 노드 추가: +대과제/+중과제/+소과제 (부모 스코프 삽입 + 자동 번호) ──

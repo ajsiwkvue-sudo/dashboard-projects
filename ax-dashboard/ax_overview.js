@@ -121,13 +121,13 @@
             var md=(i.end.getMonth()+1);var dd=i.end.getDate();
             badge='<span class="ax-dd '+cls+'" title="마감일">~'+md+'.'+dd+'</span>';
           }
-          html+='<div class="ax-it'+(done?' done':'')+'" onclick="openSchedule(\''+esc(t)+'\')" title="세부계획 열기">'+
+          html+='<div class="ax-it'+(done?' done':'')+'" onclick="openSchedule(\''+esc(t)+'\')" title="세부과제 열기">'+
                 '<span class="ax-nm">'+esc(i.name)+'</span>'+badge+'</div>';
         });
       });
       html+='</div>';
     });
-    list.innerHTML=html||'<div class="ax-td-empty">'+(curOwner?'해당 담당자의 ':'')+'오늘 일정 세부계획이 없습니다.</div>';
+    list.innerHTML=html||'<div class="ax-td-empty">'+(curOwner?'해당 담당자의 ':'')+'오늘 일정 세부과제가 없습니다.</div>';
     // 헤더 카운트/날짜
     var sub=document.getElementById('axTodoSub');
     if(sub){ var d=new Date(); sub.textContent=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)+' 기준 · WBS 일자에 걸린 세부과제 '+all.length+'건'; }
@@ -150,7 +150,7 @@
   function buildTodoShell(){
     var d=document.createElement('div'); d.id='axTodo'; d.className='card';
     d.innerHTML=
-      '<div class="ax-td-h">📅 오늘 일정 세부계획</div>'+
+      '<div class="ax-td-h">📅 오늘 일정 세부과제</div>'+
       '<div class="ax-td-sub" id="axTodoSub"></div>'+
       '<select id="axTodoFilter"><option value="">담당자 전체</option></select>'+
       '<div class="ax-td-cnt" id="axTodoCnt"></div>'+
@@ -221,7 +221,7 @@
         var gs=(typeof goals!=='undefined')?goals:[];
         var colors=['#3d5a98','#0e8c86','#c1791d'];
         bars.innerHTML=gs.map(function(g,i){
-          var p=goalProgress(g.id);   // 세부계획이 있는 과제가 없으면 null
+          var p=goalProgress(g.id);   // 세부과제가 있는 과제가 없으면 null
           return '<div class="ax-gr"><span class="ax-gl">목표'+g.id+' '+esc(g.axis)+'</span>'+
                  '<span class="ax-gt"><span class="ax-gf" style="width:'+(p||0)+'%;background:'+colors[i%3]+'"></span></span>'+
                  '<span class="ax-gp">'+pctText(p)+'</span></div>';
@@ -229,17 +229,6 @@
       }catch(e){ console.warn('[ax-ov] goalbars',e&&e.message); }
     };
     w.__axBars=true; window.drawGoalChart=w;
-  }
-
-  /* ── 전체 진척률 범례를 간결 형식으로 ── */
-  function updateLegend(){
-    try{
-      var leg=document.getElementById('ovLegend'); if(!leg) return;
-      var totLeaf=0, done=0, plan=0;
-      TASKS_().forEach(function(t){ leaves_(CACHE_()[t.id]||[]).forEach(function(r){ totLeaf++; var s=''; try{s=wbsStatus(r);}catch(e){} if(s==='완료')done++; else if(s!=='진행중')plan++; }); });
-      var inRange=collect().length;
-      leg.innerHTML='오늘 일정 '+inRange+'건 · 완료 '+done+' · 예정 '+plan+' · 세부과제 '+totLeaf+'개';
-    }catch(e){ console.warn('[ax-ov] legend',e&&e.message); }
   }
 
   /* ── 전략과제 갤러리 카드 컴팩트화(상태 점을 진척률 줄로 이동) ── */
@@ -291,7 +280,7 @@
     renderList();
     installGoalBars();
     try{ window.drawGoalChart(); }catch(e){}
-    updateLegend();
+
     syncHeight();
   }
 
