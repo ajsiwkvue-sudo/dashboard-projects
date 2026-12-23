@@ -178,6 +178,10 @@ function injectAxStyles(){
   /* AI 비서 버튼: 문구 제거 · 말풍선 아이콘만 · 크기 통일 */
   #agentFab .fab-label{display:none!important}
   #agentFab{width:52px!important;min-width:52px!important;height:52px!important;padding:0!important;border-radius:50%!important;font-size:1.5rem!important;display:flex!important;align-items:center;justify-content:center;line-height:1}
+  /* 모바일 : 두 버튼을 상단 바 안에 넣어 본문을 가리지 않게 한다 */
+  .topbar>#axConsoleBtn{position:static;flex:none;margin-left:auto;height:44px;padding:0 14px;border-radius:22px;font-size:.84rem;box-shadow:none}
+  .topbar>#agentFab{position:static;flex:none;width:44px!important;min-width:44px!important;height:44px!important;font-size:1.25rem!important;box-shadow:none}
+  .topbar>#agentFab:hover{transform:none}
   #axConsoleOv{position:fixed;inset:0;background:rgba(18,38,58,.45);z-index:8500;display:none}
   #axConsoleOv.open{display:flex;align-items:center;justify-content:center;padding:20px}
   #axConsoleOv .axc-panel{width:min(760px,96vw);max-height:90vh;background:#eef2f6;border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.35);display:flex;flex-direction:column;overflow:hidden;animation:axcIn .2s ease}
@@ -262,12 +266,21 @@ function styleFabs(){
   const ai=document.getElementById('agentFab');
   if(ai){ const n=[...ai.childNodes].find(c=>c.nodeType===3 && c.nodeValue.trim()); if(n) n.nodeValue='💬'; else if(!ai.querySelector('.ax-bubble')){ const s=document.createElement('span'); s.className='ax-bubble'; s.textContent='💬'; ai.insertBefore(s,ai.firstChild); } }
 }
+function placeFabs(){
+  const mq=window.matchMedia('(max-width:640px)');
+  const move=()=>{
+    const home=(mq.matches&&document.querySelector('.topbar'))||document.body;
+    ['axConsoleBtn','agentFab'].forEach(id=>{const b=document.getElementById(id);if(b&&b.parentNode!==home)home.appendChild(b);});
+  };
+  move(); mq.addEventListener('change',move);
+}
 function mountConsoleUI(){
   if(document.getElementById('axConsoleBtn'))return;
   injectAxStyles();
   const btn=document.createElement('button');
   btn.id='axConsoleBtn'; btn.textContent='운영 콘솔'; btn.title='초점 · 리스크 · KPI · 변경이력 · 주간보고';
   document.body.appendChild(btn);
+  placeFabs();
   const ov=document.createElement('div'); ov.id='axConsoleOv';
   ov.innerHTML=`<div class="axc-panel">
     <div class="axc-head"><b>🗂 AX 운영 콘솔</b>
