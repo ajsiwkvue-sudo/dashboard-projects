@@ -198,6 +198,8 @@
   +'.x2-c.v2 .off{opacity:.16}.x2-c.v2 path.now{stroke-width:3.5}.x2-c.v2 path.ln.now{marker-end:url(#x2ah)}.x2-c.v2 path.ln.now[marker-start]{marker-start:url(#x2bh)}body.axa-dr-on #agentFab{visibility:hidden}.x2-c.v2 path.ln{transition:stroke .15s,stroke-width .15s,opacity .2s}'
   +'.x2-c.v2 .x2-n:hover,.x2-c.v2 .x2-n:focus-visible{box-shadow:0 6px 18px rgba(61,90,152,.3)}'
   +'.axa-drawer.x2b{--ink:#000;--ink2:#000;--ink3:#000;--line:#cfd8e3;--bg:#fff;--soft:#f4f7fa;color:#000}.axa-drawer.x2b .axa-dbody h4{font-size:17px;margin-bottom:8px}.axa-drawer.x2b .axa-dbody p,.axa-drawer.x2b .axa-steps li{font-size:16px}.axa-drawer.x2b .axa-gl{font-size:15px}.axa-drawer.x2b .axa-item{font-size:15px;font-weight:600}.axa-drawer.x2b .axa-trow .tt{font-size:16px}.axa-drawer.x2b .axa-trow .go,.axa-drawer.x2b .axa-stats span{font-size:14px}.axa-drawer.x2b .axa-trow .axa-chip{font-size:14px}'
+  +'.axa-drawer.x2b .axa-items{flex-direction:column;gap:6px}.axa-drawer.x2b .axa-item,.x2-ttl{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;word-break:keep-all}.x2-pill{flex:none;font-style:normal;font-size:13px;font-weight:800;line-height:1;color:#fff;padding:5px 8px;border-radius:9px;white-space:nowrap}'
+  +'.axa-drawer.x2b .x2-ttl{margin-right:-40px}.axa-drawer.x2b .axa-stats{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}'
   +'@media(prefers-reduced-motion:reduce){.x2-c .mv{animation:none}}';
   var ver=2;try{ver=localStorage.getItem('ax_arch_ver')==='1'?1:2;}catch(e){}
   function place(id){var n=N[id];return ver===2?P2[id]:[n[3],n[4],n[7],n[8]||NH];}
@@ -269,7 +271,8 @@
       var f=e.target.closest('[data-focus]');if(f){var el=c.querySelector('[data-id="'+f.getAttribute('data-focus')+'"]');el.classList.add('pulse');setTimeout(function(){el.classList.remove('pulse');},900);}});
     function panel(html){dr.classList.toggle('x2b',ver===2);dr.innerHTML=html?'<button type="button" class="axa-dx" aria-label="닫기">×</button>'+html:'';dr.classList.toggle('open',!!html);dr.setAttribute('aria-hidden',html?'false':'true');document.body.classList.toggle('axa-dr-on',!!html);}
     function phead(kind,color,t,st){return'<div class="axa-dhead"><div class="axa-dk" style="--k:'+color+'">'+kind+'</div><h3>'+t+'</h3><div class="axa-stats">'+st.map(function(x){return'<div><b>'+x[1]+'</b><span>'+x[0]+'</span></div>';}).join('')+'</div></div>';}
-    function items(ids){return'<div class="axa-items">'+ids.map(function(id){return'<button type="button" class="axa-item" data-focus="'+id+'">'+h(N[id][0])+' · '+badge(id).replace('✓ ','')+'</button>';}).join('')+'</div>';}
+    function pill(id){return'<em class="x2-pill" style="background:'+ST[N[id][5]][1]+'">'+badge(id)+'</em>';} /* 구조도와 같은 상태 배지 */
+    function items(ids){return'<div class="axa-items">'+ids.map(function(id){return'<button type="button" class="axa-item" data-focus="'+id+'">'+(ver===2?'<span>'+h(N[id][0])+'</span>'+pill(id):h(N[id][0])+' · '+badge(id).replace('✓ ',''))+'</button>';}).join('')+'</div>';}
     function tasks(ids){var s={};ids.forEach(function(id){N[id][2].forEach(function(x){s[x]=1;});});return Object.keys(s).sort();}
     function rows(cs){if(!cs.length)return'<section><h4>관련 과제</h4><p>연결된 과제가 없어요.</p></section>';return'<section><h4>관련 과제</h4><div class="axa-trows">'+cs.map(function(x){return'<button type="button" class="axa-trow" data-code="'+x+'"><span class="axa-chip g'+x[0]+'">'+x+'</span><span class="tt">'+h(title(x))+'</span><span class="go">상세 ›</span></button>';}).join('')+'</div></section>';}
     function openMonth(m){var ids=Object.keys(MO),due=ids.filter(function(i){return MO[i]===m;}),cum=ids.filter(function(i){return MO[i]<=m;}),g={},cs=tasks(due);
@@ -281,7 +284,7 @@
         +'<div class="axa-dbody"><section><h4>개요</h4><p>'+h(L.desc)+'</p></section><section><h4>순환 흐름</h4><ol class="axa-steps" style="--k:'+L.c+'">'+LP[k].f.map(function(x){return'<li>'+h(x)+'</li>';}).join('')+'</ol></section><section class="axa-rule" style="--k:'+L.c+'"><h4>핵심 통제</h4><p>'+h(L.note)+'</p></section><section><h4>참여 박스</h4>'+items(ids)+'</section>'+rows(cs)+'</div>');}
     function openBox(id){var n=N[id],ids=[],ar=[];
       Object.keys(near(id).e).forEach(function(i){var a=E2[i][3],b=E2[i][4],o=a.split(' ').indexOf(id)>=0?b:a,to=AREA[o]?ar:ids;if(to.indexOf(o)<0)to.push(o);});
-      panel(phead('박스',ST[n[5]][1],h(n[0]),[['상태',badge(id).replace('✓ ','')],['목표 시점',MO[id]?MO[id]+'월':'2027년~'],['관련 과제',n[2].length+'개']])
+      panel(phead('박스',ST[n[5]][1],'<span class="x2-ttl"><span>'+h(n[0])+'</span>'+pill(id)+'</span>',[['목표 시점',MO[id]?MO[id]+'월':'2027년~'],['관련 과제',n[2].length+'개']])
         +'<div class="axa-dbody"><section><h4>개요</h4><p>'+h(n[1])+'</p></section><section><h4>상태 근거</h4><p>'+h(WHY[id])+'</p></section>'+(MO[id]?'<section><h4>'+MO[id]+'월 목표</h4><p>'+MONTHNOTE[MO[id]]+'</p></section>':'')
         +(ids.length?'<section><h4>이어진 박스</h4>'+items(ids)+'</section>':'')+(ar.length?'<section><h4>이어진 영역</h4><p>'+ar.map(function(o){return AREA[o];}).join(', ')+'</p></section>':'')+rows(n[2])+'</div>');}
     function pickBox(id){if(sel.b===id)return clearSel();sel.m=sel.l=sel.e=null;sel.b=id;paint();openBox(id);fit();}
