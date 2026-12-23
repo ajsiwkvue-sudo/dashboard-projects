@@ -58,10 +58,13 @@
       '.nz-card .nz-prog{margin-bottom:0 !important;flex-wrap:wrap;row-gap:6px}',
       '.nz-card .nz-prog .nz-stats{margin-left:auto}',
       '.nz-card .nz-owner{margin:-1px 0 8px !important}',
-      '.ax-goalbars{display:flex;flex-direction:column;gap:12px;padding:6px 0}',
+      /* 옆 카드와 높이가 같아지므로 막대 줄을 카드 안쪽 높이에 고르게 편다 */
+      '#axMetricsRow>.ax-goalcard{display:flex;flex-direction:column}',
+      '.ax-goalcard .chart-box{flex:1;display:flex}',
+      '.ax-goalbars{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-around;gap:12px;padding:6px 0}',
       '.ax-goalbars .ax-gr{display:flex;align-items:center;gap:11px}',
       '.ax-goalbars .ax-gl{width:118px;font-size:.82rem;color:var(--muted);flex-shrink:0}',
-      '.ax-goalbars .ax-gt{flex:1;height:16px;background:rgba(120,132,150,.16);border-radius:6px;overflow:hidden}',
+      '.ax-goalbars .ax-gt{flex:1;height:22px;background:rgba(120,132,150,.16);border-radius:6px;overflow:hidden}',
       '.ax-goalbars .ax-gf{display:block;height:100%;border-radius:6px}',
       '.ax-goalbars .ax-gp{width:44px;text-align:right;font-weight:800;font-size:.86rem}',
       '@media(max-width:900px){#axTopRow{grid-template-columns:1fr}#axMainRow{grid-template-columns:1fr}#axMetricsRow{grid-template-columns:1fr}#axTodo{max-height:60vh}}'
@@ -193,6 +196,7 @@
     if(!mrow){ mrow=document.createElement('div'); mrow.id='axMetricsRow'; rc.insertBefore(mrow, rc.firstChild); }
     if(gauge.parentNode!==mrow) mrow.appendChild(gauge);
     if(goalCard.parentNode!==mrow) mrow.appendChild(goalCard);
+    goalCard.classList.add('ax-goalcard');
     if(growth && growth.parentNode!==rc) rc.appendChild(growth);
     if(grid2) grid2.style.display='none';
     return true;
