@@ -1065,7 +1065,6 @@ input[type="color"]{-webkit-appearance:none;appearance:none}
 <script src="growth_cycle.js"></script>
 <script>
 "use strict";
-const TODAY = new Date(2026,6,1); // 2026-07-01 (기준일)
 const VISION = "대한민국 공공의료를 선도하는 AX 플랫폼병원";
 const teams = {
   "전략·거버넌스팀":"#3d5a98","데이터·시스템 연계팀":"#0e8c86","연구·실증·교육 지원팀":"#c1791d"
@@ -1180,7 +1179,7 @@ applyMileEdits();
 function autoStatus(m){
   if(m.kind==='경과') return 'done';
   if(!m.y) return 'plan';
-  const cy=TODAY.getFullYear(),cm=TODAY.getMonth()+1;
+  const now=_today0(),cy=now.getFullYear(),cm=now.getMonth()+1;
   if(m.y<cy || (m.y===cy && m.m<cm)) return 'over';
   if(m.y===cy && m.m===cm) return 'prog';
   return 'plan';
@@ -1238,7 +1237,7 @@ function avgProgress(list){const ps=list.filter(taskHasWbs).map(t=>taskProgress(
 function goalProgress(gid){return avgProgress(TASKS.filter(t=>t.goal===gid));}
 function pctText(p){return p===null?'-':p+'%';}
 function overallProgress(){const wt=TASKS.filter(taskHasWbs);const pct=avgProgress(TASKS)??0;return {pct,tot:TASKS.length,done:wt.filter(t=>taskProgress(t)>=100).length,wbsCount:wt.length};}
-function ddayText(){const end=new Date(2026,11,31);const diff=Math.ceil((end-TODAY)/(1000*3600*24));return diff>0?`D-${diff} · 사업종료 2026.12`:`사업기간 종료`;}
+function ddayText(){const end=new Date(2026,11,31);const diff=Math.ceil((end-_today0())/(1000*3600*24));return diff>0?`D-${diff} · 사업종료 2026.12`:`사업기간 종료`;}
 function renderOverview(){
   const op=overallProgress();
   let allStat={done:0,prog:0,plan:0};
@@ -1567,9 +1566,11 @@ function applyPhaseMatrix(){
   b.setAttribute('aria-expanded',String(!pmHidden));
 }
 function togglePhaseMatrix(){pmHidden=!pmHidden;try{localStorage.setItem(PM_HIDE_KEY,pmHidden?'1':'0');}catch(_){}applyPhaseMatrix();}
+// 현재 단계 : 오늘이 속한 기간의 단계. 사업 시작 전이면 첫 단계
+function currentPhaseIdx(){const d=_today0(),ym=d.getFullYear()*100+d.getMonth()+1;return Math.max(0,PHASES.findIndex(p=>ym>=p.range[0]&&ym<=p.range[1]));}
 function renderRoute(){
   const stats=phaseStats();
-  let cur=stats.findIndex(s=>s.prog<100);if(cur<0)cur=stats.length-1;
+  const cur=currentPhaseIdx();
   const op=overallProgress();
   document.getElementById('pmOverallFill').style.width=op.pct+'%';
   document.getElementById('pmOverallPct').textContent=op.pct+'%';
