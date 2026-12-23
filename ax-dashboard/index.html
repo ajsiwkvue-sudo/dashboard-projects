@@ -920,12 +920,12 @@ input[type="color"]{-webkit-appearance:none;appearance:none}
   </div>
   <div class="kpi-grid" id="kpiGrid"></div>
   <div class="card" style="margin-bottom:16px">
-    <h3>📊 전체 사업 진척률 <span style="font-weight:400;font-size:.78rem;color:var(--muted);word-break:keep-all">(세부과제가 있는 전략과제 기준)</span></h3>
+    <h3>📊 전체 사업 진척률</h3>
     <div class="gauge"><div class="bar"><div class="fill" id="ovFill"></div></div><div class="pct" id="ovPct">0%</div></div>
     <div class="yr-prog" id="ovYears"></div>
   </div>
   <div class="grid2">
-    <div class="card"><h3>핵심목표별 진척도 <span style="font-weight:400;font-size:.78rem;color:var(--muted)">(WBS 세부과제 롤업)</span></h3><div class="chart-box"><canvas id="goalChart"></canvas></div></div>
+    <div class="card"><h3>핵심목표별 진척도</h3><div class="chart-box"><canvas id="goalChart"></canvas></div></div>
     <div class="card"><h3>📋 세부과제(WBS) 진척 현황 <span style="font-weight:400;font-size:.78rem;color:var(--muted)">(전략과제별 · 클릭 → 세부과제)</span></h3><div id="wbsCover"></div></div>
   </div>
   <div class="card">
@@ -970,7 +970,7 @@ input[type="color"]{-webkit-appearance:none;appearance:none}
 
 <!-- 사업 타임라인 (Layered Phase + 간트) -->
 <section class="view" id="v-route"><div class="wrap">
-  <div class="sec-title">🗺️ 사업 타임라인 <span class="tip" data-tip="사업을 5개 단계로 나누고, 각 단계의 목표·핵심 마일스톤·활동·리스크를 한 표로 정리했습니다. 아래 간트 차트로 과제별 활동 기간도 시간 순으로 확인할 수 있어요. 진행률·마일스톤 상태는 실제 데이터에서 자동 계산됩니다.">?</span></div>
+  <div class="sec-title">🗺️ 사업 타임라인 <span class="tip" data-tip="사업을 5개 단계로 나누고, 각 단계의 목표·핵심 마일스톤·활동을 한 표로 정리했습니다. 아래 간트 차트로 과제별 활동 기간도 시간 순으로 확인할 수 있어요. 진행률·마일스톤 상태는 실제 데이터에서 자동 계산됩니다.">?</span></div>
   <div class="card" style="margin-bottom:16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
     <div style="font-weight:800;white-space:nowrap">📈 전체 사업 진척률</div>
     <div class="gauge" style="flex:1;min-width:200px"><div class="bar"><div class="fill" id="pmOverallFill"></div></div><div class="pct" id="pmOverallPct">0%</div></div>
@@ -1169,7 +1169,7 @@ const STAT_COLOR={done:'#2e8b57',prog:'#d98324',plan:'#1f63c6'};
 /* ---------- 탭 ---------- */
 const TABS=[
   ["overview","📊 개요","사업 전체를 한눈에 — 핵심 숫자, 전체 진척률, 목표별 현황"],
-  ["route","🗺️ 사업 타임라인","단계별 목표·마일스톤·활동·리스크 + 과제 간트 타임라인"],
+  ["route","🗺️ 사업 타임라인","단계별 목표·마일스톤·활동 + 과제 간트 타임라인"],
   ["tasks","📋 전략과제","12개 과제를 카드로 보고, 세부 할 일(마일스톤)의 진행 상태를 직접 표시"],
   ["analytics","📈 진척 분석","어느 팀이 무엇을 얼마나 맡고 있는지, 진척은 어떤지 비교"],
   ["ops","🗒️ 운영·회의록","회의록·액션아이템을 접속자 모두와 실시간 공유"],
@@ -1495,24 +1495,19 @@ function renderGantt(){
 const PHASES=[
  {id:1,name:"추진기반·거버넌스 구축",period:"2026.5~7",range:[202605,202607],
   obj:["전담 추진체계 확립","AX 전략방향 확정"],
-  act:["원내 규정·절차 검토","전 부서 수요조사(FGI)","Key Player Squad 운영"],
-  risk:["신규 예산·직제 미반영","위원회 역할 중복"]},
+  act:["원내 규정·절차 검토","전 부서 수요조사(FGI)","Key Player Squad 운영"]},
  {id:2,name:"전략과제 수행·AI 실증",period:"2026.8~10",range:[202608,202610],
   obj:["의료특화 AI 실증","고품질 데이터 확보","성과지표(KPI) 체계 정립"],
-  act:["진료과별 실증 평가·피드백","데이터 자산화","HIMSS DHI 지표 검토","인프라(H200) 도입 절차"],
-  risk:["GPU 조달 지연","임상 실증 객관성·대외 수용성","데이터 품질·개인정보"]},
+  act:["진료과별 실증 평가·피드백","데이터 자산화","HIMSS DHI 지표 검토","인프라(H200) 도입 절차"]},
  {id:3,name:"성과 평가·표준화",period:"2026.11~12",range:[202611,202612],
   obj:["AI 전주기 표준·윤리체계","플랫폼·Knowledge Base 구축","성과관리 체계 확정"],
-  act:["DLP 도입 검토","보안·데이터 교육","도입 우선순위 로드맵","지식재산권 확보"],
-  risk:["디지털의료제품법 인허가 심사 장기화","보안↔추진속도 균형","EMR/OCS 연계 난이도"]},
+  act:["DLP 도입 검토","보안·데이터 교육","도입 우선순위 로드맵","지식재산권 확보"]},
  {id:4,name:"지속가능 AX 전환·확산",period:"2027",range:[202701,202712],
   obj:["전사 확산","AI 모델 고도화","연차별 이행체계 운영"],
-  act:["능동적 AI 업무활용","의료특화 FM 고도화","성과 환류·제도 개선"],
-  risk:["데이터 축적 인프라 부족","온프레미스↔클라우드 전환 리스크","직원 참여율 저하"]},
+  act:["능동적 AI 업무활용","의료특화 FM 고도화","성과 환류·제도 개선"]},
  {id:5,name:"표준모델·지역 공공의료 확산",period:"2028~",range:[202801,209912],
   obj:["병원 AI 표준모델 확립","지역 공공의료기관 확산"],
-  act:["표준모델 검증","다기관 협력·IP/데이터 관리"],
-  risk:["다기관 데이터·IP 거버넌스","클라우드 보안","지속 예산·거버넌스 확보"]}
+  act:["표준모델 검증","다기관 협력·IP/데이터 관리"]}
 ];
 function phaseStats(){
   return PHASES.map(p=>{
@@ -1522,7 +1517,7 @@ function phaseStats(){
     return Object.assign({},p,{tot,done,prog:tot?Math.round(done/tot*100):0,miles});
   });
 }
-// 단계별 표(주요 목표·핵심 마일스톤·활동·리스크) 숨기기. 개인 화면 설정이라 브라우저에만 저장
+// 단계별 표(주요 목표·핵심 마일스톤·활동) 숨기기. 개인 화면 설정이라 브라우저에만 저장
 const PM_HIDE_KEY='ax_phase_matrix_hidden';
 let pmHidden=false;try{pmHidden=localStorage.getItem(PM_HIDE_KEY)==='1';}catch(_){}
 function applyPhaseMatrix(){
@@ -1556,7 +1551,6 @@ function renderRoute(){
   html+=row('주요 목표',s=>ul(s.obj));
   html+=row('핵심 마일스톤',s=>s.miles.length?`<div class="mile-cell"><ul>`+s.miles.map(m=>`<li><span class="dot ${m.st}"></span>${m.dstr} ${m.label} <small style="color:var(--muted)">(${m.tid})</small></li>`).join('')+`</ul></div>`:'<span style="color:var(--muted)">—</span>');
   html+=row('프로세스 · 활동',s=>ul(s.act));
-  html+=row('리스크 · 장벽',s=>ul(s.risk));
   html+=`</tbody></table></div>`;
   document.getElementById('phaseMatrix').innerHTML=html;
   applyPhaseMatrix();
