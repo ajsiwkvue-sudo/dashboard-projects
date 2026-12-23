@@ -349,6 +349,7 @@ input[type="color"]{-webkit-appearance:none;appearance:none}
 .pf-node .pf-pct{font-size:.78rem;font-weight:900;margin-top:3px}
 .pf-node .pf-here{margin-top:6px;background:var(--danger);color:#fff;font-size:.66rem;font-weight:800;padding:2px 6px;border-radius:8px;display:inline-block}
 .pf-conn{display:flex;align-items:center;font-size:.9rem;color:var(--muted);flex-shrink:0;padding:0 1px}
+.pm-ctl{display:flex;justify-content:flex-end;margin:0 0 8px}
 .pm-wrap{overflow-x:auto;background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:4px;margin-bottom:20px}
 .pm{border-collapse:collapse;width:100%;min-width:0;table-layout:fixed;font-size:.76rem}
 .pm th,.pm td{border:1px solid var(--border);padding:8px 9px;vertical-align:top;text-align:left;word-break:break-word;overflow-wrap:anywhere;white-space:normal}
@@ -1010,6 +1011,7 @@ input[type="color"]{-webkit-appearance:none;appearance:none}
     <div class="gauge" style="flex:1;min-width:200px"><div class="bar"><div class="fill" id="pmOverallFill"></div></div><div class="pct" id="pmOverallPct">0%</div></div>
   </div>
   <div id="phaseFlow"></div>
+  <div class="pm-ctl"><button type="button" class="reset-btn" id="pmToggle" aria-controls="phaseMatrix" onclick="togglePhaseMatrix()"></button></div>
   <div id="phaseMatrix"></div>
   <div class="sec-sub">📊 전략과제 간트 타임라인 <span style="font-weight:400;font-size:.8rem;color:var(--muted)">(막대=과제 활동기간 · 빨간선=오늘 · 과제 클릭 → 상세)</span></div>
   <div class="filters"><select id="rGoal"><option value="">전체 핵심목표</option></select><span class="chip">막대 안 %는 과제 진척률</span></div>
@@ -1398,11 +1400,10 @@ document.getElementById('overlay').onclick=e=>{if(e.target.id==='overlay')closeM
 /* ---------- 진척 분석 ---------- */
 function teamStats(){
   const st={};
-  Object.keys(teams).forEach(t=>st[t]={tasks:0, wbsCnt:0, done:0, prog:0, plan:0, totalPct:0});
+  Object.keys(teams).forEach(t=>st[t]={tasks:0, wbsCnt:0, done:0, prog:0, plan:0});
   TASKS.forEach(t=>{
     const s=st[t.team];
     s.tasks++;
-    s.totalPct += taskProgress(t); // WBS 기반 과제 진척률 합산
     const c=taskStatusSummary(t);  // WBS 기준 상태 집계
     s.wbsCnt += (c.done + c.prog + c.plan);
     s.done += c.done;
@@ -1443,8 +1444,8 @@ function selectDept(o){deptSel=o;renderDeptTabs();renderDeptDetail(teamStats());
 function deptCardHtml(n,st){
   const tt=TASKS.filter(t=>t.team===n);
   const s=st[n];
-  // 부서별 진척률 = 담당 과제들의 WBS 평균 진척률
-  const pct=s.tasks ? Math.round(s.totalPct/s.tasks) : 0;
+  // 부서별 진척률 = 세부계획이 있는 담당 과제의 평균 (전체·핵심목표별과 같은 기준)
+  const pct=avgProgress(tt);
   
   return `<div class="dept-card" style="border-top-color:${teams[n]}">
       <div class="dept-head"><div class="dept-name" style="color:${teams[n]}">${n}</div></div>
@@ -1456,7 +1457,7 @@ function deptCardHtml(n,st){
         <div class="dm" onclick="openDeptList('${n}','prog')"><b style="color:var(--warning)">${s.prog}</b>진행중</div>
         <div class="dm" onclick="openDeptList('${n}','plan')"><b style="color:var(--plan)">${s.plan}</b>예정</div>
       </div>
-      <div class="dept-gauge"><div class="bar"><div class="fill" style="width:${pct}%;background:${teams[n]}"></div></div><div class="pct" style="color:${teams[n]}">${pct}%</div></div>
+      <div class="dept-gauge"><div class="bar"><div class="fill" style="width:${pct||0}%;background:${teams[n]}"></div></div><div class="pct" style="color:${teams[n]}">${pctText(pct)}</div></div>
       <div class="dept-tasklist">${tt.map(t=>{const p=taskProgress(t);const c=taskStatusSummary(t);return `<div class="dept-task" onclick="openTask('${t.id}')" title="${t.title}"><span class="dt-id">${t.id}</span><span class="dt-title">${t.title}</span><span class="dt-dots">${['done','prog','plan'].map(k=>c[k]?`<span class="dot ${k}" title="${STAT_LABEL[k]} ${c[k]}"></span>`:'').join('')}</span><div class="dt-bar"><div class="dt-bf" style="width:${p}%;background:${progColor(p)}"></div></div><span class="dt-pct">${p}%</span></div>`;}).join('')}</div>
     </div>`;
 }
@@ -1554,6 +1555,16 @@ function phaseStats(){
     return Object.assign({},p,{tot,done,prog:tot?Math.round(done/tot*100):0,miles});
   });
 }
+// 단계별 표(주요 목표·핵심 마일스톤·활동·리스크) 숨기기. 개인 화면 설정이라 브라우저에만 저장
+const PM_HIDE_KEY='ax_phase_matrix_hidden';
+let pmHidden=false;try{pmHidden=localStorage.getItem(PM_HIDE_KEY)==='1';}catch(_){}
+function applyPhaseMatrix(){
+  document.getElementById('phaseMatrix').hidden=pmHidden;
+  const b=document.getElementById('pmToggle');
+  b.textContent=pmHidden?'▸ 단계별 표 보기':'▾ 단계별 표 숨기기';
+  b.setAttribute('aria-expanded',String(!pmHidden));
+}
+function togglePhaseMatrix(){pmHidden=!pmHidden;try{localStorage.setItem(PM_HIDE_KEY,pmHidden?'1':'0');}catch(_){}applyPhaseMatrix();}
 function renderRoute(){
   const stats=phaseStats();
   let cur=stats.findIndex(s=>s.prog<100);if(cur<0)cur=stats.length-1;
@@ -1578,6 +1589,7 @@ function renderRoute(){
   html+=row('리스크 · 장벽',s=>ul(s.risk));
   html+=`</tbody></table></div>`;
   document.getElementById('phaseMatrix').innerHTML=html;
+  applyPhaseMatrix();
   renderGantt();
 }
 
