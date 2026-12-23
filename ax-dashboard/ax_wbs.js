@@ -280,6 +280,7 @@
       try{
         var o=hierList(key);
         if(typeof modalTask!=='undefined'){ try{ modalTask=null; }catch(e){} }
+        if(typeof listReopen!=='undefined') listReopen=function(){ w(key); };
         document.getElementById('modal').innerHTML=
           '<div class="mh"><div class="mt">'+o.title+'</div><button class="close" onclick="closeModal()">×</button></div>'+
           '<div class="hint" style="margin:2px 0 10px">항목을 클릭하면 해당 전략과제의 세부과제로 이동합니다.</div>'+
