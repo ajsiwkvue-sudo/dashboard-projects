@@ -239,10 +239,11 @@
     var vp=w.querySelector('.x2-vp'),c=w.querySelector('.x2-c'),drag=null,moved=false;
     var sel={m:null,l:null,b:null,e:null};
     function put(){c.style.transform='translate('+px+'px,'+py+'px) scale('+z+')';}
-    /* ver2 는 그림이 더 커서 축소되므로, 화면에 보이는 글자 크기가 ver1 과 같도록 --f 로 키운다. 1.1배로도 모자라면 영역을 아래로 늘린다 */
-    function fit(){if(!vp.clientWidth)return;if(!isFs())vp.style.height=Math.max(440,window.innerHeight-(vp.getBoundingClientRect().top+window.scrollY)-18)+'px';
+    /* ver2 는 그림이 더 커서 축소되므로, 화면에 보이는 글자 크기가 ver1 과 같도록 --f 로 키운다. 최대 1.1배. 그래도 모자라면 좁은 화면에서만 영역을 아래로 늘리고, 넓은 화면은 한 화면에 맞춘다 */
+    function fit(){if(!vp.clientWidth)return;var one=matchMedia('(min-width:1240px) and (min-height:700px)').matches,sb=document.getElementById('nhStat');
+      if(!isFs())vp.style.height=Math.max(one?320:440,window.innerHeight-(vp.getBoundingClientRect().top+window.scrollY)-(one?(sb?sb.offsetHeight:0)+10:18))+'px';
       var r=vp.getBoundingClientRect(),vw=r.width,vh=r.height,full=ver===2&&sel.b?w.parentNode.clientWidth-24:vw,f=1;z=Math.min((full-20)/W,(vh-20)/H);
-      if(ver===2){var z1=Math.min((full-20)/1976,(vh-20)/884);z=Math.min((full-20)/W,Math.max(z,z1/1.1));f=z1/z;if(!isFs()&&H*z+20>vh){vh=Math.ceil(H*z+20);vp.style.height=vh+'px';}}
+      if(ver===2){var z1=Math.min((full-20)/1976,(vh-20)/884);if(!one)z=Math.min((full-20)/W,Math.max(z,z1/1.1));f=Math.min(1.1,z1/z);if(!one&&!isFs()&&H*z+20>vh){vh=Math.ceil(H*z+20);vp.style.height=vh+'px';}}
       c.style.setProperty('--f',f.toFixed(4));px=(vw-W*z)/2;py=Math.max(0,(vh-H*z)/2);
       /* ver2 에서 박스를 고르면 크기를 줄이지 않고 그 박스가 보이는 자리로 옮긴다 */
       if(ver===2&&sel.b){var q=P2[sel.b];px=Math.min(10,Math.max(vw-W*z-10,vw/2-(q[0]+q[2]/2)*z));}
