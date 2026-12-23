@@ -221,11 +221,10 @@
         var gs=(typeof goals!=='undefined')?goals:[];
         var colors=['#3d5a98','#0e8c86','#c1791d'];
         bars.innerHTML=gs.map(function(g,i){
-          var gt=TASKS_().filter(function(t){return t.goal===g.id;});
-          var p=gt.length?Math.round(gt.reduce(function(s,t){return s+taskProgress(t);},0)/gt.length):0;
+          var p=goalProgress(g.id);   // 세부계획이 있는 과제가 없으면 null
           return '<div class="ax-gr"><span class="ax-gl">목표'+g.id+' '+esc(g.axis)+'</span>'+
-                 '<span class="ax-gt"><span class="ax-gf" style="width:'+p+'%;background:'+colors[i%3]+'"></span></span>'+
-                 '<span class="ax-gp">'+p+'%</span></div>';
+                 '<span class="ax-gt"><span class="ax-gf" style="width:'+(p||0)+'%;background:'+colors[i%3]+'"></span></span>'+
+                 '<span class="ax-gp">'+pctText(p)+'</span></div>';
         }).join('');
       }catch(e){ console.warn('[ax-ov] goalbars',e&&e.message); }
     };
