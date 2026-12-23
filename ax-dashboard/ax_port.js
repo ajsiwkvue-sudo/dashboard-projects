@@ -22,7 +22,8 @@ const sb = {
 function currentUser(){ return window.whoAmI ? window.whoAmI() : '게스트'; }
 /* ================================================== */
 
-const toast = (window.toast || function(m){console.log('[toast]',m);});
+// 본체의 toast는 이 파일보다 늦게 정의될 수 있어 부를 때 찾는다
+function toast(m){ if(typeof window.toast==='function' && window.toast!==toast) window.toast(m); else console.log('[toast]',m); }
 
 /* ==================== 로그인 확인 ==================== */
 function isAuthed(){
@@ -198,7 +199,7 @@ function wrapHostMutations(){
   // 로그인 확인만
   ['updateSchedField','updateExtraField','applyCellValues','cutCells','pasteCells','clearSelectedCells',
    'saveColWidth','applyFmtToCells','setColAlign','mergeCells','unmergeCells','saveMeetingField','saveActionField',
-   'renameColumn'].forEach(n=>_wrapFn(n,null));
+   'renameColumn','newMile','addMile','removeMile'].forEach(n=>_wrapFn(n,null));
   // 로그인 확인 + 변경 기록
   [['deleteRow','행 삭제'],['deleteSelected','행 삭제'],['addWbsNode','과제 추가'],['insertRow','행 삽입'],
    ['pasteRow','행 붙여넣기'],['moveRowBlock','행 이동'],['addColumn','열 추가'],['deleteColumn','열 삭제'],
