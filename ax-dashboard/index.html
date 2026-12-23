@@ -302,7 +302,7 @@ input[type="color"]{-webkit-appearance:none;appearance:none}
   
   /* 💡 변경된 핵심 속성 */
   width: fit-content;      /* 내부 콘텐츠 길이에 맞춰 너비 자동 조절 */
-  min-width: 680px;        /* 텍스트가 짧아도 최소 680px은 유지하여 안정감 부여 */
+  min-width: min(680px,90vw);        /* 텍스트가 짧아도 최소 680px은 유지하여 안정감 부여 */
   max-width: 90vw;         /* 텍스트가 아무리 길어도 모니터 화면 너비의 90%까지만 확장 */
   
   height: auto;
@@ -419,13 +419,15 @@ input[type="color"]{-webkit-appearance:none;appearance:none}
 .mef{background:var(--bg);border:1px solid var(--primary);border-radius:8px;padding:12px;margin-bottom:6px}
 .mef-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .mef-row label{font-size:.78rem;font-weight:700;color:var(--muted);width:44px;flex-shrink:0}
-.mef-row input{flex:1;padding:7px 10px;border:1px solid var(--border);border-radius:6px;font-family:var(--font);font-size:.84rem;background:var(--card);color:var(--text)}
+.mef-row input,.mef-row select{min-width:0;flex:1;padding:7px 10px;border:1px solid var(--border);border-radius:6px;font-family:var(--font);font-size:.84rem;background:var(--card);color:var(--text)}
 .mef-btns{display:flex;gap:8px;justify-content:flex-end}
 .mef-btns button{padding:6px 14px;border-radius:6px;border:none;cursor:pointer;font-family:var(--font);font-size:.8rem;font-weight:700}
 .mef-save{background:var(--primary);color:#fff}
 .mef-cancel{background:var(--gray);color:#fff}
 .mef-reset{background:none;border:1px solid var(--border) !important;color:var(--muted)}
-.mile .edited{color:var(--accent);font-weight:700}
+.mile-add{width:100%;padding:9px;border:1px dashed var(--border);border-radius:8px;background:none;color:var(--primary);cursor:pointer;font-family:var(--font);font-size:.82rem;font-weight:700}
+.mile-add:hover{border-color:var(--primary)}
+[data-theme="dark"] .mile-add{color:var(--text)}
 .ms-select{font-size:.76rem;font-weight:800;padding:4px 6px;border-radius:8px;border:1.5px solid;cursor:pointer;font-family:var(--font);flex-shrink:0}
 .ms-select.done{color:var(--success);border-color:var(--success);background:rgba(46,139,87,.1)}
 .ms-select.prog{color:var(--warning);border-color:var(--warning);background:rgba(217,131,36,.1)}
@@ -799,7 +801,8 @@ input[type="color"]{-webkit-appearance:none;appearance:none}
   .nz-table{min-width:560px}
   /* 팝업: 전체화면 */
   .overlay{padding:0}
-  .modal{max-width:100%;max-height:100dvh;height:100dvh;border-radius:0;padding:18px}
+  .modal{width:100%;min-width:0;max-width:100%;max-height:100dvh;height:100dvh;border-radius:0;padding:18px}
+  .modal .fs-btn{display:none}
   .sw-overlay{padding:0}
   .sw-modal{max-height:100dvh;border-radius:0}
   .sw-head{padding:12px 14px;flex-wrap:wrap;gap:8px}
@@ -1140,12 +1143,19 @@ function mkey(tid,i){return tid+"#"+i;}
 let mileEdits={};
 try{mileEdits=JSON.parse(localStorage.getItem('ax_mile_edits_v1')||'{}');}catch(e){mileEdits={};}
 TASKS.forEach(t=>t._orig=t.miles.map(m=>({dstr:m.dstr,label:m.label,kind:m.kind})));
-function applyMileEdits(){TASKS.forEach(t=>{t.miles=t._orig.map((m,i)=>{const e=mileEdits[mkey(t.id,i)];return M(e?e.dstr:m.dstr,e?e.label:m.label,m.kind);});});}
+// 화면에서 추가한 마일스톤은 NEW_MILE 이상의 번호로 같은 테이블에 저장한다. 기본 항목 번호(0~)와 겹치지 않는다
+const NEW_MILE=1000;
+function isNewMile(i){return i>=NEW_MILE;}
+function addedMileIdx(tid){return Object.keys(mileEdits).map(k=>k.split('#')).filter(p=>p[0]===tid&&isNewMile(+p[1])).map(p=>+p[1]).sort((a,b)=>a-b);}
+function applyMileEdits(){TASKS.forEach(t=>{
+  t.miles=t._orig.map((m,i)=>{const e=mileEdits[mkey(t.id,i)];return Object.assign(M(e?e.dstr:m.dstr,e?e.label:m.label,m.kind),{i});})
+    .concat(addedMileIdx(t.id).map(i=>{const e=mileEdits[mkey(t.id,i)];return Object.assign(M(e.dstr,e.label,'계획'),{i});}));
+});}
 applyMileEdits();
 // 날짜순 표시용. 저장 키가 원래 순번(i)이라 t.miles 자체는 재정렬하지 않는다. 날짜가 없으면 맨 뒤
 function mileKey(m){return m.y?m.y*12+m.m:1e6;}
 function byMileDate(a,b){return mileKey(a.m)-mileKey(b.m);}
-function sortedMiles(list){const a=[];list.forEach(t=>t.miles.forEach((m,i)=>a.push({t,tid:t.id,m,i})));return a.sort(byMileDate);}
+function sortedMiles(list){const a=[];list.forEach(t=>t.miles.forEach(m=>a.push({t,tid:t.id,m,i:m.i})));return a.sort(byMileDate);}
 function mileCount(){return TASKS.reduce((n,t)=>n+t.miles.length,0);}
 function autoStatus(m){
   const now=_today0(),cy=now.getFullYear(),cm=now.getMonth()+1;
@@ -1311,7 +1321,7 @@ function kanDrop(e,st){e.preventDefault();e.currentTarget.classList.remove('drop
 function renderBoard(){
   const {g,tm}=taskFilters();
   let list=TASKS.filter(t=>(!g||t.goal==g)&&(!tm||t.team===tm));
-  const cells=sortedMiles(list).map(({t,m,i})=>({tid:t.id,i,m,st:statusOf(t.id,i,m),goal:t.goal,title:t.title}));
+  const cells=sortedMiles(list).map(({t,m,i})=>({tid:t.id,i,m,st:statusOf(t.id,m.i,m),goal:t.goal,title:t.title}));
   document.getElementById('taskCount').textContent=`마일스톤 ${cells.length}개 · 드래그로 상태 변경`;
   const cols=[['plan','예정'],['prog','진행중'],['done','완료']];
   document.getElementById('taskGrid').innerHTML=`<div class="kanban">`+cols.map(([k,label])=>{
@@ -1321,7 +1331,25 @@ function renderBoard(){
   }).join('')+`</div>`;
 }
 let modalTask=null;
+function mileForm(t,i,m){
+  const isNew=i==='new',arg=isNew?`'${t.id}'`:`'${t.id}',${i}`;
+  return `<div class="mef" data-k="${mkey(t.id,i)}"><div class="mef-row"><label for="edD">일정</label><input id="edD" value="${escH(m.dstr||'')}" placeholder="예: 2026.09 또는 2026.7~9"></div><div class="mef-row"><label for="edL">내용</label><input id="edL" value="${escH(m.label)}"></div>`
+    +(isNew?`<div class="mef-row"><label for="edS">상태</label><select id="edS"><option value="">날짜에 맞춰 자동</option>${['plan','prog','done'].map(k=>`<option value="${k}">${STAT_LABEL[k]}</option>`).join('')}</select></div>`:'')
+    +`<div class="mef-btns">${isNew?'':isNewMile(i)?`<button class="mef-reset" onclick="removeMile(${arg})">삭제</button>`:mileEdits[mkey(t.id,i)]?`<button class="mef-reset" onclick="resetMile(${arg})">원래대로</button>`:''}<button class="mef-cancel" onclick="cancelEdit('${t.id}')">취소</button><button class="mef-save" onclick="${isNew?'addMile':'saveMile'}(${arg})">${isNew?'추가':'저장'}</button></div></div>`;
+}
+function mileRow(t,m,i){
+  if(editingMile===mkey(t.id,i))return mileForm(t,i,m);
+  const s=statusOf(t.id,i,m);
+  return `<div class="mile"><span class="md">${escH(m.dstr||'-')}</span><span class="ml">${escH(m.label)}</span><select class="ms-select ${s}" onchange="setMileStatus('${t.id}',${i},this.value)">${['plan','prog','done'].map(k=>`<option value="${k}"${k===s?' selected':''}>${STAT_LABEL[k]}</option>`).join('')}</select><button class="mile-edit" onclick="editMile('${t.id}',${i})" title="일정·내용 수정">✏️</button></div>`;
+}
+// 입력 중에 다른 사람의 변경으로 창이 다시 그려져도 쓰던 내용을 지킨다
+function keepMileDraft(){
+  const f=document.querySelector('#modal .mef');if(!f)return ()=>{};
+  const k=f.dataset.k,ids=['edD','edL','edS'],v=ids.map(id=>{const e=document.getElementById(id);return e?e.value:null;}),foc=ids.find(id=>document.activeElement&&document.activeElement.id===id);
+  return ()=>{const n=document.querySelector('#modal .mef');if(!n||n.dataset.k!==k)return;ids.forEach((id,j)=>{const e=document.getElementById(id);if(e&&v[j]!=null)e.value=v[j];});if(foc)document.getElementById(foc).focus();};
+}
 function openTask(tid){
+  const restoreDraft=keepMileDraft();
   modalTask=tid;
   const t=TASKS.find(x=>x.id===tid);const g=goals.find(x=>x.id===t.goal);const modal=document.getElementById('modal');
   modal.innerHTML=`<div class="mh"><div><div class="tno" style="color:var(--muted);font-size:.8rem;font-weight:700">${t.id} · 목표${t.goal} (${g.axis}축)</div><div class="mt">${t.title}</div></div><button class="fs-btn" onclick="toggleModalFs()" title="전체화면 전환">⛶</button><button class="close" onclick="closeModal()">×</button></div>
@@ -1330,9 +1358,10 @@ function openTask(tid){
     ${OWNERS[t.id]?`<div class="dept-line"><span class="dept-lbl">담당자</span><span class="dept-badges"><span class="badge b-coop">정 ${OWNERS[t.id].main}</span>${OWNERS[t.id].sub?`<span class="badge b-coop">부 ${OWNERS[t.id].sub}</span>`:''}</span></div>`:''}
     <button class="open-sched-btn" onclick="openSchedule('${t.id}')">📅 세부과제 워크스페이스 열기</button>
     <div class="msec"><h4>추진목표</h4><div class="txt">${t.obj}</div></div>
-    <div class="msec"><h4>마일스톤 <span style="font-weight:400;font-size:.74rem;color:var(--muted)">(상태=목록 선택 · ✏️=일정 수정 · 자동저장)</span></h4>${sortedMiles([t]).map(({m,i})=>{const s=statusOf(t.id,i,m);const ed=mileEdits[mkey(t.id,i)];if(editingMile===mkey(t.id,i)){return `<div class="mef"><div class="mef-row"><label>일정</label><input id="edD" value="${(m.dstr||'').replace(/"/g,'&quot;')}" placeholder="예: 2026.09 또는 2026.7~9"></div><div class="mef-row"><label>내용</label><input id="edL" value="${m.label.replace(/"/g,'&quot;')}"></div><div class="mef-btns">${ed?`<button class="mef-reset" onclick="resetMile('${t.id}',${i})">원래대로</button>`:''}<button class="mef-cancel" onclick="cancelEdit('${t.id}')">취소</button><button class="mef-save" onclick="saveMile('${t.id}',${i})">저장</button></div></div>`;}return `<div class="mile"><span class="md">${m.dstr||'-'}</span><span class="ml">${m.label} <span style="color:var(--muted);font-size:.72rem">(${m.kind})${ed?' <span class="edited">✎수정됨</span>':''}</span></span><select class="ms-select ${s}" onchange="setMileStatus('${t.id}',${i},this.value)">${['plan','prog','done'].map(k=>`<option value="${k}"${k===s?' selected':''}>${STAT_LABEL[k]}</option>`).join('')}</select><button class="mile-edit" onclick="editMile('${t.id}',${i})" title="일정 수정">✏️</button></div>`;}).join('')}<div class="hint">상태는 각 항목의 목록(예정·진행중·완료)에서 선택하세요.</div></div>
+    <div class="msec"><h4>마일스톤 <span style="font-weight:400;font-size:.74rem;color:var(--muted)">(상태=목록 선택 · ✏️=일정·내용 수정 · 자동저장)</span></h4>${sortedMiles([t]).map(({m,i})=>mileRow(t,m,i)).join('')}${editingMile===mkey(t.id,'new')?mileForm(t,'new',{dstr:'',label:''}):`<button class="mile-add" onclick="newMile('${t.id}')">+ 마일스톤 추가</button>`}<div class="hint">상태는 각 항목의 목록(예정·진행중·완료)에서 선택하세요.</div></div>
     <div class="msec"><h4>기대 산출물</h4><div class="txt">${t.outcome}</div></div>
     <div class="msec"><h4>고려사항</h4><div class="txt">${t.review}</div></div>`;
+  restoreDraft();
   document.getElementById('overlay').classList.add('open');refreshBodyLock();
 }
 function setStatusUndoable(tid,i,v,label){const k=mkey(tid,i);const old=overrides[k];if(old===v)return;setStatus(tid,i,v);pushUndo({label:label||'상태 변경',run:async()=>{if(old===undefined)delete overrides[k];else overrides[k]=old;localStorage.setItem(STORE_KEY,JSON.stringify(overrides));pushState(k);rerenderActive();}});}
@@ -1340,12 +1369,49 @@ function setMileStatus(tid,i,v){setStatusUndoable(tid,i,v,'상태 변경');reren
 let editingMile=null;
 function editMile(tid,i){editingMile=mkey(tid,i);openTask(tid);setTimeout(()=>{const el=document.getElementById('edD');if(el)el.focus();},60);}
 function cancelEdit(tid){editingMile=null;openTask(tid);}
-function saveMile(tid,i){const d=document.getElementById('edD').value.trim();const l=document.getElementById('edL').value.trim();if(!l){alert('내용을 입력하세요.');return;}const p=M(d,l);if(d&&(!p.y||p.m<1||p.m>12)){alert('일정은 2026.09처럼 연도 네 자리와 월로 입력하세요.');return;}const k=mkey(tid,i);mileEdits[k]={dstr:d,label:l};localStorage.setItem('ax_mile_edits_v1',JSON.stringify(mileEdits));editingMile=null;applyMileEdits();pushState(k);rerenderActive();}
+// 일정·내용 입력값을 확인해 돌려준다. 잘못됐으면 알리고 null
+function readMileForm(needDate){
+  const d=document.getElementById('edD').value.trim(),l=document.getElementById('edL').value.trim();
+  if(!l){alert('내용을 입력하세요.');return null;}
+  const p=M(d,l);
+  if((d||needDate)&&(!p.y||p.m<1||p.m>12)){alert('일정은 2026.09처럼 연도 네 자리와 월로 입력하세요.');return null;}
+  return {dstr:d,label:l};
+}
+function storeMiles(){localStorage.setItem(STORE_KEY,JSON.stringify(overrides));localStorage.setItem('ax_mile_edits_v1',JSON.stringify(mileEdits));applyMileEdits();rerenderActive();}
+function saveMile(tid,i){const v=readMileForm(isNewMile(i));if(!v)return;const k=mkey(tid,i);mileEdits[k]=v;editingMile=null;storeMiles();pushState(k);}
+function newMile(tid){editingMile=mkey(tid,'new');openTask(tid);setTimeout(()=>{const el=document.getElementById('edD');if(el)el.focus();},60);}
+function phaseOfMile(m){const key=m.y*100+(m.m||1);return phaseStats().find(p=>key>=p.range[0]&&key<=p.range[1]);}
+async function addMile(tid){
+  const v=readMileForm(true);if(!v)return;
+  const st=document.getElementById('edS').value,m=M(v.dstr,v.label),before=phaseOfMile(m);
+  let i=Math.floor(Date.now()/1000);while(mileEdits[mkey(tid,i)])i++;
+  const k=mkey(tid,i);
+  mileEdits[k]=v;if(st)overrides[k]=st;editingMile=null;storeMiles();
+  if(!await pushState(k)){delete mileEdits[k];delete overrides[k];storeMiles();toast('저장하지 못해 추가를 취소했습니다. 연결과 로그인을 확인하세요.');return;}
+  if(window.axPort)axPort.audit('마일스톤 추가',tid+' · '+v.label);
+  pushUndo({label:'마일스톤 추가',run:()=>dropMile(k)});
+  const after=phaseOfMile(m);
+  toast(after?`추가했습니다 · ${after.id}단계 진행률 ${before.prog}% → ${after.prog}%`:'추가했습니다 · 단계 기간 밖이라 단계별 진행률에는 빠집니다');
+}
+// 행은 남기고 내용만 비운다. 내용이 빈 추가 항목은 어느 화면에도 나오지 않는다
+async function dropMile(k){
+  const e=mileEdits[k],o=overrides[k];
+  delete mileEdits[k];delete overrides[k];editingMile=null;storeMiles();
+  if(await pushState(k))return true;
+  if(e)mileEdits[k]=e;if(o)overrides[k]=o;storeMiles();toast('삭제하지 못했습니다. 연결과 로그인을 확인하세요.');return false;
+}
+async function removeMile(tid,i){
+  const k=mkey(tid,i),e=mileEdits[k],o=overrides[k];if(!e||!confirm('이 마일스톤을 삭제할까요?\n'+e.label))return;
+  if(!await dropMile(k))return;
+  if(window.axPort)axPort.audit('마일스톤 삭제',tid+' · '+e.label);
+  pushUndo({label:'마일스톤 삭제',run:()=>{mileEdits[k]=e;if(o)overrides[k]=o;storeMiles();return pushState(k);}});
+  toast('삭제했습니다');
+}
 function resetMile(tid,i){const k=mkey(tid,i);delete mileEdits[k];localStorage.setItem('ax_mile_edits_v1',JSON.stringify(mileEdits));editingMile=null;applyMileEdits();pushState(k);rerenderActive();}
 function refreshBodyLock(){const any=document.getElementById('overlay').classList.contains('open')||document.getElementById('swOverlay').classList.contains('open');document.body.classList.toggle('modal-open',any);}
 function closeModal(){editingMile=null;modalTask=null;const m=document.getElementById('modal');if(m)m.classList.remove('fs');document.getElementById('overlay').classList.remove('open');refreshBodyLock();}
 function toggleModalFs(){const m=document.getElementById('modal');if(m)m.classList.toggle('fs');}
-function milesByStatus(filter){const arr=[];TASKS.forEach(t=>t.miles.forEach((m,i)=>{const s=statusOf(t.id,i,m);if(!filter||s===filter)arr.push(Object.assign({},m,{st:s,tid:t.id,title:t.title}));}));arr.sort((a,b)=>((a.y||9999)*12+(a.m||1))-((b.y||9999)*12+(b.m||1)));return arr;}
+function milesByStatus(filter){const arr=[];TASKS.forEach(t=>t.miles.forEach(m=>{const s=statusOf(t.id,m.i,m);if(!filter||s===filter)arr.push(Object.assign({},m,{st:s,tid:t.id,title:t.title}));}));arr.sort((a,b)=>((a.y||9999)*12+(a.m||1))-((b.y||9999)*12+(b.m||1)));return arr;}
 function openKpiList(key){
   modalTask=null;
   let title='',body='';
@@ -1517,7 +1583,7 @@ const PHASES=[
 function phaseStats(){
   return PHASES.map(p=>{
     let tot=0,done=0,miles=[];
-    TASKS.forEach(t=>t.miles.forEach((m,i)=>{if(!m.y)return;const key=m.y*100+(m.m||1);if(key>=p.range[0]&&key<=p.range[1]){const s=statusOf(t.id,i,m);tot++;if(s==='done')done++;miles.push({dstr:m.dstr,label:m.label,tid:t.id,st:s,key});}}));
+    TASKS.forEach(t=>t.miles.forEach(m=>{if(!m.y)return;const key=m.y*100+(m.m||1);if(key>=p.range[0]&&key<=p.range[1]){const s=statusOf(t.id,m.i,m);tot++;if(s==='done')done++;miles.push({dstr:m.dstr,label:m.label,tid:t.id,st:s,key});}}));
     miles.sort((a,b)=>a.key-b.key);
     return Object.assign({},p,{tot,done,prog:tot?Math.round(done/tot*100):0,miles});
   });
@@ -1554,7 +1620,7 @@ function renderRoute(){
     stats.map((s,idx)=>`<th class="ph-head ${idx===cur?'current-col':''}"><div class="ph-name">${s.name}</div><div class="ph-period">${s.period}</div><div style="font-size:.82rem;font-weight:800;margin-top:5px;color:${s.prog>=100?'var(--success)':s.prog>0?'var(--warning)':'var(--muted)'}">진행률 ${s.prog}%</div></th>`).join('')+
     `</tr></thead><tbody>`;
   html+=row('주요 목표',s=>ul(s.obj));
-  html+=row('핵심 마일스톤',s=>s.miles.length?`<div class="mile-cell"><ul>`+s.miles.map(m=>`<li><span class="dot ${m.st}"></span>${m.dstr} ${m.label} <small style="color:var(--muted)">(${m.tid})</small></li>`).join('')+`</ul></div>`:'<span style="color:var(--muted)">—</span>');
+  html+=row('핵심 마일스톤',s=>s.miles.length?`<div class="mile-cell"><ul>`+s.miles.map(m=>`<li><span class="dot ${m.st}"></span>${escH(m.dstr)} ${escH(m.label)} <small style="color:var(--muted)">(${m.tid})</small></li>`).join('')+`</ul></div>`:'<span style="color:var(--muted)">—</span>');
   html+=row('프로세스 · 활동',s=>ul(s.act));
   html+=`</tbody></table></div>`;
   document.getElementById('phaseMatrix').innerHTML=html;
@@ -1584,20 +1650,20 @@ function initBench(){
 /* ---------- AI 비서 ---------- */
 const CHIPS=["이번 달 할 일","기한 지난 예정","다음 마일스톤","전체 진척률","데이터·시스템 연계팀 현황","1-3 요약","루닛 관련","벤치마크 추천","추천 다음 액션"];
 function addMsg(txt,who){const log=document.getElementById('chatLog');const d=document.createElement('div');d.className='msg '+who;d.innerHTML=txt;log.appendChild(d);log.scrollTop=log.scrollHeight;}
-function nextMileObj(t){let best=null;t.miles.forEach((m,i)=>{const s=statusOf(t.id,i,m);if((s==='plan'||s==='prog')&&m.y){if(!best||(m.y*12+m.m)<(best.y*12+best.m))best=Object.assign({},m,{tid:t.id});}});return best;}
+function nextMileObj(t){let best=null;t.miles.forEach(m=>{const s=statusOf(t.id,m.i,m);if((s==='plan'||s==='prog')&&m.y){if(!best||(m.y*12+m.m)<(best.y*12+best.m))best=Object.assign({},m,{tid:t.id});}});return best;}
 function nextMile(t){const n=nextMileObj(t);return n?`${n.dstr} ${n.label}`:null;}
 function botReply(q){
   const s=q.trim();const ls=s.toLowerCase();
   const idm=s.match(/([1-3])\s*[-.]\s*([1-4])/);
-  if(idm){const tid=idm[1]+'-'+idm[2];const t=TASKS.find(x=>x.id===tid);if(t){const c=taskStatusSummary(t);return `<b>${t.id} ${t.title}</b>\n담당: ${t.team}\n협력: ${t.coop.join(', ')}\n진척률: <b>${taskProgress(t)}%</b> (완료 ${c.done}·진행 ${c.prog}·예정 ${c.plan})\n목표: ${t.obj}\n다음 할 일: ${nextMile(t)||'없음'}`;}}
-  if(/(이번\s*달|이달|당월|이번달)/.test(s)){const items=sortedMiles(TASKS).filter(x=>statusOf(x.tid,x.i,x.m)==='prog').map(x=>`• ${x.m.dstr} [${x.tid}] ${x.m.label}`);return items.length?`<b>지금 진행중인 마일스톤 ${items.length}건</b>\n`+items.join('\n'):'진행중인 마일스톤이 없습니다.';}
-  if(/(지연|늦|밀린|초과|딜레이|지난)/.test(ls)){const items=sortedMiles(TASKS).filter(x=>statusRaw(x.tid,x.i,x.m)==='over').map(x=>`• ${x.m.dstr} [${x.tid}] ${x.m.label}`);return items.length?`<b>기한이 지난 예정 ${items.length}건</b>\n`+items.join('\n'):'✅ 기한이 지난 마일스톤이 없습니다.';}
-  if(/다음\s*마일/.test(s)||/(다음|앞으로|예정).*(마일|일정|할)/.test(ls)){const up=[];TASKS.forEach(t=>{const n=nextMileObj(t);if(n)up.push(n);});up.sort((a,b)=>(a.y*12+a.m)-(b.y*12+b.m));return `<b>다가오는 마일스톤 Top 6</b>\n`+up.slice(0,6).map(u=>`• ${u.dstr} [${u.tid}] ${u.label}`).join('\n');}
+  if(idm){const tid=idm[1]+'-'+idm[2];const t=TASKS.find(x=>x.id===tid);if(t){const c=taskStatusSummary(t);return `<b>${t.id} ${t.title}</b>\n담당: ${t.team}\n협력: ${t.coop.join(', ')}\n진척률: <b>${taskProgress(t)}%</b> (완료 ${c.done}·진행 ${c.prog}·예정 ${c.plan})\n목표: ${t.obj}\n다음 할 일: ${escH(nextMile(t)||'없음')}`;}}
+  if(/(이번\s*달|이달|당월|이번달)/.test(s)){const items=sortedMiles(TASKS).filter(x=>statusOf(x.tid,x.i,x.m)==='prog').map(x=>`• ${escH(x.m.dstr)} [${x.tid}] ${escH(x.m.label)}`);return items.length?`<b>지금 진행중인 마일스톤 ${items.length}건</b>\n`+items.join('\n'):'진행중인 마일스톤이 없습니다.';}
+  if(/(지연|늦|밀린|초과|딜레이|지난)/.test(ls)){const items=sortedMiles(TASKS).filter(x=>statusRaw(x.tid,x.i,x.m)==='over').map(x=>`• ${escH(x.m.dstr)} [${x.tid}] ${escH(x.m.label)}`);return items.length?`<b>기한이 지난 예정 ${items.length}건</b>\n`+items.join('\n'):'✅ 기한이 지난 마일스톤이 없습니다.';}
+  if(/다음\s*마일/.test(s)||/(다음|앞으로|예정).*(마일|일정|할)/.test(ls)){const up=[];TASKS.forEach(t=>{const n=nextMileObj(t);if(n)up.push(n);});up.sort((a,b)=>(a.y*12+a.m)-(b.y*12+b.m));return `<b>다가오는 마일스톤 Top 6</b>\n`+up.slice(0,6).map(u=>`• ${escH(u.dstr)} [${u.tid}] ${escH(u.label)}`).join('\n');}
   if(/(전체|총).*(진척|진행|현황)|진척률/.test(ls)){const op=overallProgress();let st={done:0,prog:0,plan:0};TASKS.forEach(t=>{const c=taskStatusSummary(t);for(const k in c)st[k]+=c[k];});return `<b>전체 사업 진척률: ${op.pct}%</b>\n연도별: ${PROGRESS_YEARS.map(y=>`${y}년 ${pctText(yearProgress(y).pct)}`).join(' / ')}\n세부과제 ${st.done+st.prog+st.plan}개 : 완료 ${st.done} · 진행중 ${st.prog} · 예정 ${st.plan}\n마일스톤 ${mileCount()}개 중 ${sortedMiles(TASKS).filter(x=>statusOf(x.tid,x.i,x.m)==='done').length}개 완료\n목표별: `+goals.map(g=>`목표${g.id} ${pctText(goalProgress(g.id))}`).join(' / ');}
-  for(const tm of Object.keys(teams)){if(s.includes(tm)||ls.includes(shortTeam(tm).toLowerCase())){const tt=TASKS.filter(t=>t.team===tm);if(tt.length){let mi=0,dn=0;tt.forEach(t=>t.miles.forEach((m,i)=>{mi++;if(statusOf(t.id,i,m)==='done')dn++;}));return `<b>${tm}</b>\n담당 과제 ${tt.length}개: ${tt.map(t=>t.id).join(', ')}\n마일스톤 ${mi}개 중 ${dn}개 완료\n진척률 ${pctText(avgProgress(tt))}\n`+tt.map(t=>`• ${t.id} ${t.title} — ${taskProgress(t)}%`).join('\n');}}}
+  for(const tm of Object.keys(teams)){if(s.includes(tm)||ls.includes(shortTeam(tm).toLowerCase())){const tt=TASKS.filter(t=>t.team===tm);if(tt.length){let mi=0,dn=0;tt.forEach(t=>t.miles.forEach(m=>{mi++;if(statusOf(t.id,m.i,m)==='done')dn++;}));return `<b>${tm}</b>\n담당 과제 ${tt.length}개: ${tt.map(t=>t.id).join(', ')}\n마일스톤 ${mi}개 중 ${dn}개 완료\n진척률 ${pctText(avgProgress(tt))}\n`+tt.map(t=>`• ${t.id} ${t.title} — ${taskProgress(t)}%`).join('\n');}}}
   if(/(루닛|lunit|파운데이션|mou|산학연|국가사업)/.test(ls)){return `<b>산·학·연 / 루닛 관련 (과제 1-4)</b>\n• 2026.5 ㈜루닛-일산병원 AX 협력 MOU 체결\n• 환자안전기술개발사업·AI 신속상용화 지원사업 선정\n벤치마크: 루닛은 16B→32B 파운데이션 모델을 9개 병원+2제약사 컨소시엄으로 확산 중. '벤치마크' 탭 참고.`;}
   if(/(벤치|사례|타\s*병원|다른|경쟁|참고)/.test(ls)){return `<b>추천 벤치마크</b>\n• Cleveland Clinic — 앰비언트 문서화로 하루 14분 절감 (시간절감 KPI, 과제 1-3)\n• Mayo Clinic — 심전도 AI로 신규진단 32%↑ (실증형 KPI, 과제 2-3/3-3)\n• 서울대병원 — KMed.AI 소버린 의료 LLM\n'벤치마크' 탭에서 출처와 함께 8건 확인 가능.`;}
-  if(/(추천|다음\s*액션|뭐부터|우선|어떻게)/.test(ls)){const ov=[];TASKS.forEach(t=>t.miles.forEach((m,i)=>{if(statusRaw(t.id,i,m)==='over')ov.push(`${t.id} ${m.label}`);}));const pr=[];TASKS.forEach(t=>t.miles.forEach((m,i)=>{if(statusOf(t.id,i,m)==='prog')pr.push(`${t.id} ${m.label}`);}));let r='<b>🤖 비서 추천 액션</b>\n';r+=ov.length?`1) 기한 지난 예정 ${ov.length}건 먼저 확인: ${ov.slice(0,3).join(' / ')}\n`:'1) 기한 지난 항목 없음 ✅\n';r+=pr.length?`2) 진행중 마무리: ${pr.slice(0,3).join(' / ')}\n`:'2) 이번 달 착수 항목 점검\n';r+=`3) '경로 추천' 탭에서 안정/빠른 경로로 순서 최적화\n4) KPI(과제 1-3)는 10월 지표 도출이 분기점 — 미리 HIMSS DHI 검토 권장`;return r;}
+  if(/(추천|다음\s*액션|뭐부터|우선|어떻게)/.test(ls)){const ov=[];TASKS.forEach(t=>t.miles.forEach(m=>{if(statusRaw(t.id,m.i,m)==='over')ov.push(`${t.id} ${escH(m.label)}`);}));const pr=[];TASKS.forEach(t=>t.miles.forEach(m=>{if(statusOf(t.id,m.i,m)==='prog')pr.push(`${t.id} ${escH(m.label)}`);}));let r='<b>🤖 비서 추천 액션</b>\n';r+=ov.length?`1) 기한 지난 예정 ${ov.length}건 먼저 확인: ${ov.slice(0,3).join(' / ')}\n`:'1) 기한 지난 항목 없음 ✅\n';r+=pr.length?`2) 진행중 마무리: ${pr.slice(0,3).join(' / ')}\n`:'2) 이번 달 착수 항목 점검\n';r+=`3) '경로 추천' 탭에서 안정/빠른 경로로 순서 최적화\n4) KPI(과제 1-3)는 10월 지표 도출이 분기점 — 미리 HIMSS DHI 검토 권장`;return r;}
   return `질문을 이해하지 못했어요. 예시를 눌러보세요:\n• "이번 달 할 일" / "기한 지난 예정" / "전체 진척률"\n• 과제번호 (예: 2-3) / 팀명 (예: 전략·거버넌스팀)\n• "추천 다음 액션" / "벤치마크 추천"`;
 }
 function initChat(){
@@ -1698,7 +1764,7 @@ function setLive(state){const b=document.getElementById('liveBadge');const rb=do
 function rerenderActive(){renderTasks();const active=document.querySelector('.tab.active');if(active){const n=active.dataset.t;if(n==='overview')renderOverview();if(n==='analytics')renderAnalytics();if(n==='route')renderRoute();}if(modalTask&&document.getElementById('overlay').classList.contains('open'))openTask(modalTask);document.getElementById('mileCountTxt').textContent=mileCount();}
 function applyRow(r){const k=r.mkey;if(r.status)overrides[k]=r.status;else delete overrides[k];if(r.edited_date!=null||r.edited_label!=null)mileEdits[k]={dstr:r.edited_date||'',label:r.edited_label||''};else delete mileEdits[k];}
 async function loadRemote(){if(!supa)return;try{const {data,error}=await supa.from('ax_milestone_state').select('*');if(error)throw error;overrides={};mileEdits={};(data||[]).forEach(applyRow);localStorage.setItem(STORE_KEY,JSON.stringify(overrides));localStorage.setItem('ax_mile_edits_v1',JSON.stringify(mileEdits));applyMileEdits();remoteReady=true;setLive('on');rerenderActive();}catch(e){remoteReady=false;setLive('off');}}
-async function pushState(k){if(!supa)return;const p=k.split('#');const ed=mileEdits[k];const row={mkey:k,task_id:p[0],mile_index:+p[1],status:overrides[k]||null,edited_date:ed?ed.dstr:null,edited_label:ed?ed.label:null,updated_by:whoAmI(),updated_at:new Date().toISOString()};try{const {error}=await supa.from('ax_milestone_state').upsert(row,{onConflict:'mkey'});if(error)throw error;}catch(e){setLive('off');}}
+async function pushState(k){if(!supa)return false;const p=k.split('#');const ed=mileEdits[k];const row={mkey:k,task_id:p[0],mile_index:+p[1],status:overrides[k]||null,edited_date:ed?ed.dstr:null,edited_label:ed?ed.label:null,updated_by:whoAmI(),updated_at:new Date().toISOString()};try{const {error}=await supa.from('ax_milestone_state').upsert(row,{onConflict:'mkey'});if(error)throw error;return true;}catch(e){setLive('off');return false;}}
 function subscribeRemote(){if(!supa)return;supa.channel('ax_ms_ch').on('postgres_changes',{event:'*',schema:'public',table:'ax_milestone_state'},payload=>{const r=(payload.new&&payload.new.mkey)?payload.new:payload.old;if(!r)return;if(payload.eventType==='DELETE'){delete overrides[r.mkey];delete mileEdits[r.mkey];}else applyRow(r);localStorage.setItem(STORE_KEY,JSON.stringify(overrides));localStorage.setItem('ax_mile_edits_v1',JSON.stringify(mileEdits));applyMileEdits();rerenderActive();}).subscribe(st=>{if(st==='SUBSCRIBED')setLive('on');else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')setLive('off');});}
 /* ===== 사이드바 접기 / 너비 조절 ===== */
 function toggleSidebar(){const a=document.getElementById('app');a.classList.toggle('nav-collapsed');try{localStorage.setItem('ax_navcol',a.classList.contains('nav-collapsed')?'1':'0');}catch(e){}window.dispatchEvent(new Event('resize'));}
