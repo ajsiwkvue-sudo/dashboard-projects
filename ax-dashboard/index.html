@@ -983,11 +983,6 @@ input[type="color"]{-webkit-appearance:none;appearance:none}
 <!-- 사업 타임라인 (Layered Phase + 간트) -->
 <section class="view" id="v-route"><div class="wrap">
   <div class="sec-title">🗺️ 사업 타임라인 <span class="tip" data-tip="사업을 5개 단계로 나누고, 각 단계의 목표·핵심 마일스톤·활동을 한 표로 정리했습니다. 아래 간트 차트로 과제별 활동 기간도 시간 순으로 확인할 수 있어요. 진행률·마일스톤 상태는 실제 데이터에서 자동 계산됩니다.">?</span></div>
-  <div class="card" style="margin-bottom:16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
-    <div style="font-weight:800;white-space:nowrap">📈 전체 사업 진척률</div>
-    <div class="gauge" style="flex:1;min-width:200px"><div class="bar"><div class="fill" id="pmOverallFill"></div></div><div class="pct" id="pmOverallPct">0%</div></div>
-    <div class="yr-prog" id="pmYears" style="flex-basis:100%"></div>
-  </div>
   <div id="phaseFlow"></div>
   <div class="pm-ctl"><button type="button" class="reset-btn" id="pmToggle" aria-controls="phaseMatrix" onclick="togglePhaseMatrix()"></button></div>
   <div id="phaseMatrix"></div>
@@ -1612,10 +1607,6 @@ function currentPhaseIdx(){const d=_today0(),ym=d.getFullYear()*100+d.getMonth()
 function renderRoute(){
   const stats=phaseStats();
   const cur=currentPhaseIdx();
-  const op=overallProgress();
-  document.getElementById('pmOverallFill').style.width=op.pct+'%';
-  document.getElementById('pmOverallPct').textContent=op.pct+'%';
-  document.getElementById('pmYears').innerHTML=yearProgressHTML();
   // 단계 흐름 스트립
   document.getElementById('phaseFlow').innerHTML=`<div class="phase-flow">`+stats.map((s,idx)=>{
     const node=`<div class="pf-node ${idx===cur?'cur':''}"><div class="pf-t">${s.name}</div><div class="pf-p">${s.period}</div><div class="pf-bar"><div class="pf-bf" style="width:${s.prog}%;background:${s.prog>=100?'var(--success)':s.prog>0?'var(--warning)':'var(--gray)'}"></div></div><div class="pf-pct">${s.prog}%</div>${idx===cur?'<div class="pf-here">현재 단계</div>':''}</div>`;
