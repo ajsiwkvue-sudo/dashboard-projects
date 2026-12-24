@@ -385,7 +385,14 @@ input[type="color"]{-webkit-appearance:none;appearance:none}
 .pm .ph-here{display:inline-block;margin-top:4px;background:var(--danger);color:var(--color-on-primary);font-size:12px;font-weight:700;padding:2px 7px;border-radius:9px}
 .pm ul{margin:0;padding-left:14px}
 .pm li{margin-bottom:3px;line-height:1.35}
-.pm .mile-cell{}
+.pm .mile-open{display:block;width:100%;padding:2px 4px;margin:0 -4px;border:0;border-radius:6px;background:none;color:inherit;font:inherit;line-height:inherit;text-align:left;cursor:pointer}
+.pm .mile-open:hover{background:rgba(0,61,148,.10)}
+.pm .mile-open small{color:var(--muted)}
+.md-dl{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;margin:14px 0 0;font-size:14px;line-height:1.5;word-break:keep-all}
+.md-dl dt{color:var(--muted);font-weight:700}
+.md-dl dd{margin:0}
+.md-dl .mw-old{color:var(--muted)}
+.md-dl dd b{margin-right:8px;color:var(--muted)}
 .pm td.current-col,.pm th.current-col{background:rgba(217,131,36,.08)}
 .gate-sig{font-size:14px;font-weight:700;padding:3px 9px;border-radius:8px;display:inline-block}
 /* Benchmark */
@@ -1403,10 +1410,15 @@ let histOpen=null;
 function mileHist(c){return c?`<button class="mile-edit mw-hist" data-k="${c.k}" aria-expanded="${histOpen===c.k}" aria-haspopup="dialog" onclick="showHist('${c.k}')" title="변경 이력" aria-label="${escH((c.to||c.from)[1])} 변경 이력"><svg class="i" aria-hidden="true"><use href="#i-hist"/></svg></button>`:'';}
 function milePop(c){
   if(!c||histOpen!==c.k)return '';
-  const v=(l,a,b)=>`<div><b>${l}</b><span class="mw-old">${escH(a||'-')}</span> → ${escH(b||'-')}</div>`,w=mileWhy(c.k);
-  const what=!c.to?`<div><b>삭제</b>${escH(c.from[0])} ${escH(c.from[1])}</div>`:!c.from?'<div><b>추가</b>처음 계획에 없던 마일스톤</div>'
+  const w=mileWhy(c.k);
+  return `<div class="mw-pop" role="dialog" aria-label="변경 이력"><div class="mw-ph"><strong>변경 이력</strong><button class="mw-x" onclick="showHist(null)" aria-label="변경 이력 닫기">×</button></div>${mileWhat(c)}<div class="mw-why">${w&&w.why&&whyEdit!==c.k?'<b>사유</b>':''}<span class="mw-cell">${mileWhyCell(c)}</span></div>${mileBy(w)}</div>`;
+}
+function mileBy(w){return w?`<div class="mw-by">${escH(w.usr)} · ${new Date(w.ts).toLocaleDateString('ko-KR',{year:'numeric',month:'2-digit',day:'2-digit'})}</div>`:'';}
+// 처음 계획과 무엇이 달라졌는지
+function mileWhat(c){
+  const v=(l,a,b)=>`<div><b>${l}</b><span class="mw-old">${escH(a||'-')}</span> → ${escH(b||'-')}</div>`;
+  return !c.to?`<div><b>삭제</b>${escH(c.from[0])} ${escH(c.from[1])}</div>`:!c.from?'<div><b>추가</b>처음 계획에 없던 마일스톤</div>'
     :(c.from[0]!==c.to[0]?v('일정',c.from[0],c.to[0]):'')+(c.from[1]!==c.to[1]?v('내용',c.from[1],c.to[1]):'');
-  return `<div class="mw-pop" role="dialog" aria-label="변경 이력"><div class="mw-ph"><strong>변경 이력</strong><button class="mw-x" onclick="showHist(null)" aria-label="변경 이력 닫기">×</button></div>${what}<div class="mw-why">${w&&w.why&&whyEdit!==c.k?'<b>사유</b>':''}<span class="mw-cell">${mileWhyCell(c)}</span></div>${w?`<div class="mw-by">${escH(w.usr)} · ${new Date(w.ts).toLocaleDateString('ko-KR',{year:'numeric',month:'2-digit',day:'2-digit'})}</div>`:''}</div>`;
 }
 function showHist(k){
   const old=histOpen;histOpen=k&&k!==old?k:null;whyEdit=null;redrawModal();
@@ -1544,7 +1556,23 @@ async function removeMile(tid,i){
 }
 function resetMile(tid,i){const k=mkey(tid,i);delete mileEdits[k];localStorage.setItem('ax_mile_edits_v1',JSON.stringify(mileEdits));editingMile=null;applyMileEdits();pushState(k);rerenderActive();}
 function refreshBodyLock(){const any=document.getElementById('overlay').classList.contains('open')||document.getElementById('swOverlay').classList.contains('open');document.body.classList.toggle('modal-open',any);}
-function closeModal(){editingMile=null;whyEdit=null;histOpen=null;modalTask=null;const m=document.getElementById('modal');if(m)m.classList.remove('fs');document.getElementById('overlay').classList.remove('open');refreshBodyLock();}
+// 사업 타임라인에서 마일스톤을 누르면 뜨는 상세 창. 보기 전용이고 수정은 전략과제 창에서 한다
+let mileFrom=null;
+function openMile(tid,i){
+  modalTask=null;listReopen=()=>openMile(tid,i);
+  const t=TASKS.find(x=>x.id===tid),m=t&&t.miles.find(x=>x.i===i);
+  if(!m){closeModal();return;}   // 창을 열어 둔 사이 삭제된 경우
+  const k=mkey(tid,i),fresh=mileFrom!==k,s=statusOf(tid,i,m),o=OWNERS[tid],c=mileChanges(tid).find(x=>x.i===i),w=mileWhy(k);
+  const key=m.y*100+(m.m||1),p=m.y&&PHASES.find(x=>key>=x.range[0]&&key<=x.range[1]);
+  const row=(l,v)=>v?`<dt>${l}</dt><dd>${v}</dd>`:'';
+  mileFrom=k;
+  document.getElementById('modal').innerHTML=`<div class="mh"><div><div class="tno" style="color:var(--muted);font-size:14px;font-weight:700">${t.id} 마일스톤</div><div class="mt">${escH(m.label)}</div></div><button class="close" onclick="closeModal()" aria-label="닫기">×</button></div>
+    <dl class="md-dl">${row('일정',escH(m.dstr||'-'))}${row('상태',`<span class="ms ${s}">${STAT_LABEL[s]}</span>`)}${row('단계',p&&`${p.name} (${p.period})`)}${row('전략과제',`${t.id} ${escH(t.title)}`)}${row('담당 부서',escH(t.team))}${row('담당자',o&&`정 ${escH(o.main)}${o.sub?` / 부 ${escH(o.sub)}`:''}`)}${row('변경 이력',c&&mileWhat(c)+(w&&w.why?`<div><b>사유</b>${escH(w.why)}</div>`:'')+mileBy(w))}</dl>
+    <button class="open-sched-btn" onclick="openTask('${t.id}')">전략과제에서 보기·수정</button>`;
+  document.getElementById('overlay').classList.add('open');refreshBodyLock();
+  if(fresh)document.querySelector('#modal .close').focus();
+}
+function closeModal(){const from=mileFrom;mileFrom=null;if(from)setTimeout(()=>{const b=document.querySelector(`#phaseMatrix .mile-open[data-k="${from}"]`);if(b)b.focus();},0);editingMile=null;whyEdit=null;histOpen=null;modalTask=null;const m=document.getElementById('modal');if(m)m.classList.remove('fs');document.getElementById('overlay').classList.remove('open');refreshBodyLock();}
 function toggleModalFs(){const m=document.getElementById('modal');if(m)m.classList.toggle('fs');}
 function milesByStatus(filter){const arr=[];TASKS.forEach(t=>t.miles.forEach(m=>{const s=statusOf(t.id,m.i,m);if(!filter||s===filter)arr.push(Object.assign({},m,{st:s,tid:t.id,title:t.title}));}));arr.sort((a,b)=>((a.y||9999)*12+(a.m||1))-((b.y||9999)*12+(b.m||1)));return arr;}
 function openKpiList(key){
@@ -1718,7 +1746,7 @@ const PHASES=[
 function phaseStats(){
   return PHASES.map(p=>{
     let tot=0,done=0,miles=[];
-    TASKS.forEach(t=>t.miles.forEach(m=>{if(!m.y)return;const key=m.y*100+(m.m||1);if(key>=p.range[0]&&key<=p.range[1]){const s=statusOf(t.id,m.i,m);tot++;if(s==='done')done++;miles.push({dstr:m.dstr,label:m.label,tid:t.id,st:s,key});}}));
+    TASKS.forEach(t=>t.miles.forEach(m=>{if(!m.y)return;const key=m.y*100+(m.m||1);if(key>=p.range[0]&&key<=p.range[1]){const s=statusOf(t.id,m.i,m);tot++;if(s==='done')done++;miles.push({dstr:m.dstr,label:m.label,tid:t.id,i:m.i,st:s,key});}}));
     miles.sort((a,b)=>a.key-b.key);
     return Object.assign({},p,{tot,done,prog:tot?Math.round(done/tot*100):0,miles});
   });
@@ -1752,7 +1780,7 @@ function renderRoute(){
     stats.map((s,idx)=>`<th class="ph-head ${idx===cur?'current-col':''}"><div class="ph-name">${s.name}</div><div class="ph-period">${s.period}</div><div style="font-size:14px;font-weight:700;margin-top:5px;color:${s.prog>=100?'var(--success)':s.prog>0?'var(--warning)':'var(--muted)'}">진행률 ${s.prog}%</div></th>`).join('')+
     `</tr></thead><tbody>`;
   html+=row('주요 목표',s=>ul(s.obj));
-  html+=row('핵심 마일스톤',s=>s.miles.length?`<div class="mile-cell"><ul>`+s.miles.map(m=>`<li><span class="dot ${m.st}"></span>${escH(m.dstr)} ${escH(m.label)} <small style="color:var(--muted)">(${m.tid})</small></li>`).join('')+`</ul></div>`:'<span style="color:var(--muted)">—</span>');
+  html+=row('핵심 마일스톤',s=>s.miles.length?`<div class="mile-cell"><ul>`+s.miles.map(m=>`<li><button class="mile-open" data-k="${mkey(m.tid,m.i)}" aria-haspopup="dialog" onclick="openMile('${m.tid}',${m.i})"><span class="dot ${m.st}"></span>${escH(m.dstr)} ${escH(m.label)} <small>(${m.tid})</small></button></li>`).join('')+`</ul></div>`:'<span style="color:var(--muted)">—</span>');
   html+=row('프로세스 · 활동',s=>ul(s.act));
   html+=`</tbody></table></div>`;
   document.getElementById('phaseMatrix').innerHTML=html;
