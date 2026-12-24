@@ -425,6 +425,7 @@ input[type="color"]{-webkit-appearance:none;appearance:none}
 .mile .ml,.mile .ms{cursor:pointer}
 .mile-edit{background:none;border:1px solid var(--border);color:var(--muted);border-radius:6px;width:28px;height:26px;cursor:pointer;font-size:14px;flex-shrink:0;transition:.15s}
 .mile-edit:hover{background:var(--primary);color:var(--color-on-primary);border-color:var(--primary)}
+.mile-del:hover{background:var(--danger);border-color:var(--danger)}
 .mef{background:var(--bg);border:1px solid var(--primary);border-radius:8px;padding:12px;margin-bottom:6px}
 .mef-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .mef-row label{font-size:12px;font-weight:700;color:var(--muted);width:44px;flex-shrink:0}
@@ -434,6 +435,27 @@ input[type="color"]{-webkit-appearance:none;appearance:none}
 .mef-save{background:var(--primary);color:var(--color-on-primary)}
 .mef-cancel{background:var(--gray);color:var(--color-on-primary)}
 .mef-reset{background:none;border:1px solid var(--border) !important;color:var(--muted)}
+.mef-danger{background:var(--danger)}
+.mef-q{font-size:14px;margin-bottom:10px;word-break:keep-all}
+.mile-diff{display:flex;gap:8px;margin:-2px 0 12px;padding-left:14px;font-size:13px;line-height:1.6}
+.mile-add+.mile-diff{margin-top:10px}
+.mw-arm{color:var(--muted);font-weight:700}
+.mw-body{flex:1;min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+.mw-body b{margin-right:8px;color:var(--muted)}.mw-old{color:var(--muted)}
+.mw-why{display:flex;align-items:baseline;margin-top:2px}
+.mw-by{font-size:12px;color:var(--muted);margin-top:2px}
+.mw-cell{width:100%}.mw-why:has(.mw-edit){margin:6px 0}
+.mw-edit{display:flex;gap:6px;align-items:center;width:100%}
+.mw-fold{flex:none;background:none;border:0;padding:0;margin-right:8px;color:var(--muted);font-family:var(--font);font-size:13px;font-weight:700;cursor:pointer}
+.mw-in{flex:1;min-width:0;box-sizing:border-box;padding:7px 10px;border:1px solid var(--border);border-radius:6px;background:var(--card);color:var(--text);font-family:var(--font);font-size:14px}
+.mw-btn{background:none;border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:var(--font);font-size:12px;padding:2px 8px;cursor:pointer;white-space:nowrap}
+.mw-btn:hover{border-color:var(--primary)}
+.mcmp{width:100%;border-collapse:collapse;font-size:14px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+.mcmp th,.mcmp td{padding:8px;border-bottom:1px solid var(--border);text-align:center;vertical-align:middle}
+.mcmp th{background:var(--bg);font-size:13px;white-space:nowrap}
+.mcmp td.l{text-align:left}.mcmp td:nth-child(4){width:38%;min-width:240px}.mcmp td:last-child{font-size:12px;color:var(--muted);white-space:nowrap}
+.modal:has(.mcmp):not(.fs){width:min(1180px,96vw);max-width:none}
+@media(max-width:700px){.modal:has(.mcmp){width:100%}.mcmp thead{display:none}.mcmp tr{display:block;padding:8px 0;border-bottom:1px solid var(--border)}.mcmp td,.mcmp td.l{display:grid;grid-template-columns:72px 1fr;gap:8px;padding:3px 0;border:0;text-align:left;justify-items:start}.mcmp td::before{content:attr(data-l);color:var(--muted);font-size:12px}.mcmp td:last-child{display:block!important}.mcmp td:last-child::before{display:inline-block;width:80px}.mcmp td:last-child br{display:none}.mcmp td:nth-child(4){width:auto;min-width:0}}
 .mile-add{width:100%;padding:9px;border:1px dashed var(--border);border-radius:8px;background:none;color:var(--primary);cursor:pointer;font-family:var(--font);font-size:14px;font-weight:700}
 .mile-add:hover{border-color:var(--primary)}
 [data-theme="dark"] .mile-add{color:var(--text)}
@@ -964,7 +986,8 @@ input[type="color"]{-webkit-appearance:none;appearance:none}
     <select id="fOwner"><option value="">전체 담당자</option></select>
     <select id="fStatus"><option value="">전체 상태</option><option value="prog">진행중</option><option value="plan">예정</option><option value="done">완료</option></select>
     <button class="reset-btn" id="resetProg">진척 초기화</button>
-    <span class="st-legend"><span><span class="dot done"></span>완료</span><span><span class="dot prog"></span>진행중</span><span><span class="dot plan"></span>예정</span></span>
+    <button class="reset-btn" id="mileCmpBtn" onclick="openMileCompare()" aria-label="마일스톤 변경 비교"><span class="w">마일스톤 </span>변경</button>
+    <span class="st-legend"><b id="stBase">세부과제 기준</b><span><span class="dot done"></span>완료</span><span><span class="dot prog"></span>진행중</span><span><span class="dot plan"></span>예정</span></span>
     <span class="chip" id="taskCount"></span>
   </div>
   <div class="task-grid" id="taskGrid"></div>
@@ -1150,12 +1173,31 @@ TASKS.forEach(t=>t._orig=t.miles.map(m=>({dstr:m.dstr,label:m.label,kind:m.kind}
 // 화면에서 추가한 마일스톤은 NEW_MILE 이상의 번호로 같은 테이블에 저장한다. 기본 항목 번호(0~)와 겹치지 않는다
 const NEW_MILE=1000;
 function isNewMile(i){return i>=NEW_MILE;}
+// 삭제 : 추가한 항목은 저장된 내용을 비우고, 기본 항목은 내용이 빈 수정값(label '')을 삭제 표시로 남긴다
+function isDeletedMile(k){const e=mileEdits[k];return !!e&&e.label==='';}
 function addedMileIdx(tid){return Object.keys(mileEdits).map(k=>k.split('#')).filter(p=>p[0]===tid&&isNewMile(+p[1])).map(p=>+p[1]).sort((a,b)=>a-b);}
 function applyMileEdits(){TASKS.forEach(t=>{
-  t.miles=t._orig.map((m,i)=>{const e=mileEdits[mkey(t.id,i)];return Object.assign(M(e?e.dstr:m.dstr,e?e.label:m.label,m.kind),{i});})
+  t.miles=t._orig.map((m,i)=>{const e=mileEdits[mkey(t.id,i)];return Object.assign(M(e?e.dstr:m.dstr,e?e.label:m.label,m.kind),{i});}).filter((m,i)=>!isDeletedMile(mkey(t.id,i)))
     .concat(addedMileIdx(t.id).map(i=>{const e=mileEdits[mkey(t.id,i)];return Object.assign(M(e.dstr,e.label,'계획'),{i});}));
 });}
 applyMileEdits();
+// 변경 사유 : 변경 기록(ax_audit)의 target에 {k,why,from,to}로 쌓는다. 지금 값과 to가 같은 가장 최근 기록이 현재 사유
+let mileLog=[];
+const MILE_LOG_HEAD='{"k":';
+function parseMileLog(r){if(!r||!String(r.target||'').startsWith(MILE_LOG_HEAD))return null;try{return Object.assign(JSON.parse(r.target),{ts:r.ts,usr:r.usr});}catch(e){return null;}}
+function mileOrig(k){const [tid,i]=k.split('#');const o=TASKS.find(t=>t.id===tid)._orig[+i];return o?[o.dstr,o.label]:null;}
+function mileNow(k){const e=mileEdits[k];return e?(e.label===''?null:[e.dstr,e.label]):mileOrig(k);}
+function sameMile(a,b){return a===b||!!a&&!!b&&a[0]===b[0]&&a[1]===b[1];}
+function mileWhy(k){const now=mileNow(k);let hit=null;mileLog.forEach(x=>{if(x.k===k&&sameMile(x.to,now)&&(!hit||x.ts>=hit.ts))hit=x;});return hit;}
+// 기존 계획(처음 등록된 일정·내용)과 지금이 다른 마일스톤만. from=기존, to=지금(없으면 null)
+function mileChanges(tid){
+  const out=[];
+  TASKS.forEach(t=>{if(tid&&t.id!==tid)return;
+    const ks=t._orig.map((m,i)=>i).concat(addedMileIdx(t.id));
+    out.push(...ks.map(i=>{const k=mkey(t.id,i);return {k,t,i,from:mileOrig(k),to:mileNow(k)};}).filter(c=>!sameMile(c.from,c.to)).sort((a,b)=>mileKey(M(...(a.from||a.to)))-mileKey(M(...(b.from||b.to)))));
+  });
+  return out;
+}
 // 날짜순 표시용. 저장 키가 원래 순번(i)이라 t.miles 자체는 재정렬하지 않는다. 날짜가 없으면 맨 뒤
 function mileKey(m){return m.y?m.y*12+m.m:1e6;}
 function byMileDate(a,b){return mileKey(a.m)-mileKey(b.m);}
@@ -1283,7 +1325,7 @@ function setTaskView(v){taskView=v;const seg=document.getElementById('taskViewSe
 function taskFilters(){const ov=document.getElementById('fOwner');return {g:document.getElementById('fGoal').value,tm:document.getElementById('fTeam').value,ow:ov?ov.value:'',st:document.getElementById('fStatus').value};}
 function taskList(){const {g,tm,ow,st}=taskFilters();let list=TASKS.filter(t=>(!g||t.goal==g)&&(!tm||t.team===tm)&&(!ow||taskHasOwner(t,ow)));if(st)list=list.filter(t=>{const c=taskStatusSummary(t);return c[st]>0;});return list;}
 function statChips(c){return `<span class="nz-stats">`+Object.keys(c).filter(k=>c[k]).map(k=>`<span class="nz-st"><span class="dot ${k}"></span>${c[k]}</span>`).join('')+`</span>`;}
-function renderTasks(){const g=document.getElementById('taskGrid');if(g)g.className='nz-view';if(taskView==='board')return renderBoard();if(taskView==='table')return renderTable();return renderGallery();}
+function renderTasks(){const g=document.getElementById('taskGrid');if(g)g.className='nz-view';document.getElementById('stBase').textContent=taskView==='board'?'마일스톤 기준':'세부과제 기준';if(taskView==='board')return renderBoard();if(taskView==='table')return renderTable();return renderGallery();}
 /* ---- 갤러리(카드) ---- */
 function renderGallery(){
   const list=taskList();document.getElementById('taskCount').textContent=`${list.length} / ${TASKS.length} 과제`;
@@ -1326,7 +1368,7 @@ function renderBoard(){
   const {g,tm}=taskFilters();
   let list=TASKS.filter(t=>(!g||t.goal==g)&&(!tm||t.team===tm));
   const cells=sortedMiles(list).map(({t,m,i})=>({tid:t.id,i,m,st:statusOf(t.id,m.i,m),goal:t.goal,title:t.title}));
-  document.getElementById('taskCount').textContent=`마일스톤 ${cells.length}개 · 드래그로 상태 변경`;
+  document.getElementById('taskCount').textContent=`${cells.length}개 · 드래그로 변경`;
   const cols=[['plan','예정'],['prog','진행중'],['done','완료']];
   document.getElementById('taskGrid').innerHTML=`<div class="kanban">`+cols.map(([k,label])=>{
     const items=cells.filter(c=>c.st===k);
@@ -1336,26 +1378,71 @@ function renderBoard(){
 }
 let modalTask=null;
 let listReopen=null;   // 열려 있는 목록 창을 다시 그리는 함수
+// 추가·수정·삭제 폼의 사유 칸. 선택 입력이라 버튼을 눌러야 나온다
+function mileWhyInput(v){return v?mileWhyField(v):`<div class="mef-row"><button type="button" class="mw-btn" id="edWOpen" onclick="openWhyField()">+ 사유 입력</button></div>`;}
+function mileWhyField(v){return `<div class="mef-row"><label for="edW">사유</label><input id="edW" value="${escH(v)}" placeholder="기존 계획과 달라진 이유"></div>`;}
+function openWhyField(){const b=document.getElementById('edWOpen');if(!b)return;b.parentNode.outerHTML=mileWhyField('');document.getElementById('edW').focus();}
+function mileDelForm(tid,i){
+  const now=mileNow(mkey(tid,i));
+  return `<div class="mef" data-k="${editingMile}"><div class="mef-q">이 마일스톤을 삭제할까요? <b>${escH(now[0])} ${escH(now[1])}</b></div>${mileWhyInput()}<div class="mef-btns"><button class="mef-cancel" onclick="cancelEdit('${tid}')">취소</button><button class="mef-save mef-danger" onclick="removeMile('${tid}',${i})">삭제</button></div></div>`;
+}
+function askDelMile(tid,i){editingMile=mkey(tid,i)+'!del';openTask(tid);setTimeout(()=>{const el=document.querySelector('#modal .mef-danger');if(el){el.focus();el.scrollIntoView({block:'nearest'});}},60);}
+function redrawModal(){if(modalTask)openTask(modalTask);else refreshOpenList();}
+// 바뀐 마일스톤의 사유 : 입력·수정 버튼을 눌러야 칸이 열린다
+let whyEdit=null;const whyFolded=new Set();
+function mileWhyCell(c){
+  const why=(mileWhy(c.k)||{}).why||'',name=escH((c.to||c.from)[1]);
+  if(whyEdit===c.k)return `<span class="mw-edit"><input class="mw-in" data-k="${c.k}" value="${escH(why)}" placeholder="기존 계획과 달라진 이유" aria-label="${name} 변경 사유" onkeydown="if(event.key==='Enter'&&!event.isComposing)saveMileWhy('${c.k}')"><button class="mw-btn" onclick="saveMileWhy('${c.k}')">저장</button><button class="mw-btn" onclick="editWhy(null)">취소</button></span>`;
+  return `${why?`<span class="mw-t">${escH(why)}</span> `:''}<button class="mw-btn" onclick="editWhy('${c.k}')" aria-label="${name} 변경 사유 ${why?'수정':'입력'}">${why?'수정':'사유 입력'}</button>`;
+}
+function editWhy(k){whyEdit=null;redrawModal();if(!k)return;whyEdit=k;redrawModal();const el=document.querySelector('#modal .mw-in');if(el)el.focus();}
+function foldWhy(k){whyFolded.has(k)?whyFolded.delete(k):whyFolded.add(k);redrawModal();const b=document.querySelector(`#modal .mw-fold[data-k="${k}"]`);if(b)b.focus();}
+// 바뀐 마일스톤 아래에 댓글처럼 다는 줄 : 무엇이 바뀌었는지, 사유, 입력자
+function mileDiff(c){
+  const v=(l,a,b)=>`<div><b>${l}</b><span class="mw-old">${escH(a||'-')}</span> → ${escH(b||'-')}</div>`,w=mileWhy(c.k),has=w&&w.why&&whyEdit!==c.k,shut=has&&whyFolded.has(c.k);
+  const why=has?`<div class="mw-why"><button class="mw-fold" data-k="${c.k}" aria-expanded="${!shut}" onclick="foldWhy('${c.k}')">사유 ${shut?'▸':'▾'}</button>${shut?'':`<span>${mileWhyCell(c)}</span>`}</div>`:`<div class="mw-why">${mileWhyCell(c)}</div>`;
+  const what=!c.to?`<div><b>삭제</b>${escH(c.from[0])} ${escH(c.from[1])}</div>`:!c.from?'<div><b>추가</b>처음 계획에 없던 마일스톤</div>'
+    :(c.from[0]!==c.to[0]?v('일정',c.from[0],c.to[0]):'')+(c.from[1]!==c.to[1]?v('내용',c.from[1],c.to[1]):'');
+  return `<div class="mile-diff"><span class="mw-arm" aria-hidden="true">└</span><div class="mw-body">${what}${why}${w&&!shut?`<div class="mw-by">${escH(w.usr)} · ${new Date(w.ts).toLocaleDateString('ko-KR',{year:'numeric',month:'2-digit',day:'2-digit'})}</div>`:''}</div></div>`;
+}
+/* 마일스톤 전/후 비교표 */
+function openMileCompare(){
+  const restoreDraft=keepMileDraft();
+  modalTask=null;listReopen=openMileCompare;
+  const list=mileChanges(),cell=v=>v?`<span><b>${escH(v[0]||'-')}</b> ${escH(v[1])}</span>`:'-';
+  const rows=list.map(c=>{const w=mileWhy(c.k);return `<tr><td data-l="과제"><button class="mw-btn" onclick="editingMile=null;openTask('${c.t.id}')" title="${escH(c.t.title)}">${c.t.id}</button></td><td data-l="기존 계획" class="l">${cell(c.from)}</td><td data-l="바뀐 계획" class="l">${c.to?cell(c.to):'삭제'}</td><td data-l="변경 사유" class="l"><span class="mw-cell">${mileWhyCell(c)}</span></td><td data-l="입력자">${w?`${escH(w.usr)} <br>${new Date(w.ts).toLocaleDateString('ko-KR',{year:'numeric',month:'2-digit',day:'2-digit'})}`:'-'}</td></tr>`;}).join('');
+  document.getElementById('modal').innerHTML=`<div class="mh"><div class="mt">마일스톤 변경 ${list.length}건</div><button class="fs-btn" onclick="toggleModalFs()" title="전체화면 전환"><svg class="i" aria-hidden="true"><use href="#i-full"/></svg></button><button class="close" onclick="closeModal()" aria-label="닫기">×</button></div><div class="hint" style="margin:2px 0 10px">처음 등록한 계획과 지금 계획을 비교합니다.</div>${list.length?`<div class="kl-list"><table class="mcmp"><thead><tr><th>과제</th><th>기존 계획</th><th>바뀐 계획</th><th>변경 사유</th><th>입력자</th></tr></thead><tbody>${rows}</tbody></table></div>`:'<div class="hint">바뀐 마일스톤이 없습니다.</div>'}`;
+  restoreDraft();
+  document.getElementById('overlay').classList.add('open');refreshBodyLock();
+}
 function mileForm(t,i,m){
   const isNew=i==='new',arg=isNew?`'${t.id}'`:`'${t.id}',${i}`;
-  return `<div class="mef" data-k="${mkey(t.id,i)}"><div class="mef-row"><label for="edD">일정</label><input id="edD" value="${escH(m.dstr||'')}" placeholder="예: 2026.09 또는 2026.7~9"></div><div class="mef-row"><label for="edL">내용</label><input id="edL" value="${escH(m.label)}"></div>`
+  return `<div class="mef" data-k="${editingMile}"><div class="mef-row"><label for="edD">일정</label><input id="edD" value="${escH(m.dstr||'')}" placeholder="예: 2026.09 또는 2026.7~9"></div><div class="mef-row"><label for="edL">내용</label><input id="edL" value="${escH(m.label)}"></div>`
     +(isNew?`<div class="mef-row"><label for="edS">상태</label><select id="edS"><option value="">날짜에 맞춰 자동</option>${['plan','prog','done'].map(k=>`<option value="${k}">${STAT_LABEL[k]}</option>`).join('')}</select></div>`:'')
-    +`<div class="mef-btns">${isNew?'':isNewMile(i)?`<button class="mef-reset" onclick="removeMile(${arg})">삭제</button>`:mileEdits[mkey(t.id,i)]?`<button class="mef-reset" onclick="resetMile(${arg})">원래대로</button>`:''}<button class="mef-cancel" onclick="cancelEdit('${t.id}')">취소</button><button class="mef-save" onclick="${isNew?'addMile':'saveMile'}(${arg})">${isNew?'추가':'저장'}</button></div></div>`;
+    +mileWhyInput(isNew?'':(mileWhy(mkey(t.id,i))||{}).why)
+    +`<div class="mef-btns">${isNew?'':`<button class="mef-reset" onclick="askDelMile(${arg})">삭제</button>`}${!isNew&&!isNewMile(i)&&mileEdits[mkey(t.id,i)]?`<button class="mef-reset" onclick="resetMile(${arg})">원래대로</button>`:''}<button class="mef-cancel" onclick="cancelEdit('${t.id}')">취소</button><button class="mef-save" onclick="${isNew?'addMile':'saveMile'}(${arg})">${isNew?'추가':'저장'}</button></div></div>`;
 }
 function mileRow(t,m,i){
   if(editingMile===mkey(t.id,i))return mileForm(t,i,m);
+  if(editingMile===mkey(t.id,i)+'!del')return mileDelForm(t.id,i);
   const s=statusOf(t.id,i,m);
-  return `<div class="mile"><span class="md">${escH(m.dstr||'-')}</span><span class="ml">${escH(m.label)}</span><select class="ms-select ${s}" onchange="setMileStatus('${t.id}',${i},this.value)">${['plan','prog','done'].map(k=>`<option value="${k}"${k===s?' selected':''}>${STAT_LABEL[k]}</option>`).join('')}</select><button class="mile-edit" onclick="editMile('${t.id}',${i})" title="일정·내용 수정"><svg class="i" aria-hidden="true"><use href="#i-edit"/></svg></button></div>`;
+  return `<div class="mile"><span class="md">${escH(m.dstr||'-')}</span><span class="ml">${escH(m.label)}</span><select class="ms-select ${s}" onchange="setMileStatus('${t.id}',${i},this.value)">${['plan','prog','done'].map(k=>`<option value="${k}"${k===s?' selected':''}>${STAT_LABEL[k]}</option>`).join('')}</select><button class="mile-edit" onclick="editMile('${t.id}',${i})" title="일정·내용 수정"><svg class="i" aria-hidden="true"><use href="#i-edit"/></svg></button><button class="mile-edit mile-del" onclick="askDelMile('${t.id}',${i})" title="삭제" aria-label="${escH(m.label)} 삭제"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg></button></div>`;
 }
 // 입력 중에 다른 사람의 변경으로 창이 다시 그려져도 쓰던 내용을 지킨다
 function keepMileDraft(){
+  const why=[...document.querySelectorAll('#modal .mw-in')].filter(e=>e.value!==e.defaultValue||e===document.activeElement).map(e=>({k:e.dataset.k,v:e.value,on:e===document.activeElement}));
+  const form=keepMileForm();
+  return ()=>{form();why.forEach(w=>{const e=document.querySelector(`#modal .mw-in[data-k="${w.k}"]`);if(!e)return;e.value=w.v;if(w.on)e.focus();});};
+}
+function keepMileForm(){
   const f=document.querySelector('#modal .mef');if(!f)return ()=>{};
-  const k=f.dataset.k,ids=['edD','edL','edS'],v=ids.map(id=>{const e=document.getElementById(id);return e?e.value:null;}),foc=ids.find(id=>document.activeElement&&document.activeElement.id===id);
-  return ()=>{const n=document.querySelector('#modal .mef');if(!n||n.dataset.k!==k)return;ids.forEach((id,j)=>{const e=document.getElementById(id);if(e&&v[j]!=null)e.value=v[j];});if(foc)document.getElementById(foc).focus();};
+  const k=f.dataset.k,ids=['edD','edL','edS','edW'],v=ids.map(id=>{const e=document.getElementById(id);return e?e.value:null;}),foc=ids.find(id=>document.activeElement&&document.activeElement.id===id);
+  return ()=>{const n=document.querySelector('#modal .mef');if(!n||n.dataset.k!==k)return;if(v[3]!=null)openWhyField();ids.forEach((id,j)=>{const e=document.getElementById(id);if(e&&v[j]!=null)e.value=v[j];});if(foc)document.getElementById(foc).focus();else if(document.activeElement&&document.activeElement.id==='edW')document.activeElement.blur();};
 }
 function openTask(tid){
   const restoreDraft=keepMileDraft();
   modalTask=tid;
+  const chg=mileChanges(tid);
   const t=TASKS.find(x=>x.id===tid);const g=goals.find(x=>x.id===t.goal);const modal=document.getElementById('modal');
   modal.innerHTML=`<div class="mh"><div><div class="tno" style="color:var(--muted);font-size:14px;font-weight:700">${t.id} · 목표${t.goal} (${g.axis}축)</div><div class="mt">${t.title}</div></div><button class="fs-btn" onclick="toggleModalFs()" title="전체화면 전환"><svg class="i" aria-hidden="true"><use href="#i-full"/></svg></button><button class="close" onclick="closeModal()">×</button></div>
     <div class="dept-line"><span class="dept-lbl">담당 부서</span><span class="badge b-team">${t.team}</span></div>
@@ -1363,7 +1450,7 @@ function openTask(tid){
     ${OWNERS[t.id]?`<div class="dept-line"><span class="dept-lbl">담당자</span><span class="dept-badges"><span class="badge b-coop">정 ${OWNERS[t.id].main}</span>${OWNERS[t.id].sub?`<span class="badge b-coop">부 ${OWNERS[t.id].sub}</span>`:''}</span></div>`:''}
     <button class="open-sched-btn" onclick="openSchedule('${t.id}')">세부과제 워크스페이스 열기</button>
     <div class="msec"><h4>추진목표</h4><div class="txt">${t.obj}</div></div>
-    <div class="msec"><h4>마일스톤 <span style="font-weight:400;font-size:12px;color:var(--muted)">(상태=목록 선택 · 연필=일정·내용 수정 · 자동저장)</span></h4>${sortedMiles([t]).map(({m,i})=>mileRow(t,m,i)).join('')}${editingMile===mkey(t.id,'new')?mileForm(t,'new',{dstr:'',label:''}):`<button class="mile-add" onclick="newMile('${t.id}')">+ 마일스톤 추가</button>`}<div class="hint">상태는 각 항목의 목록(예정·진행중·완료)에서 선택하세요.</div></div>
+    <div class="msec"><h4>마일스톤 <span style="font-weight:400;font-size:12px;color:var(--muted)">(상태=목록 선택 · 연필=일정·내용 수정 · 휴지통=삭제 · 자동저장)</span></h4>${sortedMiles([t]).map(({m,i})=>{const c=chg.find(x=>x.i===i);return mileRow(t,m,i)+(c&&!(editingMile||'').match('^'+mkey(t.id,i)+'(!del)?$')?mileDiff(c):'');}).join('')}${editingMile===mkey(t.id,'new')?mileForm(t,'new',{dstr:'',label:''}):`<button class="mile-add" onclick="newMile('${t.id}')">+ 마일스톤 추가</button>`}${chg.filter(c=>!c.to).map(mileDiff).join('')}<div class="hint">상태는 각 항목의 목록(예정·진행중·완료)에서 선택하세요.</div></div>
     <div class="msec"><h4>기대 산출물</h4><div class="txt">${t.outcome}</div></div>
     <div class="msec"><h4>고려사항</h4><div class="txt">${t.review}</div></div>`;
   restoreDraft();
@@ -1373,7 +1460,7 @@ function setStatusUndoable(tid,i,v,label){const k=mkey(tid,i);const old=override
 function setMileStatus(tid,i,v){setStatusUndoable(tid,i,v,'상태 변경');rerenderActive();}
 let editingMile=null;
 function editMile(tid,i){editingMile=mkey(tid,i);openTask(tid);setTimeout(()=>{const el=document.getElementById('edD');if(el)el.focus();},60);}
-function cancelEdit(tid){editingMile=null;openTask(tid);}
+function cancelEdit(tid){editingMile=null;if(modalTask)openTask(tid);else refreshOpenList();}
 // 일정·내용 입력값을 확인해 돌려준다. 잘못됐으면 알리고 null
 function readMileForm(needDate){
   const d=document.getElementById('edD').value.trim(),l=document.getElementById('edL').value.trim();
@@ -1382,39 +1469,72 @@ function readMileForm(needDate){
   if((d||needDate)&&(!p.y||p.m<1||p.m>12)){alert('일정은 2026.09처럼 연도 네 자리와 월로 입력하세요.');return null;}
   return {dstr:d,label:l};
 }
+function readMileWhy(){const el=document.getElementById('edW');return el?el.value.trim():'';}
+async function logMile(action,k,from,why){
+  const row={usr:whoAmI(),action,target:JSON.stringify({k,why,from,to:mileNow(k)})};
+  try{const {error}=await supa.from('ax_audit').insert(row);if(error)throw error;}catch(e){toast('변경 기록을 저장하지 못했습니다. 사유를 다시 입력하세요');return false;}
+  addMileLog(Object.assign({ts:new Date().toISOString()},row));return true;
+}
+function addMileLog(r){const x=parseMileLog(r);if(!x)return;mileLog.push(x);rerenderActive();}
+async function loadMileLog(){try{const {data,error}=await supa.from('ax_audit').select('ts,usr,target').like('target',MILE_LOG_HEAD+'%').order('ts',{ascending:false}).limit(1000);if(error)throw error;mileLog=(data||[]).map(parseMileLog).filter(Boolean);rerenderActive();}catch(e){console.warn(e);}}
+async function saveMileWhy(k){
+  const el=document.querySelector('#modal .mw-in');if(!el)return;
+  const why=el.value.trim();
+  if(why!==el.defaultValue){if(!await logMile('마일스톤 사유',k,mileOrig(k),why))return;toast(why?'변경 사유를 저장했습니다':'변경 사유를 지웠습니다');}
+  editWhy(null);
+}
 function storeMiles(){localStorage.setItem(STORE_KEY,JSON.stringify(overrides));localStorage.setItem('ax_mile_edits_v1',JSON.stringify(mileEdits));applyMileEdits();rerenderActive();}
-function saveMile(tid,i){const v=readMileForm(isNewMile(i));if(!v)return;const k=mkey(tid,i);mileEdits[k]=v;editingMile=null;storeMiles();pushState(k);}
+async function saveMile(tid,i){
+  const v=readMileForm(isNewMile(i));if(!v)return;
+  const k=mkey(tid,i),from=mileNow(k),e=mileEdits[k],to=[v.dstr,v.label],old=(mileWhy(k)||{}).why||'',why=readMileWhy();
+  if(sameMile(from,to)&&why===old){cancelEdit(tid);return;}
+  if(!sameMile(from,to)){
+    mileEdits[k]=v;editingMile=null;storeMiles();
+    if(!await pushState(k)){putMile(k,e,overrides[k]);toast('저장하지 못했습니다. 연결과 로그인을 확인하세요.');return;}
+  }
+  if(!await logMile('마일스톤 일정수정',k,from,why))return;
+  editingMile=null;redrawModal();
+}
 function newMile(tid){editingMile=mkey(tid,'new');openTask(tid);setTimeout(()=>{const el=document.getElementById('edD');if(el)el.focus();},60);}
 function phaseOfMile(m){const key=m.y*100+(m.m||1);return phaseStats().find(p=>key>=p.range[0]&&key<=p.range[1]);}
 async function addMile(tid){
   const v=readMileForm(true);if(!v)return;
+  const why=readMileWhy();
   const st=document.getElementById('edS').value,m=M(v.dstr,v.label),before=phaseOfMile(m);
   let i=Math.floor(Date.now()/1000);while(mileEdits[mkey(tid,i)])i++;
   const k=mkey(tid,i);
   mileEdits[k]=v;if(st)overrides[k]=st;editingMile=null;storeMiles();
   if(!await pushState(k)){delete mileEdits[k];delete overrides[k];storeMiles();toast('저장하지 못해 추가를 취소했습니다. 연결과 로그인을 확인하세요.');return;}
-  if(window.axPort)axPort.audit('마일스톤 추가',tid+' · '+v.label);
+  const logged=await logMile('마일스톤 추가',k,null,why);
   pushUndo({label:'마일스톤 추가',run:()=>dropMile(k)});
+  if(!logged)return;
   const after=phaseOfMile(m);
   toast(after?`추가했습니다 · ${after.id}단계 진행률 ${before.prog}% → ${after.prog}%`:'추가했습니다 · 단계 기간 밖이라 단계별 진행률에는 빠집니다');
 }
-// 행은 남기고 내용만 비운다. 내용이 빈 추가 항목은 어느 화면에도 나오지 않는다
+// 행은 남기고 내용만 비운다(DB에서 행을 지울 권한이 없음). 저장에 실패하면 원래대로 돌린다
 async function dropMile(k){
   const e=mileEdits[k],o=overrides[k];
-  delete mileEdits[k];delete overrides[k];editingMile=null;storeMiles();
+  if(isNewMile(+k.split('#')[1]))delete mileEdits[k];else mileEdits[k]={dstr:'',label:''};
+  delete overrides[k];editingMile=null;storeMiles();
   if(await pushState(k))return true;
-  if(e)mileEdits[k]=e;if(o)overrides[k]=o;storeMiles();toast('삭제하지 못했습니다. 연결과 로그인을 확인하세요.');return false;
+  putMile(k,e,o);toast('삭제하지 못했습니다. 연결과 로그인을 확인하세요.');return false;
 }
+function putMile(k,e,o){if(e)mileEdits[k]=e;else delete mileEdits[k];if(o)overrides[k]=o;else delete overrides[k];storeMiles();}
 async function removeMile(tid,i){
-  const k=mkey(tid,i),e=mileEdits[k],o=overrides[k];if(!e||!confirm('이 마일스톤을 삭제할까요?\n'+e.label))return;
+  const m=TASKS.find(t=>t.id===tid).miles.find(x=>x.i===i);
+  if(!m)return;
+  const why=readMileWhy();
+  const k=mkey(tid,i),from=mileNow(k),e=mileEdits[k],o=overrides[k],before=phaseOfMile(m);
   if(!await dropMile(k))return;
-  if(window.axPort)axPort.audit('마일스톤 삭제',tid+' · '+e.label);
-  pushUndo({label:'마일스톤 삭제',run:()=>{mileEdits[k]=e;if(o)overrides[k]=o;storeMiles();return pushState(k);}});
-  toast('삭제했습니다');
+  const logged=await logMile('마일스톤 삭제',k,from,why);
+  pushUndo({label:'마일스톤 삭제',run:()=>{putMile(k,e,o);return pushState(k);}});
+  if(!logged)return;
+  const after=phaseOfMile(m);
+  toast('삭제했습니다'+(after?` · ${after.id}단계 진행률 ${before.prog}% → ${after.prog}%`:''));
 }
 function resetMile(tid,i){const k=mkey(tid,i);delete mileEdits[k];localStorage.setItem('ax_mile_edits_v1',JSON.stringify(mileEdits));editingMile=null;applyMileEdits();pushState(k);rerenderActive();}
 function refreshBodyLock(){const any=document.getElementById('overlay').classList.contains('open')||document.getElementById('swOverlay').classList.contains('open');document.body.classList.toggle('modal-open',any);}
-function closeModal(){editingMile=null;modalTask=null;const m=document.getElementById('modal');if(m)m.classList.remove('fs');document.getElementById('overlay').classList.remove('open');refreshBodyLock();}
+function closeModal(){editingMile=null;whyEdit=null;modalTask=null;const m=document.getElementById('modal');if(m)m.classList.remove('fs');document.getElementById('overlay').classList.remove('open');refreshBodyLock();}
 function toggleModalFs(){const m=document.getElementById('modal');if(m)m.classList.toggle('fs');}
 function milesByStatus(filter){const arr=[];TASKS.forEach(t=>t.miles.forEach(m=>{const s=statusOf(t.id,m.i,m);if(!filter||s===filter)arr.push(Object.assign({},m,{st:s,tid:t.id,title:t.title}));}));arr.sort((a,b)=>((a.y||9999)*12+(a.m||1))-((b.y||9999)*12+(b.m||1)));return arr;}
 function openKpiList(key){
@@ -1767,9 +1887,9 @@ function setLive(state){const b=document.getElementById('liveBadge');const rb=do
 function refreshOpenList(){if(modalTask||!listReopen||!document.getElementById('overlay').classList.contains('open'))return;
   const boxes=()=>[document.getElementById('overlay'),document.getElementById('modal'),document.querySelector('#modal .kl-list')];
   const pos=boxes().map(e=>e?e.scrollTop:0);listReopen();boxes().forEach((e,i)=>{if(e)e.scrollTop=pos[i];});}
-function rerenderActive(){renderTasks();const active=document.querySelector('.tab.active');if(active){const n=active.dataset.t;if(n==='overview')renderOverview();if(n==='analytics')renderAnalytics();if(n==='route')renderRoute();}if(modalTask&&document.getElementById('overlay').classList.contains('open'))openTask(modalTask);else refreshOpenList();document.getElementById('mileCountTxt').textContent=mileCount();}
+function rerenderActive(){renderTasks();document.getElementById('mileCmpBtn').innerHTML='<span class="w">마일스톤 </span>변경 '+mileChanges().length;const active=document.querySelector('.tab.active');if(active){const n=active.dataset.t;if(n==='overview')renderOverview();if(n==='analytics')renderAnalytics();if(n==='route')renderRoute();}if(modalTask&&document.getElementById('overlay').classList.contains('open'))openTask(modalTask);else refreshOpenList();document.getElementById('mileCountTxt').textContent=mileCount();}
 function applyRow(r){const k=r.mkey;if(r.status)overrides[k]=r.status;else delete overrides[k];if(r.edited_date!=null||r.edited_label!=null)mileEdits[k]={dstr:r.edited_date||'',label:r.edited_label||''};else delete mileEdits[k];}
-async function loadRemote(){if(!supa)return;try{const {data,error}=await supa.from('ax_milestone_state').select('*');if(error)throw error;overrides={};mileEdits={};(data||[]).forEach(applyRow);localStorage.setItem(STORE_KEY,JSON.stringify(overrides));localStorage.setItem('ax_mile_edits_v1',JSON.stringify(mileEdits));applyMileEdits();remoteReady=true;setLive('on');rerenderActive();}catch(e){remoteReady=false;setLive('off');}}
+async function loadRemote(){if(!supa)return;loadMileLog();try{const {data,error}=await supa.from('ax_milestone_state').select('*');if(error)throw error;overrides={};mileEdits={};(data||[]).forEach(applyRow);localStorage.setItem(STORE_KEY,JSON.stringify(overrides));localStorage.setItem('ax_mile_edits_v1',JSON.stringify(mileEdits));applyMileEdits();remoteReady=true;setLive('on');rerenderActive();}catch(e){remoteReady=false;setLive('off');}}
 async function pushState(k){if(!supa)return false;const p=k.split('#');const ed=mileEdits[k];const row={mkey:k,task_id:p[0],mile_index:+p[1],status:overrides[k]||null,edited_date:ed?ed.dstr:null,edited_label:ed?ed.label:null,updated_by:whoAmI(),updated_at:new Date().toISOString()};try{const {error}=await supa.from('ax_milestone_state').upsert(row,{onConflict:'mkey'});if(error)throw error;return true;}catch(e){setLive('off');return false;}}
 function subscribeRemote(){if(!supa)return;supa.channel('ax_ms_ch').on('postgres_changes',{event:'*',schema:'public',table:'ax_milestone_state'},payload=>{const r=(payload.new&&payload.new.mkey)?payload.new:payload.old;if(!r)return;if(payload.eventType==='DELETE'){delete overrides[r.mkey];delete mileEdits[r.mkey];}else applyRow(r);localStorage.setItem(STORE_KEY,JSON.stringify(overrides));localStorage.setItem('ax_mile_edits_v1',JSON.stringify(mileEdits));applyMileEdits();rerenderActive();}).subscribe(st=>{if(st==='SUBSCRIBED')setLive('on');else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')setLive('off');liveChanged('miles',st);});}
 /* 마일스톤과 세부과제를 함께 다시 읽는다. 실시간 연결이 끊긴 동안 놓친 변경을 메운다. */
