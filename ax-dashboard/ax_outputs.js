@@ -1,7 +1,7 @@
 /* ── 확장 모듈 로더 ────────────────────────────────────────────────
    ax_port.js 는 이 파일만 로드한다. 이후 추가되는 자기완결 모듈은 여기서 잇는다. */
 (function(){
-  ['ax_gantt.js','ax_tabs.js'].forEach(function(f){
+  ['ax_gantt.js','ax_tabs.js','ax_fileview.js'].forEach(function(f){
     if([].slice.call(document.scripts).some(function(s){return (s.src||'').indexOf(f)>=0;})) return;
     var s=document.createElement('script'); s.src=f;
     s.onerror=function(){ console.warn('[ax] '+f+' 로드 실패'); };
@@ -363,7 +363,8 @@
   function attachBtns(r){
     const s=OUT[r.key]||{}, k=esc(r.key), fn=esc(s.file_name||'');
     const file = s.file_path
-      ? '<span class="grp"><button class="bs on" data-act="open" data-k="'+k+'" title="'+(fn||'첨부파일 열기')+'">파일</button>'
+      ? '<span class="grp"><button class="bs on" data-act="open" data-k="'+k+'" title="'+(fn||'첨부파일')+' 보기">파일</button>'
+        +'<button class="bs mini" data-act="down" data-k="'+k+'" title="다운로드" aria-label="다운로드"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg></button>'
         +'<button class="bs mini" data-act="refile" data-k="'+k+'" title="다른 파일로 교체"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg></button>'
         +'<button class="bs mini del" data-act="delfile" data-k="'+k+'" title="첨부파일 삭제">✕</button></span>'
       : '<button class="bs" data-act="up" data-k="'+k+'">＋파일</button>';
@@ -412,10 +413,15 @@
       else { prompt('내부 경로입니다. 복사해서 탐색기에 붙여넣으세요.', s.link); }
       return;
     }
-    const sb=_sb(); if(!sb||!s.file_path) return;
-    try{ const {data,error}=await sb.storage.from(BUCKET).createSignedUrl(s.file_path,3600);
-      if(error) throw error; window.open(data.signedUrl,'_blank','noopener');
-    }catch(err){ toast('파일 열기 실패'); }
+    const sb=_sb(); if(!sb||!s.file_path||!window.axFileView) return;
+    const name=s.file_name||s.file_path.split('/').pop();
+    const load=async()=>{ const {data,error}=await sb.storage.from(BUCKET).download(s.file_path); if(error) throw error; return data; };
+    if(act==='down'){
+      try{ window.axFileView.save(await load(),name); }
+      catch(err){ toast(_authed()?'다운로드 실패':'구글 로그인 후 받을 수 있어요.'); }
+      return;
+    }
+    window.axFileView.open({name, load, denied:()=>!_authed()});
   }
   /* 전략과제 하나의 산출물 목록 (읽기 전용) */
   function listOf(tid){
@@ -459,7 +465,7 @@
         const v=prompt('파일서버 경로 또는 URL', s.link||''); if(v===null) return;
         await save(r,{link:v.trim()}); return;
       }
-      if(act==='openlink' || act==='open'){ await openAttach(key,act); return; }
+      if(act==='openlink' || act==='open' || act==='down'){ await openAttach(key,act); return; }
       if(act==='dellink'){
         if(!_authed()){ toast('구글 로그인 후 삭제할 수 있어요.'); return; }
         if(!confirm('링크를 삭제할까요?\n\n'+s.link)) return;
