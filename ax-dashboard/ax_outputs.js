@@ -1,7 +1,7 @@
 /* ── 확장 모듈 로더 ────────────────────────────────────────────────
    ax_port.js 는 이 파일만 로드한다. 이후 추가되는 자기완결 모듈은 여기서 잇는다. */
 (function(){
-  ['ax_gantt.js','ax_tabs.js'].forEach(function(f){
+  ['ax_gantt.js','ax_tabs.js','ax_fileview.js'].forEach(function(f){
     if([].slice.call(document.scripts).some(function(s){return (s.src||'').indexOf(f)>=0;})) return;
     var s=document.createElement('script'); s.src=f;
     s.onerror=function(){ console.warn('[ax] '+f+' 로드 실패'); };
@@ -242,8 +242,10 @@
     #v-outputs .swh .gadd{float:right;background:var(--bg);border:1px solid var(--border);border-radius:6px;
       width:20px;height:20px;line-height:1;cursor:pointer;color:var(--muted);font-weight:700;padding:0}
     #v-outputs .swh .gadd:hover{border-color:var(--c);color:var(--c);background:var(--card)}
-    #v-outputs .gops{display:none;gap:4px;margin-top:6px}
-    #v-outputs .jc:hover .gops{display:flex}
+    /* 자리는 늘 잡아 두고 보이기만 바꾼다. 마우스를 올릴 때 파일 버튼이 밀려 삭제가 그 자리에 오던 문제 방지 */
+    #v-outputs .gops{display:flex;gap:4px;margin-left:auto;visibility:hidden}
+    #v-outputs .jc:hover .gops,#v-outputs .jc:focus-within .gops{visibility:visible}
+    @media(hover:none){#v-outputs .gops{visibility:visible}}
     #v-outputs .mn{font-size:14px;font-weight:700;color:var(--text);line-height:1.45;flex:1;min-width:0;word-break:break-word}
     #v-outputs .jc{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px;
       box-shadow:0 1px 3px rgba(0,0,0,.04);transition:box-shadow .18s,border-color .18s}
@@ -298,6 +300,7 @@
   /* ── 렌더 ── */
   function render(){
     const view=document.getElementById('v-outputs'); if(!view) return;
+    document.dispatchEvent(new Event('ax-outputs'));   // AI-HOS 사이드바도 같은 목록으로 갱신
     const list=rows();
     const micAll=list.filter(r=>r.kind==='sched');
     const done=micAll.filter(hasAttach).length;
@@ -362,7 +365,8 @@
   function attachBtns(r){
     const s=OUT[r.key]||{}, k=esc(r.key), fn=esc(s.file_name||'');
     const file = s.file_path
-      ? '<span class="grp"><button class="bs on" data-act="open" data-k="'+k+'" title="'+(fn||'첨부파일 열기')+'">파일</button>'
+      ? '<span class="grp"><button class="bs on" data-act="open" data-k="'+k+'" title="'+(fn||'첨부파일')+' 보기">파일</button>'
+        +'<button class="bs mini" data-act="down" data-k="'+k+'" title="다운로드" aria-label="다운로드"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg></button>'
         +'<button class="bs mini" data-act="refile" data-k="'+k+'" title="다른 파일로 교체"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg></button>'
         +'<button class="bs mini del" data-act="delfile" data-k="'+k+'" title="첨부파일 삭제">✕</button></span>'
       : '<button class="bs" data-act="up" data-k="'+k+'">＋파일</button>';
@@ -385,11 +389,11 @@
     const pct=pctOf(r,s);
     return `<div class="jc"><label class="cl"><input type="checkbox" data-act="done" data-k="${esc(r.key)}"
         ${s.done?'checked':''} ${numeric?'disabled title="수량 입력으로 자동 판정"':''}><span>${esc(r.text)}</span></label>
-      <div class="gops"><button class="bs" data-act="gedit" data-k="${esc(r.key)}" title="이름 수정"><svg class="i" aria-hidden="true"><use href="#i-edit"/></svg></button>
-        <button class="bs" data-act="gdel" data-k="${esc(r.key)}" title="삭제"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg></button></div>
       ${numeric?`<div class="num"><input data-act="cur" data-k="${esc(r.key)}" value="${cur}"><em>/</em>
         <input data-act="tg" data-k="${esc(r.key)}" value="${tg}"><em>${esc(unit)}</em><b>${pct}%</b></div>`:''}
-      <div class="sf"><div class="acts">${attachBtns(r)}</div></div></div>`;
+      <div class="sf"><div class="acts">${attachBtns(r)}</div>
+        <div class="gops"><button class="bs" data-act="gedit" data-k="${esc(r.key)}" title="이름 수정"><svg class="i" aria-hidden="true"><use href="#i-edit"/></svg></button>
+        <button class="bs" data-act="gdel" data-k="${esc(r.key)}" title="삭제"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg></button></div></div></div>`;
   }
 
   function micCard(r){
@@ -399,6 +403,32 @@
       ${r.sub?`<div class="sd">${esc(r.sub)}</div>`:''}
       <div class="sf"><span class="due">${r.due?'~'+esc(r.due):'기한 미정'}</span>
         <div class="acts">${attachBtns(r)}</div></div></div>`;
+  }
+
+  /* ── 첨부 열기 (이 탭과 AI-HOS 사이드바가 함께 쓴다) ── */
+  async function openAttach(key,act){
+    const s=OUT[key]||{};
+    if(act==='openlink'){
+      if(!s.link) return;
+      // http(s) 만 새 창으로 연다. 내부 파일서버 경로(\\server\...)는 열 수 없어 복사용으로 안내한다.
+      if(/^https?:\/\//i.test(s.link)) window.open(s.link,'_blank','noopener');
+      else { prompt('내부 경로입니다. 복사해서 탐색기에 붙여넣으세요.', s.link); }
+      return;
+    }
+    const sb=_sb(); if(!sb||!s.file_path||!window.axFileView) return;
+    const name=s.file_name||s.file_path.split('/').pop();
+    const load=async()=>{ const {data,error}=await sb.storage.from(BUCKET).download(s.file_path); if(error) throw error; return data; };
+    if(act==='down'){
+      try{ window.axFileView.save(await load(),name); }
+      catch(err){ toast(_authed()?'다운로드 실패':'구글 로그인 후 받을 수 있어요.'); }
+      return;
+    }
+    window.axFileView.open({name, load, denied:()=>!_authed()});
+  }
+  /* 전략과제 하나의 산출물 목록 (읽기 전용) */
+  function listOf(tid){
+    return rows().filter(r=>r.task_id===tid).map(r=>{ const s=OUT[r.key]||{};
+      return {key:r.key, kind:r.kind, text:r.text, sub:r.sub, file:s.file_path?(s.file_name||'첨부파일'):'', link:s.link||''}; });
   }
 
   /* ── 이벤트 ── */
@@ -437,23 +467,11 @@
         const v=prompt('파일서버 경로 또는 URL', s.link||''); if(v===null) return;
         await save(r,{link:v.trim()}); return;
       }
-      if(act==='openlink'){
-        if(!s.link) return;
-        // http(s) 만 새 창으로 연다. 내부 파일서버 경로(\\server\...)는 열 수 없어 복사용으로 안내한다.
-        if(/^https?:\/\//i.test(s.link)) window.open(s.link,'_blank','noopener');
-        else { prompt('내부 경로입니다. 복사해서 탐색기에 붙여넣으세요.', s.link); }
-        return;
-      }
+      if(act==='openlink' || act==='open' || act==='down'){ await openAttach(key,act); return; }
       if(act==='dellink'){
         if(!_authed()){ toast('구글 로그인 후 삭제할 수 있어요.'); return; }
         if(!confirm('링크를 삭제할까요?\n\n'+s.link)) return;
         await save(r,{link:null}); toast('링크를 삭제했어요.'); return;
-      }
-      if(act==='open'){
-        const sb=_sb(); if(!sb||!s.file_path) return;
-        try{ const {data,error}=await sb.storage.from(BUCKET).createSignedUrl(s.file_path,3600);
-          if(error) throw error; window.open(data.signedUrl,'_blank','noopener');
-        }catch(err){ toast('파일 열기 실패'); } return;
       }
       if(act==='delfile'){
         if(!_authed()){ toast('구글 로그인 후 삭제할 수 있어요.'); return; }
@@ -552,5 +570,5 @@
   const t=setInterval(()=>{ if(++n>60){ clearInterval(t); return; } mount(); if(mounted) clearInterval(t); },500);
   mount();
 
-  window.axOutputs={ render, load, mount };
+  window.axOutputs={ render, load, mount, list:listOf, open:openAttach };
 })();
