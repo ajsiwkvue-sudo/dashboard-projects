@@ -211,7 +211,7 @@
   function mount(){
     var v=document.getElementById('v-arch');if(!v||!v.querySelector('.axa-wrap')||v.querySelector('.x2-wrap'))return; /* ax_arch.js 가 화면을 그린 뒤 한 번만 붙인다 */
     var b=build(),w=document.createElement('div');w.className='x2-wrap';
-    w.innerHTML='<div class="x2-head"><h2>AI-HOS 아키텍처</h2><span class="x2-sub">통합 기획안 v2.0 기준 · 상태 '+ASOF+'</span><div class="x2-lg">'
+    w.innerHTML='<div class="x2-head"><h2>AI-HOS 아키텍처</h2><span class="x2-sub">상태 '+ASOF+'</span><div class="x2-lg">'
       +Object.keys(ST).map(function(k){return'<span><i style="background:'+ST[k][1]+'"></i>'+ST[k][0]+' '+b.cnt[k]+'</span>';}).join('')+'</div>'
       +'<div class="x2-btns"><button type="button" data-a="in" aria-label="확대">＋</button><button type="button" data-a="out" aria-label="축소">－</button><button type="button" data-a="fit">맞춤</button><button type="button" data-a="fs" title="전체화면 (F)"></button></div></div>'
       +'<div class="x2-bar"><div><span class="x2-k">월별</span>'+MONTHS.map(function(m){return'<button type="button" data-m="'+m+'">'+m+'월<span>'+Object.keys(MO).filter(function(i){return MO[i]===m;}).length+'개</span></button>';}).join('')+'<button type="button" data-a="all">전체 보기</button></div>'
