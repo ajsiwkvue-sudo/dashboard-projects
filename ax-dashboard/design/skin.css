@@ -125,7 +125,7 @@ body{font-size:15px;font-weight:400}
 /* 전략과제 : 보기, 필터, 범례를 한 줄로 */
 @media(min-width:1400px){#v-tasks .filters{flex-wrap:nowrap}#v-tasks .filters .nz-views{flex:none;flex-wrap:nowrap}#v-tasks .filters :is(.nz-vt,.reset-btn,.chip,.st-legend){white-space:nowrap;flex:none}#v-tasks .filters select{flex:0 1 auto;min-width:132px;padding-inline:10px}#v-tasks .filters #fStatus{min-width:112px}}
 @media(min-width:1240px) and (max-width:1699px){#v-tasks .filters{flex-wrap:nowrap;gap:6px}#v-tasks .filters .nz-views{flex:none;flex-wrap:nowrap}#v-tasks .filters :is(.nz-vt,.reset-btn,.chip,.st-legend){white-space:nowrap;flex:none}#v-tasks .filters select,#v-tasks .filters #fStatus{flex:1 1 0;width:auto;min-width:70px;padding-inline:6px}#v-tasks .filters .reset-btn{padding-inline:8px}}
-@media(min-width:1240px) and (max-width:1439px){#mileCmpBtn .w{display:none}#v-tasks .filters .nz-vt svg{display:none}#v-tasks .filters .st-legend{gap:5px}#v-tasks .filters select{padding-inline:4px 0!important}}
+@media(min-width:1240px) and (max-width:1499px){#mileCmpBtn .w{display:none}#v-tasks .filters .nz-vt svg{display:none}#v-tasks .filters .st-legend{gap:5px}#v-tasks .filters select{padding-inline:4px 0!important}}
 @media(min-width:861px){#axGrowthCard .cy-stage{max-width:min(400px,calc(100% - 84px))}}
 #kpiGrid .kpi:is(.s,.w,.b){padding-top:15px}
 /* 휴대폰 : 마일스톤 내용 칸을 넓힌다 */
