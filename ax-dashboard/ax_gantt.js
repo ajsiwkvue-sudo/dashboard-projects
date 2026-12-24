@@ -1,12 +1,12 @@
 /* =========================================================================
  * ax_gantt.js — 목표 › 전략과제 › 세부계획 3단 롤업 간트
  * -------------------------------------------------------------------------
- * 사업 타임라인 탭의 기존 "전략과제 간트"(#gantt)를 대체한다.
+ * 사업 타임라인 탭의 "전략과제 간트"(#gantt)를 그린다.
  *   L1 목표(3)      : 소속 과제들의 최이른 시작 ~ 최늦은 종료, 진척=세부계획이 있는 과제 평균
  *   L2 전략과제(12) : 소속 WBS 행의 최이른 시작 ~ 최늦은 종료, 진척=세부과제 평균
  *   L3 세부계획     : 행 자체의 시작~종료, 진척=행 진행률
  * 날짜 축은 실제 WBS 데이터 범위에서 월 단위로 자동 생성한다.
- * index.html 은 건드리지 않는다 — window.renderGantt 를 래핑해 덮어쓴다.
+ * index.html 의 renderGantt 가 axGantt.draw 를 부른다.
  * =======================================================================*/
 (function(){
   'use strict';
@@ -202,18 +202,6 @@
     if(row&&row.dataset.open&&window.openSchedule) window.openSchedule(row.dataset.open);
   });
 
-  /* ── 기존 renderGantt 를 덮어쓴다 ── */
-  function hook(tries){
-    const orig=window.renderGantt;
-    if(typeof orig!=='function'){ if((tries||0)<60) setTimeout(function(){hook((tries||0)+1);},400); return; }
-    if(orig.__rgHooked) return;
-    const w=function(){ try{ draw(); }catch(e){ console.warn('[gantt]',e&&e.message); try{return orig.apply(this,arguments);}catch(_){}} };
-    w.__rgHooked=true;
-    window.renderGantt=w;
-    if(document.getElementById('gantt')) draw();
-  }
-  hook(0);
-
   // 데이터가 늦게 도착하면 다시 그린다
   let n=0; const t=setInterval(function(){
     if(++n>40){ clearInterval(t); return; }
@@ -225,26 +213,5 @@
   },500);
 
   window.axGantt={ draw };
-})();
-
-/* ── 목표 필터가 옛 간트를 되살리던 버그 수정 ────────────────────────────
-   index.html 은 `rg.onchange=renderGantt` 로 '원본 함수 자체'를 붙여놨다.
-   window.renderGantt 를 래핑해도 그 참조는 옛 함수를 그대로 가리켜서,
-   필터를 바꾸는 순간 이전 타임라인 차트가 다시 그려졌다.
-   지연 바인딩으로 바꿔 항상 현재의 롤업 간트를 그리게 한다. */
-(function(){
-  function rebind(){
-    var sel=document.getElementById('rGoal');
-    if(!sel || sel.__rgBound) return true;
-    sel.onchange=function(){
-      try{ if(window.axGantt && window.axGantt.draw) return window.axGantt.draw(); }catch(e){ console.warn('[gantt]',e&&e.message); }
-    };
-    sel.__rgBound=true;
-    return true;
-  }
-  if(rebind() && document.getElementById('rGoal')) return;
-  var n=0, t=setInterval(function(){
-    if(++n>80){ clearInterval(t); return; }
-    if(document.getElementById('rGoal')){ rebind(); clearInterval(t); }
-  },400);
+  if(document.getElementById('gantt')) draw();
 })();

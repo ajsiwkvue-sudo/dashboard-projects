@@ -60,13 +60,6 @@
       '.nz-card .nz-owner{margin:-1px 0 8px !important}',
       /* 옆 카드와 높이가 같아지므로 막대 줄을 카드 안쪽 높이에 고르게 편다 */
       '#axMetricsRow>.ax-goalcard{display:flex;flex-direction:column}',
-      '.ax-goalcard .chart-box{flex:1;display:flex}',
-      '.ax-goalbars{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-around;gap:12px;padding:6px 0}',
-      '.ax-goalbars .ax-gr{display:flex;align-items:center;gap:11px}',
-      '.ax-goalbars .ax-gl{width:118px;font-size:14px;color:var(--muted);flex-shrink:0}',
-      '.ax-goalbars .ax-gt{flex:1;height:22px;background:rgba(120,132,150,.16);border-radius:6px;overflow:hidden}',
-      '.ax-goalbars .ax-gf{display:block;height:100%;border-radius:6px}',
-      '.ax-goalbars .ax-gp{width:44px;text-align:right;font-weight:700;font-size:14px}',
       '@media(max-width:900px){#axTopRow{grid-template-columns:1fr}#axMainRow{grid-template-columns:1fr}#axMetricsRow{grid-template-columns:1fr}#axTodo{max-height:60vh}}'
     ].join('\n');
     document.head.appendChild(st);
@@ -166,14 +159,9 @@
     var wrap=q(OV+' .wrap'); if(!wrap) return false;
     var vision=q(OV+' .vision-hero'), kpi=document.getElementById('kpiGrid');
     var gauge=document.getElementById('ovFill') ? document.getElementById('ovFill').closest('.card') : null;
-    var goalCard=document.getElementById('goalChart') ? document.getElementById('goalChart').closest('.card') : null;
+    var goalCard=document.querySelector('.ax-goalcard');
     if(!vision||!kpi||!gauge||!goalCard) return false;
     var growth=document.getElementById('axGrowthCard');
-
-    // 겹치는 박스 숨김
-    ['#wbsCover','#visionMap','#monthChart'].forEach(function(sel){
-      var el=q(sel); if(el){ var c=el.closest('.card'); if(c) c.style.display='none'; }
-    });
 
     // 상단 행
     var top=document.getElementById('axTopRow');
@@ -190,15 +178,12 @@
       main.appendChild(right);
     }
     var rc=document.getElementById('axRightCol');
-    var grid2=goalCard.closest('.grid2');
     // 전체 진척률 + 핵심목표별 진척도를 2열로 나란히
     var mrow=document.getElementById('axMetricsRow');
     if(!mrow){ mrow=document.createElement('div'); mrow.id='axMetricsRow'; rc.insertBefore(mrow, rc.firstChild); }
     if(gauge.parentNode!==mrow) mrow.appendChild(gauge);
     if(goalCard.parentNode!==mrow) mrow.appendChild(goalCard);
-    goalCard.classList.add('ax-goalcard');
     if(growth && growth.parentNode!==rc) rc.appendChild(growth);
-    if(grid2) grid2.style.display='none';
     return true;
   }
 
@@ -210,29 +195,6 @@
     if(window.innerWidth<=900 || !isOverview()){ todo.style.height=''; return; }
     var h=rc.offsetHeight;
     if(h>200) todo.style.height=h+'px';
-  }
-
-  /* ── 핵심목표별 진척도: 세로 차트 → 가로 막대(높이 절약) ── */
-  function installGoalBars(){
-    if(typeof window.drawGoalChart==='function' && window.drawGoalChart.__axBars) return;
-    var w=function(){
-      try{
-        var cv=document.getElementById('goalChart'); if(!cv) return;
-        var box=cv.parentNode; if(!box) return;
-        cv.style.display='none'; box.style.height='auto';
-        var bars=box.querySelector('.ax-goalbars');
-        if(!bars){ bars=document.createElement('div'); bars.className='ax-goalbars'; box.appendChild(bars); }
-        var gs=(typeof goals!=='undefined')?goals:[];
-        var colors=['#003D94','#0e8c86','#c1791d'];
-        bars.innerHTML=gs.map(function(g,i){
-          var p=goalProgress(g.id);   // 세부과제가 있는 과제가 없으면 null
-          return '<div class="ax-gr"><span class="ax-gl">목표'+g.id+' '+esc(g.axis)+'</span>'+
-                 '<span class="ax-gt"><span class="ax-gf" style="width:'+(p||0)+'%;background:'+colors[i%3]+'"></span></span>'+
-                 '<span class="ax-gp">'+pctText(p)+'</span></div>';
-        }).join('');
-      }catch(e){ console.warn('[ax-ov] goalbars',e&&e.message); }
-    };
-    w.__axBars=true; window.drawGoalChart=w;
   }
 
   /* ── 전략과제 갤러리 카드 컴팩트화(상태 점을 진척률 줄로 이동) ── */
@@ -270,20 +232,11 @@
     try{ if(typeof window.renderTasks==='function') window.renderTasks(); }catch(e){}
   }
 
-  /* 진척분석 탭 '협력부서 참여 빈도' 박스 숨김 */
-  function hideDeptChart(){
-    var dc=document.getElementById('deptChart');
-    if(dc){ var c=dc.closest('.card'); if(c && c.style.display!=='none') c.style.display='none'; }
-  }
-
   function apply(){
     installCompactGallery();
-    hideDeptChart();
     if(!buildLayout()) return;
     initFilter();
     renderList();
-    installGoalBars();
-    try{ window.drawGoalChart(); }catch(e){}
 
     syncHeight();
   }

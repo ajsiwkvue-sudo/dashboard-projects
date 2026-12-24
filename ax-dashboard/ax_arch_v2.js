@@ -154,8 +154,7 @@
       f:['COPILOT(가칭)','운영지능(OE)','업무 최적화 엔진','대기시간 · 자원배분 · 병상 · 프로세스 개선안','COPILOT(가칭) 반영']}};
   Object.keys(LP).forEach(function(k){LP[k].n=LP[k].n.split(' ');});
   var LKEYS=Object.keys(LP).filter(function(k){return OLD.LOOPS[k];});
-  var css='#v-arch.x2 .axa-wrap{display:none!important}'
-  +'.x2-wrap{margin:8px 12px;border:1px solid #cfd8e3;border-radius:14px;overflow:hidden;background:#eef2f7;color:#1b2b3a;position:relative}'
+  var css='.x2-wrap{margin:8px 12px;border:1px solid #cfd8e3;border-radius:14px;overflow:hidden;background:#eef2f7;color:#1b2b3a;position:relative}'
   +'.x2-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:9px 14px;background:#fff;border-bottom:1px solid #d9e1ea}'
   +'.x2-head h2{font-size:1.08rem;margin:0;font-weight:800;color:#1b2b3a}.x2-sub{font-size:.74rem;color:#5a6b7c}'
   +'.x2-lg{display:flex;flex-wrap:wrap;gap:12px;font-size:.78rem;font-weight:700}.x2-lg span{display:inline-flex;align-items:center;gap:5px}.x2-lg i{width:11px;height:11px;border-radius:3px}'
