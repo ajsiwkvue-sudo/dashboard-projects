@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>일산병원 AX 추진 대시보드</title>
 <meta name="description" content="국민건강보험일산병원 AX 플랫폼병원 전환 사업계획 추진 현황 대시보드">
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#003D94">
@@ -124,12 +123,15 @@ input[type="color"]{-webkit-appearance:none;appearance:none}
 .kpi.d{border-top-color:var(--danger)}.kpi.d .v{color:var(--danger)}
 .kpi.b{border-top-color:var(--plan)}.kpi.b .v{color:var(--plan)}
 .kpi.p{border-top-color:var(--border)}.kpi.p .v{color:var(--text)}
-/* Cards & charts */
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+/* Cards */
+.ax-goalbars{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-around;gap:12px;padding:6px 0}
+.ax-goalbars .ax-gr{display:flex;align-items:center;gap:11px}
+.ax-goalbars .ax-gl{width:118px;font-size:14px;color:var(--muted);flex-shrink:0}
+.ax-goalbars .ax-gt{flex:1;height:22px;background:rgba(120,132,150,.16);border-radius:6px;overflow:hidden}
+.ax-goalbars .ax-gf{display:block;height:100%;border-radius:6px}
+.ax-goalbars .ax-gp{width:44px;text-align:right;font-weight:700;font-size:14px}
 .card{background:var(--card);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
 .card h3{font-size:15px;font-weight:700;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
-.chart-box{position:relative;height:300px}
-.chart-box.tall{height:360px}
 /* Progress gauge */
 .gauge{display:flex;align-items:center;gap:16px}
 .gauge .bar{flex:1;height:22px;background:var(--track);border-radius:11px;overflow:hidden}
@@ -143,20 +145,6 @@ input[type="color"]{-webkit-appearance:none;appearance:none}
 .yr-sub{grid-column:2/-1;font-size:12px;color:color-mix(in srgb,var(--muted) 75%,var(--text))}
 .gauge .pct{font-size:24px;font-weight:700;color:var(--success);min-width:70px;text-align:right}
 /* Vision map */
-.vision{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:10px}
-.vcol{border-radius:var(--radius);padding:16px;color:#fff}
-.vcol.v1{background:var(--color-primary)}
-.vcol.v2{background:#0e8c86}
-.vcol.v3{background:#c1791d}
-.vcol .axis{font-size:12px;opacity:.9;font-weight:700;letter-spacing:.2px}
-.vcol .goal{font-size:16px;font-weight:700;margin:5px 0 12px;line-height:1.4;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.25)}
-.vcol .mini{background:rgba(255,255,255,.15);border-radius:9px;padding:10px 12px;margin-bottom:8px;transition:background .15s;cursor:default}
-.vcol .mini:hover{background:rgba(255,255,255,.26)}
-.vcol .mini .mt2{font-size:14px;font-weight:700;line-height:1.4;display:block;margin-bottom:8px}
-.vcol .mini .mrow{display:flex;align-items:center;gap:9px}
-.vcol .mini .mbar{flex:1;height:7px;background:rgba(0,0,0,.18);border-radius:4px;overflow:hidden}
-.vcol .mini .mbf{height:100%;background:#fff;border-radius:4px;transition:width .6s;box-shadow:0 0 6px rgba(255,255,255,.4)}
-.vcol .mini .mpct{font-size:14px;font-weight:700;min-width:40px;text-align:right;font-variant-numeric:tabular-nums}
 /* Vision hero (카드 밖 강조 배너) */
 .vision-hero{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center;background:var(--color-primary);color:var(--color-on-primary);border-radius:16px;padding:22px 26px;margin-bottom:18px;box-shadow:0 6px 20px rgba(0,61,148,.25)}
 .vision-hero .vh-tag{background:rgba(255,255,255,.22);font-size:12px;font-weight:700;letter-spacing:.5px;padding:5px 14px;border-radius:20px;white-space:nowrap}
@@ -349,16 +337,6 @@ input[type="color"]{-webkit-appearance:none;appearance:none}
 .hint{font-size:12px;color:var(--muted);margin-top:6px}
 /* Roadmap gantt */
 .gantt{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;overflow-x:auto}
-.grow{display:flex;align-items:center;border-bottom:1px solid var(--border);min-height:40px}
-.glabel{width:230px;flex-shrink:0;font-size:14px;font-weight:700;padding-right:10px;white-space:normal;word-break:keep-all;line-height:1.35}
-.gtrack{flex:1;position:relative;height:34px;min-width:620px}
-.gbar{position:absolute;height:22px;top:6px;border-radius:5px;font-size:12px;color:#fff;display:flex;align-items:center;padding:0 8px;overflow:hidden;white-space:nowrap;cursor:pointer;transition:.15s}
-.gbar:hover{filter:brightness(1.12);z-index:2}
-.ghead{display:flex;border-bottom:2px solid var(--border);font-size:12px;font-weight:700;color:var(--muted)}
-.ghead .glabel{align-self:center}
-.ghead .cols{flex:1;display:flex;min-width:620px}
-.ghead .cols span{flex:1;text-align:center;padding:6px 0}
-.gnow{position:absolute;top:0;bottom:0;width:2px;background:var(--danger);z-index:3}
 /* 사업 여정 지도 (Layered Phase) */
 .phase-flow{display:flex;align-items:stretch;gap:2px;overflow-x:auto;margin-bottom:18px;padding:4px 0}
 .pf-node{flex:1;min-width:112px;background:var(--card);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow);padding:9px 8px;text-align:center;position:relative}
@@ -563,18 +541,6 @@ input[type="color"]{-webkit-appearance:none;appearance:none}
 .sw-table td.sw-c.sw-today{box-shadow:inset 2px 0 0 var(--color-error)}
 .sw-table th.sw-wh.sw-today{box-shadow:inset 2px 0 0 var(--color-error);color:var(--color-error);font-weight:700}
 .sw-ribbon .rb-ib.rb-on{background:var(--primary);color:var(--color-on-primary);border-color:var(--primary)}
-.wc-list{display:flex;flex-direction:column;gap:2px;max-height:300px;overflow:auto}
-.wc-row{display:flex;align-items:center;gap:8px;padding:5px 4px;border-radius:6px;font-size:14px}
-.wc-row.click{cursor:pointer}.wc-row.click:hover{background:var(--bg)}
-.wc-row.wc-empty{color:var(--muted)}
-.wc-id{flex:0 0 30px;font-weight:700;color:var(--primary);font-size:12px}
-.wc-tt{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wc-bar{flex:0 0 90px;height:8px;background:var(--bg);border-radius:5px;overflow:hidden}
-.wc-bf{height:100%;background:var(--primary);border-radius:5px}
-.wc-pct{flex:0 0 38px;text-align:right;font-weight:700}
-.wc-spi{flex:0 0 34px;text-align:right;font-weight:700;font-size:12px}
-.wc-tag{flex:0 0 auto;font-size:12px;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:1px 8px;color:var(--muted)}
-.wc-foot{margin-top:8px;font-size:12px;color:var(--muted)}
 .wbsimp-back{position:fixed;inset:0;background:rgba(18,38,58,.45);z-index:9000;display:flex;align-items:center;justify-content:center}
 .wbsimp{background:var(--card);border-radius:14px;width:min(680px,92vw);max-height:86vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden}
 .wbsimp-h{padding:16px 20px;font-weight:700;font-size:17px;border-bottom:1px solid var(--border)}
@@ -771,7 +737,6 @@ input[type="color"]{-webkit-appearance:none;appearance:none}
 .tbl tr:hover td{background:rgba(0,61,148,.06)}
 .footer{text-align:center;color:var(--muted);font-size:12px;padding:24px 0}
 .reset-btn{background:none;border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer;font-family:var(--font)}
-@media(max-width:900px){.grid2,.vision{grid-template-columns:1fr}.glabel{width:150px}}
 @media(max-width:600px){.header h1{font-size:18px}.kpi .v{font-size:28px}}
 /* ============ 모바일 최적화 (≤640px) ============ */
 /* 운영 · 회의록 */
@@ -826,8 +791,6 @@ input[type="color"]{-webkit-appearance:none;appearance:none}
   #teamKpi .kpi{grid-column:span 2;padding-inline:6px}
   #teamKpi .kpi:nth-child(-n+2){grid-column:span 3}
   .kpi .v{font-size:28px}
-  .grid2{grid-template-columns:1fr}
-  .chart-box{height:230px}
   .filters{gap:8px;padding:10px}
   .filters select,.filters .reset-btn{flex:1 1 40%;min-width:0}
   .nz-views{order:-1;width:100%;justify-content:space-between}
@@ -967,18 +930,7 @@ input[type="color"]{-webkit-appearance:none;appearance:none}
     <div class="gauge"><div class="bar"><div class="fill" id="ovFill"></div></div><div class="pct" id="ovPct">0%</div></div>
     <div class="yr-prog" id="ovYears"></div>
   </div>
-  <div class="grid2">
-    <div class="card"><h3>핵심목표별 진척도</h3><div class="chart-box"><canvas id="goalChart"></canvas></div></div>
-    <div class="card"><h3>세부과제(WBS) 진척 현황 <span style="font-weight:400;font-size:12px;color:var(--muted)">(전략과제별 · 클릭 → 세부과제)</span></h3><div id="wbsCover"></div></div>
-  </div>
-  <div class="card">
-    <h3>비전 체계도 <span class="tip" data-tip="병원 AX를 이끄는 3대 핵심목표(거버넌스·프로세스·문화)와 12개 전략과제의 달성률을 보여줍니다. 막대가 길수록 많이 진행된 과제예요.">?</span> <span style="font-weight:400;font-size:14px;color:var(--muted)">거버넌스·프로세스·문화 · 3대 핵심목표 · 12개 전략과제</span></h3>
-    <div class="vision" id="visionMap"></div>
-  </div>
-  <div class="card" style="margin-top:16px">
-    <h3 style="color:var(--muted)">월별 마일스톤 추이 <span style="font-weight:400;font-size:12px;color:var(--muted)">(참고용 · 마일스톤 기준 · 진척율은 위 WBS 세부과제로 산정)</span></h3>
-    <div class="chart-box"><canvas id="monthChart"></canvas></div>
-  </div>
+  <div class="card ax-goalcard"><h3>핵심목표별 진척도</h3><div class="ax-goalbars" id="goalBars"></div></div>
 </div></section>
 
 <!-- 전략과제 -->
@@ -1009,7 +961,6 @@ input[type="color"]{-webkit-appearance:none;appearance:none}
   <div class="sec-sub">부서별 담당 업무 및 세부 진척 현황 <span style="font-weight:400;font-size:14px;color:var(--muted)">(탭으로 부서 전환 · 지표/업무 클릭 → 목록)</span></div>
   <div class="dept-tabs" id="deptTabs"></div>
   <div id="deptDetail"></div>
-  <div class="card"><h3>협력부서 참여 빈도 <span style="font-weight:400;font-size:14px;color:var(--muted)">(3개 부서가 과제 수행 시 함께 협업하는 원내 부서)</span></h3><div class="chart-box"><canvas id="deptChart"></canvas></div></div>
 </div></section>
 
 <!-- 사업 타임라인 (Layered Phase + 간트) -->
@@ -1230,7 +1181,6 @@ function taskHasWbs(t){return ((schedCache[t.id]||[]).length>0);}
 function meanPct(rows,fn){return rows.length?Math.round(rows.reduce((s,r)=>s+fn(r),0)/rows.length):0;}
 function donePct(r){return Math.max(0,Math.min(100,+r.progress||0));}
 function taskProgress(t){return meanPct(_wbsLeaves(schedCache[t.id]||[]),donePct);}
-function taskPlanned(t){return meanPct(_wbsLeaves(schedCache[t.id]||[]),plannedPct);}
 function taskStatusSummary(t){const c={done:0,prog:0,plan:0};const rows=schedCache[t.id]||[];if(!rows.length)return c;_wbsLeaves(rows).forEach(r=>{const s=wbsStatus(r);c[s==='완료'?'done':s==='진행중'?'prog':'plan']++;});return c;}
 function progColor(p){return p>=1?'#6b7a8c':'#c2ccd6';}
 const STAT_LABEL={done:'완료',prog:'진행중',plan:'예정'};
@@ -1245,7 +1195,6 @@ const TABS=[
   ["ops","운영·회의록","회의록·액션아이템을 접속자 모두와 실시간 공유"],
   ["bench","벤치마크","다른 병원·기업은 AX를 어떻게 하는지 참고 사례 모음"]
 ];
-let charts={};
 function buildTabs(){
   const bar=document.getElementById('tabbar');
   bar.innerHTML=TABS.map((t,i)=>`<div class="tab${i===0?' active':''}" data-t="${t[0]}" title="${t[2]}">${t[1]}</div>`).join('');
@@ -1294,28 +1243,11 @@ function renderOverview(){
   document.getElementById('ovFill').style.width=op.pct+'%';
   document.getElementById('ovPct').textContent=op.pct+'%';
   document.getElementById('ovYears').innerHTML=yearProgressHTML();
-  renderWbsCover();
-  document.getElementById('visionMap').innerHTML=goals.map(g=>{const gt=TASKS.filter(t=>t.goal===g.id);return `<div class="vcol v${g.id}"><div class="axis">${g.axis} 축 · 핵심목표 ${g.id}</div><div class="goal">${g.name}</div>${gt.map(t=>{const p=taskProgress(t);const nx=nextMile(t);return `<div class="mini" title="담당: ${t.team}${nx?' · 다음 할 일: '+nx:''}"><span class="mt2">${t.id} ${t.title}</span><div class="mrow"><div class="mbar"><div class="mbf" style="width:${p}%"></div></div><span class="mpct">${p}%</span></div></div>`;}).join('')}</div>`;}).join('');
-  drawGoalChart();drawMonthChart();
+  drawGoalBars();
 }
-function drawGoalChart(){
-  const data=goals.map(g=>goalProgress(g.id));
-  mkChart('goalChart','bar',{labels:goals.map(g=>[`목표${g.id}`,g.axis]),datasets:[{label:'진척률(%)',data,backgroundColor:['#003D94','#0e8c86','#c1791d'],borderRadius:6}]},{scales:{x:{title:{display:true,text:'핵심목표 (거버넌스·프로세스·문화)'}},y:{beginAtZero:true,max:100,title:{display:true,text:'진척률(%)'},ticks:{callback:v=>v+'%'}}},plugins:{legend:{display:false}}});
-}
-function renderWbsCover(){
-  const el=document.getElementById('wbsCover');if(!el)return;
-  const rows=TASKS.map(t=>{
-    const has=taskHasWbs(t);
-    if(!has)return `<div class="wc-row wc-empty"><span class="wc-id">${t.id}</span><span class="wc-tt" title="${t.title}">${t.title}</span><span class="wc-tag">세부과제 없음</span></div>`;
-    const p=taskProgress(t),pl=taskPlanned(t),diff=p-pl;const dc=diff<0?'#AE2222':(diff>0?'#1A6639':'var(--muted)');
-    return `<div class="wc-row click" onclick="openSchedule('${t.id}')" title="세부과제 열기"><span class="wc-id">${t.id}</span><span class="wc-tt" title="${t.title}">${t.title}</span><div class="wc-bar"><div class="wc-bf" style="width:${p}%"></div></div><span class="wc-pct">${p}%</span><span class="wc-spi" style="color:${dc}" title="계획 ${pl}% 대비 차이">${diff>0?'+':''}${diff}</span></div>`;
-  }).join('');
-  el.innerHTML=`<div class="wc-list">${rows}</div><div class="wc-foot">막대=실제 진척(WBS 롤업) · 우측 숫자=계획 대비 차이(＋초과/－지연)</div>`;
-}
-function drawMonthChart(){
-  const months=['26.06','26.07','26.08','26.09','26.10','26.11','26.12'];const cnt=months.map(()=>0);
-  TASKS.forEach(t=>t.miles.forEach(m=>{if(m.y===2026&&m.m>=6&&m.m<=12)cnt[m.m-6]++;}));
-  mkChart('monthChart','line',{labels:months,datasets:[{label:'마일스톤 수',data:cnt,borderColor:'#003D94',backgroundColor:'rgba(0,61,148,.12)',fill:true,tension:.3,pointRadius:5,pointBackgroundColor:'#003D94'}]},{scales:{y:{beginAtZero:true,ticks:{stepSize:1}}},plugins:{legend:{display:false}}});
+function drawGoalBars(){
+  const color=['#003D94','#0e8c86','#c1791d'];
+  document.getElementById('goalBars').innerHTML=goals.map((g,i)=>{const p=goalProgress(g.id);return `<div class="ax-gr"><span class="ax-gl">목표${g.id} ${g.axis}</span><span class="ax-gt"><span class="ax-gf" style="width:${p||0}%;background:${color[i]}"></span></span><span class="ax-gp">${pctText(p)}</span></div>`;}).join('');
 }
 
 /* ---------- 전략과제 ---------- */
@@ -1620,7 +1552,6 @@ const teamRole={
 };
 function renderAnalytics(){
   const st=teamStats();const names=Object.keys(teams);
-  const prog=names.map(n=>st[n].miles?Math.round(st[n].done/st[n].miles*100):0);
   const op=overallProgress();
   let totDone=0,totPlan=0,totProg=0;names.forEach(n=>{totDone+=st[n].done;totPlan+=st[n].plan;totProg+=st[n].prog;});
   document.getElementById('teamKpi').innerHTML=[
@@ -1630,9 +1561,6 @@ function renderAnalytics(){
     {v:totProg,l:"진행중",c:"w"},
     {v:totPlan,l:"예정",c:"b"}
   ].map(k=>`<div class="kpi ${k.c}"><div class="v" style="font-size:${(''+k.v).length>5?'1.1rem':'2.1rem'}">${k.v}</div><div class="l">${k.l}</div></div>`).join('');
-  const df={};TASKS.forEach(t=>t.coop.forEach(c=>df[c]=(df[c]||0)+1));
-  const de=Object.entries(df).sort((a,b)=>b[1]-a[1]).slice(0,8);
-  mkChart('deptChart','bar',{labels:de.map(d=>d[0]),datasets:[{label:'참여 과제 수',data:de.map(d=>d[1]),backgroundColor:'#003D94',borderRadius:5}]},{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,ticks:{stepSize:1}}}});
   renderDeptTabs();
   renderDeptDetail(st);
 }
@@ -1709,21 +1637,8 @@ function openDeptList(team,key){
 }
 
 /* ---------- 로드맵 ---------- */
-function renderGantt(){
-  const g=document.getElementById('rGoal').value;const list=TASKS.filter(t=>!g||t.goal==g);
-  const months=['26.6','26.7','26.8','26.9','26.10','26.11','26.12','27.상','27.하','28~'];
-  const idx=(y,m)=>{if(y===2026)return Math.max(0,Math.min(6,m-6));if(y===2027)return m<=6?7:8;if(y>=2028)return 9;return 0;};
-  let html=`<div class="ghead"><div class="glabel">전략과제</div><div class="cols">${months.map(m=>`<span>${m}</span>`).join('')}</div></div>`;
-  const nowIdx=idx(2026,7);
-  list.forEach(t=>{
-    let mn=99,mx=-1;t.miles.forEach(m=>{if(m.y){const ix=idx(m.y,m.m);mn=Math.min(mn,ix);mx=Math.max(mx,ix);}});
-    if(mx<0){mn=0;mx=0;}
-    const left=mn/10*100,w=Math.max((mx-mn+1)/10*100,7);
-    const col=t.goal===1?'#003D94':t.goal===2?'#0e8c86':'#c1791d';
-    html+=`<div class="grow"><div class="glabel" title="${t.title}">${t.id} ${t.title}</div><div class="gtrack"><div class="gnow" style="left:${(nowIdx+0.5)/10*100}%"></div><div class="gbar" style="left:${left}%;width:${w}%;background:${col}" onclick="openTask('${t.id}')">${taskProgress(t)}%</div></div></div>`;
-  });
-  document.getElementById('gantt').innerHTML=html;
-}
+// 간트는 ax_gantt.js 가 그린다
+function renderGantt(){if(window.axGantt)window.axGantt.draw();}
 
 /* ---------- 사업 여정 지도 (Layered Phase Matrix) ---------- */
 const PHASES=[
@@ -1845,17 +1760,6 @@ function closeAgent(){document.getElementById('agentWidget').classList.remove('o
 function sendChat(preset){const inp=document.getElementById('chatInput');const q=(preset||inp.value||'').trim();if(!q)return;addMsg(q,'user');inp.value='';setTimeout(()=>addMsg(botReply(q),'bot'),200);}
 
 /* ---------- 공통 ---------- */
-function mkChart(id,type,data,opts){
-  if(charts[id])charts[id].destroy();
-  const ctx=document.getElementById(id);if(!ctx)return;
-  const dark=document.documentElement.getAttribute('data-theme')==='dark';
-  const grid=dark?'rgba(255,255,255,.08)':'rgba(0,0,0,.06)';const tick=dark?'#9aa4b2':'#5A6A7D';
-  const base={responsive:true,maintainAspectRatio:false,layout:{padding:{top:6,bottom:2,left:2,right:6}},plugins:{legend:{labels:{color:tick,font:{family:"'Noto Sans KR'",size:12},padding:26,boxWidth:14,boxHeight:14,usePointStyle:true,pointStyle:'rectRounded'}},tooltip:{titleFont:{family:"'Noto Sans KR'",size:13},bodyFont:{family:"'Noto Sans KR'",size:12.5},padding:10,cornerRadius:8,boxPadding:6}},scales:{}};
-  const merged=deepMerge(base,opts||{});
-  ['x','y'].forEach(ax=>{if(merged.scales&&merged.scales[ax]){const sc=merged.scales[ax];sc.grid={color:grid};sc.ticks=Object.assign({color:tick},sc.ticks||{});if(sc.title)sc.title=Object.assign({color:tick,font:{family:"'Noto Sans KR'",weight:'700',size:12}},sc.title);}});
-  charts[id]=new Chart(ctx,{type,data,options:merged});
-}
-function deepMerge(a,b){const o=JSON.parse(JSON.stringify(a));(function m(t,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])){t[k]=t[k]||{};m(t[k],s[k]);}else t[k]=s[k];}})(o,b);return o;}
 function toggleTheme(){
   const cur=document.documentElement.getAttribute('data-theme')==='dark';
   document.documentElement.setAttribute('data-theme',cur?'light':'dark');

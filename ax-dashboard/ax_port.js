@@ -147,12 +147,10 @@ function mountGrowthCycle(){
   if(document.getElementById('axGrowthCard'))return;
   if(typeof window.renderCycle!=='function')return;
   injectAxStyles();
-  const vm=document.getElementById('visionMap');
-  const anchor=vm?vm.closest('.card'):null;
-  const wrap=anchor?anchor.parentNode:document.querySelector('#v-overview .wrap');
+  const wrap=document.querySelector('#v-overview .wrap');
   if(!wrap)return;
   const card=document.createElement('div'); card.id='axGrowthCard'; card.className='card'; card.style.marginTop='16px';
-  if(anchor&&anchor.nextSibling) wrap.insertBefore(card,anchor.nextSibling); else wrap.appendChild(card);
+  wrap.appendChild(card);
   try{ window.renderCycle(card); }catch(e){ console.warn('[growth]',e); card.remove(); }
 }
 function styleFabs(){

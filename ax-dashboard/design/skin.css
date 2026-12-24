@@ -326,3 +326,5 @@ body{font-size:15px;font-weight:400}
   --logo-min-height-logotype: 14px;
   --logo-clear-space: 8px;         /* 로고 사방 최소 여백 */
   --logo-plate-padding: 4px 6px;   /* 흰 판 안쪽 여백 */}}
+/* AI-HOS 탭에는 ax_arch_v2.js 의 구조도만 보인다. ax_arch.js 의 그림은 불러오는 중에도 보이지 않게 한다 */
+#v-arch .axa-wrap{display:none!important}
