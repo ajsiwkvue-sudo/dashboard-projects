@@ -37,6 +37,13 @@ async function audit(action,target){ try{ await sb.from('ax_audit').insert({usr:
 /* ==================== 변경 이력 창 (AI 비서 버튼 옆 아이콘) ==================== */
 const _esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let _histRender=()=>{};
+// 마일스톤 변경 기록은 {k,why,from,to}로 저장돼 있어 읽는 문장으로 바꾼다
+function _targetText(e){
+  const m=typeof window.parseMileLog==='function'&&window.parseMileLog(e);
+  if(!m) return e.target;
+  const v=x=>x?x.join(' '):'';
+  return m.k.split('#')[0]+' · '+[v(m.from),v(m.to)].filter(Boolean).join(' → ')+(m.why?' · 사유 : '+m.why:'');
+}
 function mountHistory(){
   const ai=document.getElementById('agentFab');
   if(!ai||document.getElementById('axHistBtn'))return;
@@ -57,7 +64,7 @@ function mountHistory(){
     body.innerHTML=(res.data||[]).map(e=>{
       const t=new Date(e.ts), d=t.toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'});
       const head=d===day?'':`<h4>${d}</h4>`; day=d;
-      return head+`<div class="hr"><time>${t.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false})}</time><span>${_esc(e.action)}${e.target?' · '+_esc(e.target):''}</span><em>${_esc(e.usr)}</em></div>`;
+      return head+`<div class="hr"><time>${t.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false})}</time><span>${_esc(e.action)}${e.target?' · '+_esc(_targetText(e)):''}</span><em>${_esc(e.usr)}</em></div>`;
     }).join('')||'<p class="he">변경 이력이 없습니다.</p>';
   };
   const show=on=>{
@@ -76,7 +83,7 @@ function mountHistory(){
 function subscribeAll(rerender){
   sb.channel('ax_port_ch')
     .on('postgres_changes',{event:'*',schema:'public',table:'ax_outputs'},rerender)
-    .on('postgres_changes',{event:'*',schema:'public',table:'ax_audit'},()=>_histRender())
+    .on('postgres_changes',{event:'*',schema:'public',table:'ax_audit'},p=>{ _histRender(); if(p.new&&typeof window.addMileLog==='function') window.addMileLog(p.new); })
     .subscribe();
 }
 
@@ -199,12 +206,12 @@ function wrapHostMutations(){
   // 로그인 확인만
   ['updateSchedField','updateExtraField','applyCellValues','cutCells','pasteCells','clearSelectedCells',
    'saveColWidth','applyFmtToCells','setColAlign','mergeCells','unmergeCells','saveMeetingField','saveActionField',
-   'renameColumn','newMile','addMile','removeMile'].forEach(n=>_wrapFn(n,null));
+   'renameColumn','newMile','addMile','removeMile','saveMile','askMile','saveMileWhy'].forEach(n=>_wrapFn(n,null));
   // 로그인 확인 + 변경 기록
   [['deleteRow','행 삭제'],['deleteSelected','행 삭제'],['addWbsNode','과제 추가'],['insertRow','행 삽입'],
    ['pasteRow','행 붙여넣기'],['moveRowBlock','행 이동'],['addColumn','열 추가'],['deleteColumn','열 삭제'],
    ['removeColumn','열 삭제'],['insertColumn','열 삽입'],['clearColumnData','열 비우기'],['_applyWbsImport','WBS 가져오기'],
-   ['setMileStatus','마일스톤 상태변경'],['kanDrop','보드 상태변경'],['saveMile','마일스톤 일정수정'],['resetMile','마일스톤 초기화'],
+   ['setMileStatus','마일스톤 상태변경'],['kanDrop','보드 상태변경'],['resetMile','마일스톤 초기화'],
    ['addMeeting','회의 추가'],['deleteMeeting','회의 삭제'],
    ['addAction','액션 추가'],['deleteAction','액션 삭제']].forEach(([n,l])=>_wrapFn(n,l));
 }
