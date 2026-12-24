@@ -437,9 +437,13 @@ input[type="color"]{-webkit-appearance:none;appearance:none}
 .mef-reset{background:none;border:1px solid var(--border) !important;color:var(--muted)}
 .mef-danger{background:var(--danger)}
 .mef-q{font-size:14px;margin-bottom:10px;word-break:keep-all}
-.mile-diff{margin:-2px 0 10px}
+.mile-diff{display:flex;gap:8px;margin:-2px 0 12px;padding-left:14px;font-size:13px;line-height:1.6}
 .mile-add+.mile-diff{margin-top:10px}
-.mw-gone{font-size:13px;color:var(--muted);margin-bottom:4px;word-break:keep-all}
+.mw-arm{color:var(--muted);font-weight:700}
+.mw-body{flex:1;min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+.mw-body b{margin-right:8px;color:var(--muted)}.mw-old{color:var(--muted)}
+.mw-why{display:flex;align-items:center;margin-top:4px}.mw-why b{flex:none}
+.mw-by{font-size:12px;color:var(--muted);margin-top:2px}
 .mw-in{width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid var(--border);border-radius:6px;background:var(--card);color:var(--text);font-family:var(--font);font-size:14px}
 .mw-btn{background:none;border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:var(--font);font-size:12px;padding:2px 8px;cursor:pointer;white-space:nowrap}
 .mw-btn:hover{border-color:var(--primary)}
@@ -979,8 +983,8 @@ input[type="color"]{-webkit-appearance:none;appearance:none}
     <select id="fOwner"><option value="">전체 담당자</option></select>
     <select id="fStatus"><option value="">전체 상태</option><option value="prog">진행중</option><option value="plan">예정</option><option value="done">완료</option></select>
     <button class="reset-btn" id="resetProg">진척 초기화</button>
-    <button class="reset-btn" id="mileCmpBtn" onclick="openMileCompare()">마일스톤 변경</button>
-    <span class="st-legend"><span><span class="dot done"></span>완료</span><span><span class="dot prog"></span>진행중</span><span><span class="dot plan"></span>예정</span></span>
+    <button class="reset-btn" id="mileCmpBtn" onclick="openMileCompare()" aria-label="마일스톤 변경 비교"><span class="w">마일스톤 </span>변경</button>
+    <span class="st-legend"><b id="stBase">세부과제 기준</b><span><span class="dot done"></span>완료</span><span><span class="dot prog"></span>진행중</span><span><span class="dot plan"></span>예정</span></span>
     <span class="chip" id="taskCount"></span>
   </div>
   <div class="task-grid" id="taskGrid"></div>
@@ -1318,7 +1322,7 @@ function setTaskView(v){taskView=v;const seg=document.getElementById('taskViewSe
 function taskFilters(){const ov=document.getElementById('fOwner');return {g:document.getElementById('fGoal').value,tm:document.getElementById('fTeam').value,ow:ov?ov.value:'',st:document.getElementById('fStatus').value};}
 function taskList(){const {g,tm,ow,st}=taskFilters();let list=TASKS.filter(t=>(!g||t.goal==g)&&(!tm||t.team===tm)&&(!ow||taskHasOwner(t,ow)));if(st)list=list.filter(t=>{const c=taskStatusSummary(t);return c[st]>0;});return list;}
 function statChips(c){return `<span class="nz-stats">`+Object.keys(c).filter(k=>c[k]).map(k=>`<span class="nz-st"><span class="dot ${k}"></span>${c[k]}</span>`).join('')+`</span>`;}
-function renderTasks(){const g=document.getElementById('taskGrid');if(g)g.className='nz-view';if(taskView==='board')return renderBoard();if(taskView==='table')return renderTable();return renderGallery();}
+function renderTasks(){const g=document.getElementById('taskGrid');if(g)g.className='nz-view';document.getElementById('stBase').textContent=taskView==='board'?'마일스톤 기준':'세부과제 기준';if(taskView==='board')return renderBoard();if(taskView==='table')return renderTable();return renderGallery();}
 /* ---- 갤러리(카드) ---- */
 function renderGallery(){
   const list=taskList();document.getElementById('taskCount').textContent=`${list.length} / ${TASKS.length} 과제`;
@@ -1361,7 +1365,7 @@ function renderBoard(){
   const {g,tm}=taskFilters();
   let list=TASKS.filter(t=>(!g||t.goal==g)&&(!tm||t.team===tm));
   const cells=sortedMiles(list).map(({t,m,i})=>({tid:t.id,i,m,st:statusOf(t.id,m.i,m),goal:t.goal,title:t.title}));
-  document.getElementById('taskCount').textContent=`마일스톤 ${cells.length}개 · 드래그로 상태 변경`;
+  document.getElementById('taskCount').textContent=`${cells.length}개 · 드래그로 변경`;
   const cols=[['plan','예정'],['prog','진행중'],['done','완료']];
   document.getElementById('taskGrid').innerHTML=`<div class="kanban">`+cols.map(([k,label])=>{
     const items=cells.filter(c=>c.st===k);
@@ -1380,7 +1384,13 @@ function askDelMile(tid,i){editingMile=mkey(tid,i)+'!del';openTask(tid);setTimeo
 function redrawModal(){if(modalTask)openTask(modalTask);else refreshOpenList();}
 // 바뀐 마일스톤의 사유 칸. 적고 Enter를 누르거나 칸을 벗어나면 저장된다
 function mileWhyCell(c){return `<input class="mw-in" data-k="${c.k}" value="${escH((mileWhy(c.k)||{}).why||'')}" placeholder="변경 사유 입력" aria-label="${escH((c.to||c.from)[1])} 변경 사유" onkeydown="if(event.key==='Enter'&&!event.isComposing)this.blur()" onchange="saveMileWhy(this)">`;}
-function mileDiff(c){return `<div class="mile-diff">${c.to?'':`<div class="mw-gone">삭제한 마일스톤 : ${escH(c.from[0])} ${escH(c.from[1])}</div>`}${mileWhyCell(c)}</div>`;}
+// 바뀐 마일스톤 아래에 댓글처럼 다는 줄 : 무엇이 바뀌었는지, 사유, 입력자
+function mileDiff(c){
+  const v=(l,a,b)=>`<div><b>${l}</b><span class="mw-old">${escH(a||'-')}</span> → ${escH(b||'-')}</div>`,w=mileWhy(c.k);
+  const what=!c.to?`<div><b>삭제</b>${escH(c.from[0])} ${escH(c.from[1])}</div>`:!c.from?'<div><b>추가</b>처음 계획에 없던 마일스톤</div>'
+    :(c.from[0]!==c.to[0]?v('일정',c.from[0],c.to[0]):'')+(c.from[1]!==c.to[1]?v('내용',c.from[1],c.to[1]):'');
+  return `<div class="mile-diff"><span class="mw-arm" aria-hidden="true">└</span><div class="mw-body">${what}<div class="mw-why"><b>사유</b>${mileWhyCell(c)}</div>${w?`<div class="mw-by">${escH(w.usr)} · ${new Date(w.ts).toLocaleDateString('ko-KR',{year:'numeric',month:'2-digit',day:'2-digit'})}</div>`:''}</div></div>`;
+}
 /* 마일스톤 전/후 비교표 */
 function openMileCompare(){
   const restoreDraft=keepMileDraft();
@@ -1862,7 +1872,7 @@ function setLive(state){const b=document.getElementById('liveBadge');const rb=do
 function refreshOpenList(){if(modalTask||!listReopen||!document.getElementById('overlay').classList.contains('open'))return;
   const boxes=()=>[document.getElementById('overlay'),document.getElementById('modal'),document.querySelector('#modal .kl-list')];
   const pos=boxes().map(e=>e?e.scrollTop:0);listReopen();boxes().forEach((e,i)=>{if(e)e.scrollTop=pos[i];});}
-function rerenderActive(){renderTasks();document.getElementById('mileCmpBtn').textContent='마일스톤 변경 '+mileChanges().length;const active=document.querySelector('.tab.active');if(active){const n=active.dataset.t;if(n==='overview')renderOverview();if(n==='analytics')renderAnalytics();if(n==='route')renderRoute();}if(modalTask&&document.getElementById('overlay').classList.contains('open'))openTask(modalTask);else refreshOpenList();document.getElementById('mileCountTxt').textContent=mileCount();}
+function rerenderActive(){renderTasks();document.getElementById('mileCmpBtn').innerHTML='<span class="w">마일스톤 </span>변경 '+mileChanges().length;const active=document.querySelector('.tab.active');if(active){const n=active.dataset.t;if(n==='overview')renderOverview();if(n==='analytics')renderAnalytics();if(n==='route')renderRoute();}if(modalTask&&document.getElementById('overlay').classList.contains('open'))openTask(modalTask);else refreshOpenList();document.getElementById('mileCountTxt').textContent=mileCount();}
 function applyRow(r){const k=r.mkey;if(r.status)overrides[k]=r.status;else delete overrides[k];if(r.edited_date!=null||r.edited_label!=null)mileEdits[k]={dstr:r.edited_date||'',label:r.edited_label||''};else delete mileEdits[k];}
 async function loadRemote(){if(!supa)return;loadMileLog();try{const {data,error}=await supa.from('ax_milestone_state').select('*');if(error)throw error;overrides={};mileEdits={};(data||[]).forEach(applyRow);localStorage.setItem(STORE_KEY,JSON.stringify(overrides));localStorage.setItem('ax_mile_edits_v1',JSON.stringify(mileEdits));applyMileEdits();remoteReady=true;setLive('on');rerenderActive();}catch(e){remoteReady=false;setLive('off');}}
 async function pushState(k){if(!supa)return false;const p=k.split('#');const ed=mileEdits[k];const row={mkey:k,task_id:p[0],mile_index:+p[1],status:overrides[k]||null,edited_date:ed?ed.dstr:null,edited_label:ed?ed.label:null,updated_by:whoAmI(),updated_at:new Date().toISOString()};try{const {error}=await supa.from('ax_milestone_state').upsert(row,{onConflict:'mkey'});if(error)throw error;return true;}catch(e){setLive('off');return false;}}
