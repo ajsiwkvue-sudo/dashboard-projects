@@ -126,6 +126,8 @@ body{font-size:15px;font-weight:400}
 @media(min-width:1400px){#v-tasks .filters{flex-wrap:nowrap}#v-tasks .filters .nz-views{flex:none;flex-wrap:nowrap}#v-tasks .filters :is(.nz-vt,.reset-btn,.chip,.st-legend){white-space:nowrap;flex:none}#v-tasks .filters select{flex:0 1 auto;min-width:132px;padding-inline:10px}#v-tasks .filters #fStatus{min-width:112px}}
 @media(min-width:861px){#axGrowthCard .cy-stage{max-width:min(400px,calc(100% - 84px))}}
 #kpiGrid .kpi:is(.s,.w,.b){padding-top:15px}
+/* 휴대폰 : 마일스톤 내용 칸을 넓힌다 */
+@media(max-width:500px){#modal .mile{gap:6px;padding-inline:8px}#modal .mile .md{min-width:52px}#modal .mile .ml{word-break:keep-all}}
 /* 사이드탭 */
 .tabs{gap:var(--sp-xs);padding:var(--sp-base) var(--sp-md)}
 .tabs::before{content:'메뉴';font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--color-text-muted);padding:0 var(--sp-sm) var(--sp-sm)}
