@@ -176,6 +176,10 @@
   +'.x2-n,.x2-c path,.x2-c .lab{transition:opacity .2s}.x2-c .off{opacity:.13}.x2-c .now{outline:3px solid var(--hl);outline-offset:1px}.x2-c path.now{stroke:var(--hl);stroke-width:3.5;outline:0}.x2-c .lab.now{outline:0;border-color:var(--hl);color:var(--hl)}.x2-c .now.pulse{outline-width:7px}'
   +'.x2-wrap.fs{position:fixed;inset:0;z-index:900;margin:0;border-radius:0;border:0;display:flex;flex-direction:column}.x2-wrap.fs .x2-main{flex:1;min-height:0}.x2-wrap.fs .x2-vp{height:100%!important}'
   +'@media(min-width:900px){body.axa-dr-on .x2-wrap{margin-right:412px}body.axa-dr-on .x2-wrap.fs{margin-right:0;right:400px}}';
+  /* 월별: 그 달에 추가되는 박스는 남색 테두리 하나와 볼록하게 올라온 음영, 'n월 추가' 표시, 이전 달까지 된 박스는 한 단계 옅게 */
+  css+='.x2-n .mt{display:none;position:absolute;left:-4px;bottom:-22px;font-style:normal;font-size:calc(13px*var(--f,1));font-weight:800;line-height:1;color:#fff;background:#1e3a8a;padding:5px 8px;border-radius:10px;white-space:nowrap}'
+  +'.x2-c.v2 .x2-n.add{outline:0;z-index:2;border:3px solid #1e3a8a;background-image:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,0) 48%,rgba(15,23,42,.08));box-shadow:inset 0 2px 1px #fff,inset 0 -3px 5px rgba(15,23,42,.12),0 2px 4px rgba(15,23,42,.18),0 8px 16px rgba(15,23,42,.2);transform:translateY(-3px);animation:x2add .4s ease-out}.x2-n.add .mt{display:block}'
+  +'.x2-n.past{opacity:.5}.x2-n.past:hover,.x2-n.past:focus-visible{opacity:1}@keyframes x2add{0%{transform:none;box-shadow:inset 0 0 0 #fff,inset 0 0 0 rgba(15,23,42,0),0 0 0 rgba(15,23,42,0),0 0 0 rgba(15,23,42,0)}70%{transform:translateY(-4px) scale(1.015)}100%{transform:translateY(-3px)}}@media(prefers-reduced-motion:reduce){.x2-c.v2 .x2-n.add{animation:none}}';
   /* 움직이는 화살표, 눌렀을 때 연결 강조, 사이드 패널 글자 */
   css+='.x2-c .hit{stroke:transparent;stroke-width:18;pointer-events:stroke;cursor:pointer}.x2-c .mv{stroke-dasharray:9 6;animation:x2mv .9s linear infinite}.x2-c .mv.dot{stroke-dasharray:3 7;animation-duration:1.2s}@keyframes x2mv{to{stroke-dashoffset:-30}}'
   +'.x2-c.v2 .off{opacity:.16}.x2-c.v2 path.now{stroke-width:3.5}.x2-c.v2 path.ln.now{marker-end:url(#x2ah)}.x2-c.v2 path.ln.now[marker-start]{marker-start:url(#x2bh)}body.axa-dr-on #agentFab{visibility:hidden}.x2-c.v2 path.ln{transition:stroke .15s,stroke-width .15s,opacity .2s}'
@@ -201,7 +205,7 @@
     Object.keys(N).forEach(function(id){var n=N[id],q=P[id];cnt[n[3]]++;
       out+='<button type="button" class="x2-n '+(n[5]?'tall ':'')+n[3]+' k" data-id="'+id+'" style="left:'+q[0]+'px;top:'+q[1]+'px;width:'+q[2]+'px;height:'+q[3]+'px"><strong>'+h(n[0])+'</strong><small>'+h(n[1])+'</small>'+(n[5]?'<span class="li">'+n[5].map(function(t){return'<b>'+h(t)+'</b>';}).join('')+'</span>':'')
         +(n[2].length?'<span class="cs">'+n[2].map(function(c){return'<u data-code="'+c+'" style="background:'+({1:'#3d5a98',2:'#0e7c77',3:'#a8620f'})[c[0]]+'">'+c+'</u>';}).join('')+'</span>':'')
-        +(n[3]==='later'&&id!=='magent'?'':'<em style="background:'+ST[n[3]][1]+'">'+badge(id)+'</em>')+'</button>';});
+        +(n[3]==='later'&&id!=='magent'?'':'<em style="background:'+ST[n[3]][1]+'">'+badge(id)+'</em>')+(MO[id]?'<i class="mt">'+MO[id]+'월 추가</i>':'')+'</button>';});
     return {c:out+lab,cnt:cnt};
   }
   function mount(){
@@ -232,6 +236,7 @@
     /* 월별·순환 강조 */
     function near(b,ei){var n={},es={};E.forEach(function(e,i){var a=e[4].split(' '),z=e[5].split(' ');if(ei!=null?i===ei:a.indexOf(b)>=0||z.indexOf(b)>=0){es[i]=1;(ei!=null?a.concat(z):a.indexOf(b)>=0?z:a).forEach(function(x){n[x]=1;});}});if(b)n[b]=1;return{n:n,e:es};}
     function paint(){
+      c.querySelectorAll('.x2-n').forEach(function(el){var mo=MO[el.getAttribute('data-id')];el.classList.toggle('add',sel.m!=null&&mo===sel.m);el.classList.toggle('past',sel.m!=null&&mo<sel.m);});
       /* 박스나 화살표를 누르면 이어진 것만 강조 */
       if(sel.m==null&&sel.l==null){var b=sel.b,ei=sel.e,any=!!b||ei!=null,q=any?near(b,ei):null;c.style.setProperty('--hl','#2f6fe0');
         c.querySelectorAll('.x2-n').forEach(function(el){var y=any&&q.n[el.getAttribute('data-id')];el.classList.toggle('now',!!y);el.classList.toggle('off',any&&!y);});
