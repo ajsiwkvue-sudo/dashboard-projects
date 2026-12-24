@@ -248,7 +248,7 @@
   function _tasks(){ try{ if(typeof TASKS!=='undefined')return TASKS; }catch(e){} return []; }
 
   function hierList(key){
-    var stKey={done:['완료'],prog:['진행중'],plan:['예정','미착수']};
+    var stKey={done:['완료'],prog:['진행중'],plan:['예정']};
     var lab={miles:'세부과제(WBS) 전체',done:'완료 세부과제',prog:'진행중 세부과제',plan:'예정 세부과제'};
     var all=[];
     _tasks().forEach(function(t){ _leaves(_cacheOf(t.id)).forEach(function(r){ all.push({r:r,tid:t.id,title:t.title}); }); });

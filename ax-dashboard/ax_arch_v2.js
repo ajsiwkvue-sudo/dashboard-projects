@@ -2,12 +2,14 @@
  * 불러오기: ax_port.js 가 ax_arch.js 다음에 불러온다. 월별 목표, 순환 설명, 사이드 패널 모양은 ax_arch.js 의 것을 이어 쓴다.
  * 갱신: N 의 넷째 값(상태)과 다섯째 값(진척률 %)을 바꾼다. 상태 근거는 WHY 에서 바꾼다.
  *   상태   : done=구축 완료(베타 포함) prog=진행 중 chk=확인 필요 later=2027년 이후
- *   진척률 : 0~100, 'wbs'=연결된 과제의 세부과제 진척률 평균을 그대로 사용, null=아직 정하지 않음(숫자 표시 안 함)
+ *   진척률 : 0~100, 'wbs'=연결된 과제의 세부과제 진척률 평균을 그대로 사용, [세부과제 id, …]=그 세부과제들의 평균, null=아직 정하지 않음(숫자 표시 안 함)
  *   배치   : 박스는 P, 묶음은 G, 연결은 E
  * 이 파일은 누구나 볼 수 있으므로 내부 협의 내용이나 보안 점검 메모를 적지 않는다. */
 (function(){
   'use strict';
   var ASOF='2026-12-23',W=2128,H=1036,NH=60;
+  /* 2-2 세부과제 : 지식 소스(원내 문서) 조사·목록화, KB 시범 구축(RAG 연계). 번호나 이름이 바뀌어도 이어지도록 id 로 찾는다 */
+  var KBSRC='bb7b7de3-0071-429c-bf5a-9e8993e5f211',KBRAG='49b8aac0-cd12-413a-8414-36a8aaf9cb0f';
   /* id: [이름, 설명, 과제, 상태, 진척률, 목록] */
   var N={
     users:['현업 Key Player','과제 발굴·AI 리더십',['3-1','3-2'],'done',100],
@@ -22,7 +24,7 @@
     binder:['데이터 바인더','표준화·의미 연결',['2-2'],'done',100],
     catalog:['데이터 카탈로그','조회 도구 60종',['2-2'],'done',100],
     mcp_read:['MCP 호출 도구','EMR·판독결과 조회',['2-3'],'done',100],
-    kb:['Enterprise KB','지침·규정·SOP',['2-2'],'prog',75],
+    kb:['Enterprise KB','지침·규정·SOP',['2-2'],'prog',[KBSRC,KBRAG]],
     ext:['외부 근거','임상 근거 자료',['2-3'],'prog',null],
     happroval:['Human Approval','의료진 검토·승인',['2-3'],'prog',null],
     output:['아웃풋','의료진 검토용 초안',['2-3'],'done',100],
@@ -41,7 +43,7 @@
     cab:['Builder (CAB)','i-HUB 에 등록할 기능을 만드는 도구',['2-3'],'done',100],
     agent:['Memory','업무 기억·환자정보 제외',['2-2'],'done',100],
     pref:['PREF','업무 선호·승인 후 반영',['2-2'],'done',100],
-    rag:['RAG','과별 원내 문서 검색',['2-2'],'prog',70],
+    rag:['RAG','과별 원내 문서 검색',['2-2'],'prog',[KBRAG]],
     rt_flow:['Workflow·State','순서·재시도·예약',['2-3'],'prog',null],
     OE:['운영지능 (OE)','사용 기록 분석',[],'later',0],
     ooe:['업무 최적화 엔진','개선안 제시',[],'later',0],
@@ -191,7 +193,9 @@
   var z=1,px=0,py=0;
   function h(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
   function tprog(code){try{var t=TASKS.filter(function(x){return x.id===code;})[0];return t?taskProgress(t):null;}catch(e){return null;}}
-  function pct(id){var n=N[id];if(n[4]!=='wbs')return n[4];var v=n[2].map(tprog).filter(function(x){return x!=null;});return v.length?Math.round(v.reduce(function(a,b){return a+b;},0)/v.length):null;}
+  function rprog(id,code){try{var r=(schedCache[code]||[]).filter(function(x){return x.id===id;})[0];return r?donePct(r):null;}catch(e){return null;}}
+  function linked(id){return N[id][4]==='wbs'||Array.isArray(N[id][4]);}
+  function pct(id){var n=N[id];if(!linked(id))return n[4];var v=(n[4]==='wbs'?n[2].map(tprog):n[4].map(function(r){return rprog(r,n[2][0]);})).filter(function(x){return x!=null;});return v.length?Math.round(v.reduce(function(a,b){return a+b;},0)/v.length):null;}
   function badge(id){var n=N[id],p=pct(id);return(n[3]==='done'?'✓ ':'')+ST[n[3]][0]+(p==null||n[3]==='later'||n[3]==='done'?'':' '+p+'%');}
   function areaOf(id){var q=P[id],best=null;G.forEach(function(g){if(q[0]>=g[1]&&q[1]>=g[2]&&q[0]<g[1]+g[3]&&q[1]<g[2]+g[4]&&(!best||g[3]*g[4]<best[3]*best[4]))best=g;});return best?best[0]:'현업';}
   function title(code){try{var t=TASKS.filter(function(x){return x.id===code;})[0];return t?t.title:'';}catch(e){return'';}}
@@ -211,7 +215,7 @@
   function mount(){
     var v=document.getElementById('v-arch');if(!v||!v.querySelector('.axa-wrap')||v.querySelector('.x2-wrap'))return; /* ax_arch.js 가 화면을 그린 뒤 한 번만 붙인다 */
     var b=build(),w=document.createElement('div');w.className='x2-wrap';
-    w.innerHTML='<div class="x2-head"><h2>AI-HOS 아키텍처</h2><span class="x2-sub">통합 기획안 v2.0 기준 · 상태 '+ASOF+'</span><div class="x2-lg">'
+    w.innerHTML='<div class="x2-head"><h2>AI-HOS 아키텍처</h2><span class="x2-sub">상태 '+ASOF+'</span><div class="x2-lg">'
       +Object.keys(ST).map(function(k){return'<span><i style="background:'+ST[k][1]+'"></i>'+ST[k][0]+' '+b.cnt[k]+'</span>';}).join('')+'</div>'
       +'<div class="x2-btns"><button type="button" data-a="in" aria-label="확대">＋</button><button type="button" data-a="out" aria-label="축소">－</button><button type="button" data-a="fit">맞춤</button><button type="button" data-a="fs" title="전체화면 (F)"></button></div></div>'
       +'<div class="x2-bar"><div><span class="x2-k">월별</span>'+MONTHS.map(function(m){return'<button type="button" data-m="'+m+'">'+m+'월<span>'+Object.keys(MO).filter(function(i){return MO[i]===m;}).length+'개</span></button>';}).join('')+'<button type="button" data-a="all">전체 보기</button></div>'
@@ -232,7 +236,7 @@
       put();}
     function zoom(f,x,y){var r=vp.getBoundingClientRect();x=x==null?r.width/2:x-r.left;y=y==null?r.height/2:y-r.top;var nz=Math.max(.3,Math.min(2.5,z*f));px=x-(x-px)*nz/z;py=y-(y-py)*nz/z;z=nz;put();}
     /* 진척률: 세부과제를 불러오거나 고치면 다시 계산 */
-    function refresh(){Object.keys(N).forEach(function(id){if(N[id][4]!=='wbs')return;c.querySelector('[data-id="'+id+'"] em').textContent=badge(id);});}
+    function refresh(){Object.keys(N).forEach(function(id){if(!linked(id))return;c.querySelector('[data-id="'+id+'"] em').textContent=badge(id);});}
     /* 월별·순환 강조 */
     function near(b,ei){var n={},es={};E.forEach(function(e,i){var a=e[4].split(' '),z=e[5].split(' ');if(ei!=null?i===ei:a.indexOf(b)>=0||z.indexOf(b)>=0){es[i]=1;(ei!=null?a.concat(z):a.indexOf(b)>=0?z:a).forEach(function(x){n[x]=1;});}});if(b)n[b]=1;return{n:n,e:es};}
     function paint(){
