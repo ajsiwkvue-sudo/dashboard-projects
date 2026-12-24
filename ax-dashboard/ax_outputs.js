@@ -298,6 +298,7 @@
   /* ── 렌더 ── */
   function render(){
     const view=document.getElementById('v-outputs'); if(!view) return;
+    document.dispatchEvent(new Event('ax-outputs'));   // AI-HOS 사이드바도 같은 목록으로 갱신
     const list=rows();
     const micAll=list.filter(r=>r.kind==='sched');
     const done=micAll.filter(hasAttach).length;
@@ -401,6 +402,27 @@
         <div class="acts">${attachBtns(r)}</div></div></div>`;
   }
 
+  /* ── 첨부 열기 (이 탭과 AI-HOS 사이드바가 함께 쓴다) ── */
+  async function openAttach(key,act){
+    const s=OUT[key]||{};
+    if(act==='openlink'){
+      if(!s.link) return;
+      // http(s) 만 새 창으로 연다. 내부 파일서버 경로(\\server\...)는 열 수 없어 복사용으로 안내한다.
+      if(/^https?:\/\//i.test(s.link)) window.open(s.link,'_blank','noopener');
+      else { prompt('내부 경로입니다. 복사해서 탐색기에 붙여넣으세요.', s.link); }
+      return;
+    }
+    const sb=_sb(); if(!sb||!s.file_path) return;
+    try{ const {data,error}=await sb.storage.from(BUCKET).createSignedUrl(s.file_path,3600);
+      if(error) throw error; window.open(data.signedUrl,'_blank','noopener');
+    }catch(err){ toast('파일 열기 실패'); }
+  }
+  /* 전략과제 하나의 산출물 목록 (읽기 전용) */
+  function listOf(tid){
+    return rows().filter(r=>r.task_id===tid).map(r=>{ const s=OUT[r.key]||{};
+      return {key:r.key, kind:r.kind, text:r.text, sub:r.sub, file:s.file_path?(s.file_name||'첨부파일'):'', link:s.link||''}; });
+  }
+
   /* ── 이벤트 ── */
   function bind(view){
     view.addEventListener('click',async e=>{
@@ -437,23 +459,11 @@
         const v=prompt('파일서버 경로 또는 URL', s.link||''); if(v===null) return;
         await save(r,{link:v.trim()}); return;
       }
-      if(act==='openlink'){
-        if(!s.link) return;
-        // http(s) 만 새 창으로 연다. 내부 파일서버 경로(\\server\...)는 열 수 없어 복사용으로 안내한다.
-        if(/^https?:\/\//i.test(s.link)) window.open(s.link,'_blank','noopener');
-        else { prompt('내부 경로입니다. 복사해서 탐색기에 붙여넣으세요.', s.link); }
-        return;
-      }
+      if(act==='openlink' || act==='open'){ await openAttach(key,act); return; }
       if(act==='dellink'){
         if(!_authed()){ toast('구글 로그인 후 삭제할 수 있어요.'); return; }
         if(!confirm('링크를 삭제할까요?\n\n'+s.link)) return;
         await save(r,{link:null}); toast('링크를 삭제했어요.'); return;
-      }
-      if(act==='open'){
-        const sb=_sb(); if(!sb||!s.file_path) return;
-        try{ const {data,error}=await sb.storage.from(BUCKET).createSignedUrl(s.file_path,3600);
-          if(error) throw error; window.open(data.signedUrl,'_blank','noopener');
-        }catch(err){ toast('파일 열기 실패'); } return;
       }
       if(act==='delfile'){
         if(!_authed()){ toast('구글 로그인 후 삭제할 수 있어요.'); return; }
@@ -552,5 +562,5 @@
   const t=setInterval(()=>{ if(++n>60){ clearInterval(t); return; } mount(); if(mounted) clearInterval(t); },500);
   mount();
 
-  window.axOutputs={ render, load, mount };
+  window.axOutputs={ render, load, mount, list:listOf, open:openAttach };
 })();
