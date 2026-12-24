@@ -242,8 +242,10 @@
     #v-outputs .swh .gadd{float:right;background:var(--bg);border:1px solid var(--border);border-radius:6px;
       width:20px;height:20px;line-height:1;cursor:pointer;color:var(--muted);font-weight:700;padding:0}
     #v-outputs .swh .gadd:hover{border-color:var(--c);color:var(--c);background:var(--card)}
-    #v-outputs .gops{display:none;gap:4px;margin-top:6px}
-    #v-outputs .jc:hover .gops{display:flex}
+    /* 자리는 늘 잡아 두고 보이기만 바꾼다. 마우스를 올릴 때 파일 버튼이 밀려 삭제가 그 자리에 오던 문제 방지 */
+    #v-outputs .gops{display:flex;gap:4px;margin-left:auto;visibility:hidden}
+    #v-outputs .jc:hover .gops,#v-outputs .jc:focus-within .gops{visibility:visible}
+    @media(hover:none){#v-outputs .gops{visibility:visible}}
     #v-outputs .mn{font-size:14px;font-weight:700;color:var(--text);line-height:1.45;flex:1;min-width:0;word-break:break-word}
     #v-outputs .jc{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px;
       box-shadow:0 1px 3px rgba(0,0,0,.04);transition:box-shadow .18s,border-color .18s}
@@ -387,11 +389,11 @@
     const pct=pctOf(r,s);
     return `<div class="jc"><label class="cl"><input type="checkbox" data-act="done" data-k="${esc(r.key)}"
         ${s.done?'checked':''} ${numeric?'disabled title="수량 입력으로 자동 판정"':''}><span>${esc(r.text)}</span></label>
-      <div class="gops"><button class="bs" data-act="gedit" data-k="${esc(r.key)}" title="이름 수정"><svg class="i" aria-hidden="true"><use href="#i-edit"/></svg></button>
-        <button class="bs" data-act="gdel" data-k="${esc(r.key)}" title="삭제"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg></button></div>
       ${numeric?`<div class="num"><input data-act="cur" data-k="${esc(r.key)}" value="${cur}"><em>/</em>
         <input data-act="tg" data-k="${esc(r.key)}" value="${tg}"><em>${esc(unit)}</em><b>${pct}%</b></div>`:''}
-      <div class="sf"><div class="acts">${attachBtns(r)}</div></div></div>`;
+      <div class="sf"><div class="acts">${attachBtns(r)}</div>
+        <div class="gops"><button class="bs" data-act="gedit" data-k="${esc(r.key)}" title="이름 수정"><svg class="i" aria-hidden="true"><use href="#i-edit"/></svg></button>
+        <button class="bs" data-act="gdel" data-k="${esc(r.key)}" title="삭제"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg></button></div></div></div>`;
   }
 
   function micCard(r){
