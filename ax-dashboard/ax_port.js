@@ -206,7 +206,7 @@ function wrapHostMutations(){
   // 로그인 확인만
   ['updateSchedField','updateExtraField','applyCellValues','cutCells','pasteCells','clearSelectedCells',
    'saveColWidth','applyFmtToCells','setColAlign','mergeCells','unmergeCells','saveMeetingField','saveActionField',
-   'renameColumn','newMile','addMile','removeMile','saveMile','askMile','saveMileWhy'].forEach(n=>_wrapFn(n,null));
+   'renameColumn','newMile','addMile','removeMile','saveMile','askDelMile','saveMileWhy'].forEach(n=>_wrapFn(n,null));
   // 로그인 확인 + 변경 기록
   [['deleteRow','행 삭제'],['deleteSelected','행 삭제'],['addWbsNode','과제 추가'],['insertRow','행 삽입'],
    ['pasteRow','행 붙여넣기'],['moveRowBlock','행 이동'],['addColumn','열 추가'],['deleteColumn','열 삭제'],
