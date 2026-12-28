@@ -245,11 +245,12 @@
     if(document.getElementById('axOutStyles')) return;
     const st=document.createElement('style'); st.id='axOutStyles';
     st.textContent=`
-    #v-outputs .op-sum{display:flex;justify-content:center;gap:12px 64px;margin:4px 0 18px}
-    #v-outputs .op-kpi{text-align:center}
-    #v-outputs .op-kpi b{display:block;font-size:24px;font-weight:700;color:var(--text);line-height:1.1;font-variant-numeric:tabular-nums}
-    #v-outputs .op-kpi span{font-size:12px;color:var(--muted)}
-    #v-outputs .op-hint{font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.6}
+    #v-outputs .op-sum{display:flex;justify-content:center;margin:8px 0 22px}
+    #v-outputs .op-kpi{text-align:center;padding:2px 40px}
+    #v-outputs .op-kpi+.op-kpi{border-left:1px solid var(--border)}
+    @media(max-width:640px){#v-outputs .op-kpi{padding:2px 18px}}
+    #v-outputs .op-kpi b{display:block;font-size:40px;margin-bottom:4px;font-weight:700;color:var(--text);line-height:1.1;font-variant-numeric:tabular-nums}
+    #v-outputs .op-kpi span{font-size:14px;color:var(--muted)}
 
     /* 목표 그룹 */
     #v-outputs .gz{margin-bottom:14px}
@@ -358,9 +359,6 @@
 
     view.innerHTML=`<div class="wrap">
       <div class="sec-title">산출물</div>
-      <p class="op-hint">사업계획서에 정의된 산출물입니다. <b>세부과제 산출물</b>의 이름은 세부과제(WBS)의 산출물 열이 원본이라 그곳에서 고치면 여기도 함께 바뀝니다. 쉼표(,)로 여러 개를 적으면 하나씩 따로 등록할 수 있습니다.
-      전략별 <b>산출물 등록률</b>은 파일이나 링크가 올라온 건수 기준이며, 일정 진척률과는 다른 지표입니다.
-      기대산출물은 ＋ 버튼으로 직접 추가·수정할 수 있습니다.</p>
       <div class="op-sum">
         <div class="op-kpi"><b>${done}/${micAll.length}</b><span>세부과제 산출물 등록</span></div>
         <div class="op-kpi"><b>${goals.filter(hasAttach).length}/${goals.length}</b><span>기대산출물 등록</span></div>
