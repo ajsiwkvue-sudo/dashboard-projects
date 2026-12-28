@@ -182,7 +182,7 @@ body{font-size:15px;font-weight:400}
 [data-theme="dark"] [fill="#003D94"]{fill:var(--color-primary)}[data-theme="dark"] [stroke="#003D94"]{stroke:var(--color-primary)}
 .pf-node{border-radius:var(--radius-md)}.pf-node.cur{border-color:var(--color-primary);box-shadow:0 0 0 1px var(--color-primary)}.pf-node .pf-bf{background:var(--color-primary)!important}.pf-node .pf-here{background:var(--color-primary);color:var(--color-on-primary);border-radius:var(--radius-full);font-size:12px;padding:2px 10px}
 #v-arch{overflow-x:auto}
-#v-outputs .op-kpi b{font-family:var(--font-mono);font-size:28px;color:var(--color-primary)}
+#v-outputs .op-kpi b{font-family:var(--font-mono);font-size:40px;color:var(--color-primary)}
 .vision-hero .vh-txt,.nz-ctitle,.sec-sub{word-break:keep-all}
 .chat-input input{min-width:0}.chat-input button{flex:none;white-space:nowrap}
 /* 세부과제 표 : 다크 머리글, 좁은 화면 버튼 줄바꿈 */
