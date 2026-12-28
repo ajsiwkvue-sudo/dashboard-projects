@@ -1,6 +1,6 @@
 문서 보기에 쓰는 공개 라이브러리와 라이선스
 
-- docx-preview 0.4.1 : Apache-2.0 : 
+- docx-preview 0.4.1 : Apache-2.0 : (수정함 : groupByPageBreaks 에서 종이 크기가 다른 구역을 새 쪽에서 시작)
 - jszip 3.10.2 : (MIT OR GPL-3.0-or-later) : 
 - xlsx 0.18.5 : Apache-2.0 : https://sheetjs.com/
 - @aiden0z/pptx-renderer 1.4.0 : Apache-2.0 : https://github.com/aiden0z/pptx-renderer#readme
