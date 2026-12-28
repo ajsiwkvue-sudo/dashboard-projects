@@ -14,7 +14,7 @@ html,body{margin:0;background:#e6ebf1;color:#1b2b3a;font-family:"Malgun Gothic",
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .tabs button{border:1px solid #c3cedb;background:#fff;color:#1b2b3a;border-radius:8px;padding:7px 12px;font:700 14px inherit;font-family:inherit;cursor:pointer}
 .tabs button[aria-pressed=true]{background:#003d94;border-color:#003d94;color:#fff}
-.sheet{overflow:auto;width:fit-content;max-width:100%;box-sizing:border-box;max-height:calc(100vh - var(--top,32px));background:#fff;box-shadow:0 1px 6px rgba(15,33,51,.25)}
+.sheet{overflow:auto;margin:0 auto;width:fit-content;max-width:100%;box-sizing:border-box;max-height:calc(100vh - var(--top,32px));background:#fff;box-shadow:0 1px 6px rgba(15,33,51,.25)}
 table.x{border-collapse:collapse;font-size:14px}
 table.x td{border:1px solid #cfd8e3;padding:5px 9px;vertical-align:middle;min-width:36px;max-width:420px;white-space:pre-wrap;word-break:keep-all;overflow-wrap:break-word}
 table.x td.n{text-align:right;white-space:nowrap}
@@ -57,13 +57,18 @@ pre{background:#fff;margin:0;padding:18px;white-space:pre-wrap;overflow-wrap:any
     xlsx:async function(buf,ext){await lib('xlsx');var wb=ext==='csv'?XlsxV.read(text(buf),{type:'string'}):XlsxV.read(buf,{cellDates:false,cellStyles:true}),MAX=3000;
       var names=wb.SheetNames.filter(function(n,i){var s=((wb.Workbook||{}).Sheets||[])[i];return !(s&&s.Hidden)&&wb.Sheets[n]['!ref'];});if(!names.length)throw new Error('empty');
       var bar=el('div','tabs'),note=el('p','note'),box=el('div','sheet');if(names.length>1)v.appendChild(bar);v.appendChild(note);v.appendChild(box);page('size:A4 landscape;margin:10mm');
-      function show(n){var ws=wb.Sheets[n],r=XlsxV.utils.decode_range(ws['!ref']),skip={},span={},cols=ws['!cols']||[],t=el('table','x'),last=Math.min(r.e.r,r.s.r+MAX-1);
-        (ws['!merges']||[]).forEach(function(m){span[m.s.r+'_'+m.s.c]=m;for(var a=m.s.r;a<=m.e.r;a++)for(var b=m.s.c;b<=m.e.c;b++)if(a!==m.s.r||b!==m.s.c)skip[a+'_'+b]=1;});
+      /* 서식만 있고 값이 없는 바깥쪽 행과 열은 뺀다. 끝 칸이 병합돼 있으면 병합된 끝까지 보여 준다 */
+      function used(ws){var o=null;Object.keys(ws).forEach(function(k){if(k[0]==='!')return;var x=ws[k],t=x&&(x.w!=null?x.w:x.v);if(t==null||!String(t).trim())return;var p=XlsxV.utils.decode_cell(k);
+          if(!o)o={s:{r:p.r,c:p.c},e:{r:p.r,c:p.c}};o.s.r=Math.min(o.s.r,p.r);o.s.c=Math.min(o.s.c,p.c);o.e.r=Math.max(o.e.r,p.r);o.e.c=Math.max(o.e.c,p.c);});
+        if(!o)return {s:{r:0,c:0},e:{r:0,c:0}};var R=o.e.r,C=o.e.c;(ws['!merges']||[]).forEach(function(m){if(m.s.c===C&&m.s.r<=R)o.e.c=Math.max(o.e.c,m.e.c);if(m.s.r===R&&m.s.c<=C)o.e.r=Math.max(o.e.r,m.e.r);});return o;}
+      function show(n){var ws=wb.Sheets[n],r=used(ws),skip={},span={},cols=ws['!cols']||[],t=el('table','x'),last=Math.min(r.e.r,r.s.r+MAX-1);
+        (ws['!merges']||[]).forEach(function(m){m={s:m.s,e:{r:Math.min(m.e.r,r.e.r),c:Math.min(m.e.c,r.e.c)}};if(m.e.r<m.s.r||m.e.c<m.s.c)return;span[m.s.r+'_'+m.s.c]=m;for(var a=m.s.r;a<=m.e.r;a++)for(var b=m.s.c;b<=m.e.c;b++)if(a!==m.s.r||b!==m.s.c)skip[a+'_'+b]=1;});
         for(var a=r.s.r;a<=last;a++){if(((ws['!rows']||[])[a]||{}).hidden)continue;var tr=el('tr');for(var b=r.s.c;b<=r.e.c;b++){if(skip[a+'_'+b]||(cols[b]||{}).hidden)continue;var c=ws[XlsxV.utils.encode_cell({r:a,c:b})],td=el('td',c&&c.t==='n'?'n':'',c?(c.w!=null?c.w:c.v):''),m=span[a+'_'+b];if(m){td.rowSpan=Math.min(m.e.r,last)-m.s.r+1;for(var h=0,q=m.s.c;q<=m.e.c;q++)if((cols[q]||{}).hidden)h++;td.colSpan=Math.max(1,m.e.c-m.s.c+1-h);}else if((cols[b]||{}).wpx){td.classList.add('w');td.style.minWidth=td.style.maxWidth=Math.max(24,cols[b].wpx)+'px';}tr.appendChild(td);}t.appendChild(tr);}
         box.replaceChildren(t);note.textContent=last<r.e.r?'앞의 '+MAX+'행만 보여 줘요. 전체는 다운로드해서 보세요.':'';note.hidden=!note.textContent;
         bar.replaceChildren.apply(bar,names.map(function(x){var k=el('button','',x);k.type='button';k.setAttribute('aria-pressed',x===n);k.onclick=function(){show(x);var f=bar.querySelector('[aria-pressed=true]');if(f)f.focus();};return k;}));if(refit)refit();}
       show(names[0]);
       fitting(function(on){var t=box.firstChild;t.style.zoom=1;var W=t.offsetWidth;document.documentElement.style.setProperty('--top',box.getBoundingClientRect().top+scrollY+16+'px');t.style.setProperty('--pz',Math.min(.8,1040/W));
+        up({t:'box',w:Math.max(W,bar.isConnected?Math.min(900,[].reduce.call(bar.children,function(a,x){return a+x.offsetWidth+6;},0)):0)+52,h:t.offsetHeight+box.getBoundingClientRect().top+scrollY+36});
         var k=(room()-18)/W;if(on&&k<1)t.style.zoom=Math.max(.6,k);return k<1;});},
     image:async function(buf,ext){var i=el('img','im');i.alt='';i.src=URL.createObjectURL(new Blob([buf],{type:ext==='svg'?'image/svg+xml':'image/'+(ext==='jpg'?'jpeg':ext)}));await i.decode();v.appendChild(i);},
     text:async function(buf){v.appendChild(el('pre','',text(buf)));}
