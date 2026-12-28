@@ -39,11 +39,13 @@
     box.className='fv';
     box.innerHTML='<div class="fv-b" role="dialog" aria-modal="true" aria-labelledby="fvT"><div class="fv-h"><h2 id="fvT"></h2><button type="button" data-f="fit" hidden>실제 크기</button><button type="button" data-f="win" hidden>새 창</button><button type="button" data-f="pdf" hidden>PDF로 저장</button><button type="button" data-f="down" class="p" hidden>다운로드</button><button type="button" data-f="x" class="x" aria-label="닫기">×</button></div><div class="fv-m"><div class="fv-s" role="status">불러오는 중이에요.</div></div></div>';
     box.querySelector('h2').textContent=o.name;
-    var main=box.querySelector('.fv-m'),stt=box.querySelector('.fv-s'),btn=function(k){return box.querySelector('[data-f="'+k+'"]');},fr=null,blob=null,fit=true,need=0;
-    if(kind==='html'||kind==='xlsx')box.firstChild.classList.add('full');
+    var main=box.querySelector('.fv-m'),stt=box.querySelector('.fv-s'),btn=function(k){return box.querySelector('[data-f="'+k+'"]');},fr=null,blob=null,fit=true,need=0,bw=0,bh=0;
+    if(kind==='html')box.firstChild.classList.add('full');
     var me=cur={el:box,back:document.activeElement,url:null,msg:function(ev){if(!fr||ev.source!==fr.contentWindow||!ev.data)return;var t=ev.data.t;
       if(t==='esc')close();
       else if(t==='ready')blob.arrayBuffer().then(function(b){if(cur===me)fr.contentWindow.postMessage({t:'file',kind:kind,ext:e,buf:b},'*',[b]);});
+      /* 엑셀 : 표 크기만큼만 창을 연다. 시트를 옮겨도 창이 줄었다 늘었다 하지 않게 커지기만 한다 */
+      else if(t==='box'&&innerWidth>640){bw=Math.max(bw,ev.data.w);bh=Math.max(bh,ev.data.h);var pn=box.firstChild;pn.style.maxWidth=Math.max(720,bw)+'px';pn.style.maxHeight=Math.max(360,bh+pn.firstChild.offsetHeight)+'px';pn.style.margin='auto';pn.style.height='100%';}
       else if(t==='scaled')btn('fit').hidden=!ev.data.v;
       else if(t==='wide'&&!need&&ev.data.w>ev.data.v+2){need=Math.min(3000,ev.data.w);size();}
       else if(t==='done'){say('');fr.classList.remove('w');btn('pdf').hidden=false;}
