@@ -8,7 +8,7 @@
  * =======================================================================*/
 (function(){
   'use strict';
-  var KIND={docx:'docx',pptx:'pptx',xlsx:'xlsx',xlsm:'xlsx',xls:'xlsx',csv:'xlsx',html:'html',htm:'html',pdf:'pdf',
+  var KIND={docx:'docx',pptx:'pptx',xlsx:'xlsx',xlsm:'xlsx',xls:'xlsx',csv:'xlsx',hwp:'hwp',hwpx:'hwp',html:'html',htm:'html',pdf:'pdf',
     jpg:'image',jpeg:'image',png:'image',gif:'image',webp:'image',svg:'image',txt:'text',md:'text'};
   var css='.fv{position:fixed;inset:0;z-index:1200;display:flex;background:rgba(10,20,33,.55);padding:20px;box-sizing:border-box}'
   +'.fv-b{flex:1;display:flex;flex-direction:column;max-width:1320px;margin:0 auto;min-width:0;background:var(--card,#fff);color:var(--text,#1b2b3a);border-radius:12px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.35)}'
@@ -43,7 +43,7 @@
     if(kind==='html')box.firstChild.classList.add('full');
     var me=cur={el:box,back:document.activeElement,url:null,msg:function(ev){if(!fr||ev.source!==fr.contentWindow||!ev.data)return;var t=ev.data.t;
       if(t==='esc')close();
-      else if(t==='ready')blob.arrayBuffer().then(function(b){if(cur===me)fr.contentWindow.postMessage({t:'file',kind:kind,ext:e,buf:b},'*',[b]);});
+      else if(t==='ready')Promise.all([blob.arrayBuffer(),kind==='hwp'?fetch('viewer/hwp.wasm').then(function(r){if(!r.ok)throw new Error('hwp.wasm '+r.status);return r.arrayBuffer();}):null]).then(function(b){if(cur===me&&fr)fr.contentWindow.postMessage({t:'file',kind:kind,ext:e,buf:b[0],wasm:b[1]},'*',b.filter(Boolean));}).catch(function(x){console.warn('[fileview]',x&&x.message);if(cur===me)say('보기 도구를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.');});
       /* 엑셀 : 표 크기만큼만 창을 연다. 시트를 옮겨도 창이 줄었다 늘었다 하지 않게 커지기만 한다 */
       else if(t==='box'&&innerWidth>640){bw=Math.max(bw,ev.data.w);bh=Math.max(bh,ev.data.h);var pn=box.firstChild;pn.style.maxWidth=Math.max(720,bw)+'px';pn.style.maxHeight=Math.max(360,bh+pn.firstChild.offsetHeight)+'px';pn.style.margin='auto';pn.style.height='100%';}
       else if(t==='scaled')btn('fit').hidden=!ev.data.v;
