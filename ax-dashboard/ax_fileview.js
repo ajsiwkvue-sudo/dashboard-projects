@@ -30,6 +30,8 @@
   function withShim(h){var m=/<head[^>]*>/i.exec(h)||/<html[^>]*>/i.exec(h)||/<!doctype[^>]*>/i.exec(h),i=m?m.index+m[0].length:0;return h.slice(0,i)+SHIM+h.slice(i);}
   async function readText(b){var a=await b.arrayBuffer();try{return new TextDecoder('utf-8',{fatal:true}).decode(a);}catch(e){return new TextDecoder('euc-kr').decode(a);}}
 
+  function part(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(u+' '+r.status);return r.arrayBuffer();});}
+
   function close(){if(!cur)return;var c=cur;cur=null;window.removeEventListener('message',c.msg);window.removeEventListener('resize',c.size);if(c.url)URL.revokeObjectURL(c.url);c.el.remove();if(c.back&&c.back.isConnected)c.back.focus();}
 
   function open(o){
@@ -43,7 +45,7 @@
     if(kind==='html')box.firstChild.classList.add('full');
     var me=cur={el:box,back:document.activeElement,url:null,msg:function(ev){if(!fr||ev.source!==fr.contentWindow||!ev.data)return;var t=ev.data.t;
       if(t==='esc')close();
-      else if(t==='ready')Promise.all([blob.arrayBuffer(),kind==='hwp'?fetch('viewer/hwp.wasm').then(function(r){if(!r.ok)throw new Error('hwp.wasm '+r.status);return r.arrayBuffer();}):null]).then(function(b){if(cur===me&&fr)fr.contentWindow.postMessage({t:'file',kind:kind,ext:e,buf:b[0],wasm:b[1]},'*',b.filter(Boolean));}).catch(function(x){console.warn('[fileview]',x&&x.message);if(cur===me)say('보기 도구를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.');});
+      else if(t==='ready')Promise.all([blob.arrayBuffer(),kind==='hwp'?part('viewer/hwp.wasm'):null].concat(kind==='hwp'?['korean-400','latin-400','korean-700','latin-700'].map(function(n){return part('viewer/myeongjo-'+n+'.woff2').catch(function(){return null;});}):[])).then(function(b){if(cur===me&&fr)fr.contentWindow.postMessage({t:'file',kind:kind,ext:e,buf:b[0],wasm:b[1],fonts:b.slice(2)},'*',b.filter(Boolean));}).catch(function(x){console.warn('[fileview]',x&&x.message);if(cur===me)say('보기 도구를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.');});
       /* 엑셀 : 표 크기만큼만 창을 연다. 시트를 옮겨도 창이 줄었다 늘었다 하지 않게 커지기만 한다 */
       else if(t==='box'&&innerWidth>640){bw=Math.max(bw,ev.data.w);bh=Math.max(bh,ev.data.h);var pn=box.firstChild;pn.style.maxWidth=Math.max(720,bw)+'px';pn.style.maxHeight=Math.max(360,bh+pn.firstChild.offsetHeight)+'px';pn.style.margin='auto';pn.style.height='100%';}
       else if(t==='scaled')btn('fit').hidden=!ev.data.v;

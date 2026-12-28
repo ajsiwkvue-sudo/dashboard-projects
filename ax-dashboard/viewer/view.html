@@ -72,10 +72,18 @@ pre{background:#fff;margin:0;padding:18px;white-space:pre-wrap;overflow-wrap:any
         up({t:'box',w:Math.max(W,bar.isConnected?Math.min(900,[].reduce.call(bar.children,function(a,x){return a+x.offsetWidth+6;},0)):0)+52,h:t.offsetHeight+box.getBoundingClientRect().top+scrollY+36});
         var k=(room()-18)/W;if(on&&k<1)t.style.zoom=Math.max(.6,k);return k<1;});},
     /* 한글(hwp, hwpx) : 보이는 쪽부터 그리고, 인쇄할 때는 나머지도 마저 그린다 */
-    hwp:async function(buf,ext,wasm){await lib('hwp');var cx=document.createElement('canvas').getContext('2d'),lf='';
+    hwp:async function(buf,ext,wasm,fonts){await lib('hwp');
+      /* 윈도우의 바탕, 휴먼명조, 돋움 같은 옛 글꼴은 작은 크기에서 점으로 된 글자를 써서 굵게 하면 뭉개진다.
+         굵은 글자가 따로 있는 글꼴(명조는 함께 넣은 나눔명조, 고딕은 맑은 고딕)을 먼저 쓴다 */
+      await Promise.all((fonts||[]).map(function(b,i){if(!b)return;var f=new FontFace('AXM',b,{weight:i<2?'400':'700',unicodeRange:i%2?'U+0-24F':'U+250-10FFFF'});return f.load().then(function(){document.fonts.add(f);},function(x){console.warn('[view] 글꼴',x&&x.message);});}));
+      function face(t){return t.replace(/<text [^>]*>/g,function(a){var m=/font-family="(?:'|&apos;)(.*?)(?:'|&apos;)/.exec(a),n=m&&m[1],top=/^(바탕|바탕체|Batang|BatangChe|휴먼명조|신명조|한양신명조|신명 .*명조)$/.test(n)?"'AXM',":/^(돋움|돋움체|굴림|굴림체|Dotum|DotumChe|Gulim|GulimChe)$/.test(n)?"'Malgun Gothic','맑은 고딕','Apple SD Gothic Neo','Noto Sans KR',":'';
+        if(!top)return a.replace(/(?:'|&apos;)Batang(?:'|&apos;)/,"'AXM','Batang'");
+        a=a.replace('font-family="','font-family="'+top);var k=/ fill="([^"]*)" stroke="([^"]*)" stroke-width="[^"]*"/.exec(a);
+        return k&&k[1]===k[2]?a.replace(k[0],' fill="'+k[1]+'" font-weight="bold"'):a;});}
+      var cx=document.createElement('canvas').getContext('2d'),lf='';
       globalThis.measureTextWidth=function(f,t){if(f!==lf){cx.font=f;lf=f;}return cx.measureText(t).width;};
       await HwpV.default({module_or_path:wasm});var d=new HwpV.HwpDocument(new Uint8Array(buf)),n=d.pageCount(),all=[],names={};if(!n)throw new Error('empty');
-      function paint(g){if(g._ok)return;g._ok=1;try{var k='p'+g._i+'-';g.innerHTML=d.renderPageSvg(g._i).replace(/( id="|url\(#|href="#)/g,'$1'+k);}catch(e){console.warn('[view] '+(g._i+1)+'쪽',e&&e.message||e);g.textContent='이 쪽은 그리지 못했어요. 다운로드해서 확인해 주세요.';g.style.padding='24px';g.style.boxSizing='border-box';}}
+      function paint(g){if(g._ok)return;g._ok=1;try{var k='p'+g._i+'-';g.innerHTML=face(d.renderPageSvg(g._i)).replace(/( id="|url\(#|href="#)/g,'$1'+k);}catch(e){console.warn('[view] '+(g._i+1)+'쪽',e&&e.message||e);g.textContent='이 쪽은 그리지 못했어요. 다운로드해서 확인해 주세요.';g.style.padding='24px';g.style.boxSizing='border-box';}}
       for(var i=0;i<n;i++){var p=JSON.parse(d.getPageInfo(i)),g=el('div','pg'),css='size:'+p.width+'px '+p.height+'px;margin:0';g._i=i;g._w=p.width;g._h=p.height;
         if(!names[css]){names[css]='h'+Object.keys(names).length;page(css,names[css]);}g.style.page=names[css];g.style.setProperty('--w',p.width+'px');g.style.setProperty('--h',p.height+'px');v.appendChild(g);all.push(g);}
       fitting(function(on){var s=false;all.forEach(function(g){var f=Math.min(1,room()/g._w),z=on?f:1;if(f<1)s=true;g.style.width=g._w*z+'px';g.style.height=g._h*z+'px';});return s;});
@@ -87,7 +95,7 @@ pre{background:#fff;margin:0;padding:18px;white-space:pre-wrap;overflow-wrap:any
   addEventListener('message',function(e){if(e.source!==parent||!e.data)return;var m=e.data;
     if(m.t==='print'){if(full)full();return window.print();}
     if(m.t==='fit'){fitOn=m.v;if(refit)refit();return;}
-    if(m.t==='file'&&draw[m.kind])draw[m.kind](m.buf,m.ext,m.wasm).then(function(){up({t:'done'});},function(x){console.warn('[view]',x&&x.message);v.replaceChildren();up({t:'fail'});});});
+    if(m.t==='file'&&draw[m.kind])draw[m.kind](m.buf,m.ext,m.wasm,m.fonts).then(function(){up({t:'done'});},function(x){console.warn('[view]',x&&x.message);v.replaceChildren();up({t:'fail'});});});
   addEventListener('keydown',function(e){if(e.key==='Escape')up({t:'esc'});});
   up({t:'ready'});
 })();
