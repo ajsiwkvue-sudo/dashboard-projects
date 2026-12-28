@@ -335,8 +335,7 @@
     const list=rows();
     const micAll=list.filter(r=>r.kind==='sched');
     const done=micAll.filter(hasAttach).length;
-    const files=list.filter(hasAttach).length;
-    const goals=list.filter(r=>r.kind==='goal').length;
+    const goals=list.filter(r=>r.kind==='goal');
     // 닫힘은 '0' 으로 표시한다. 예전엔 빈 문자열이라 ||'1' 에 걸려 목표1이 다시 열렸다(접기 불가 버그).
     if(view.dataset.g===undefined || view.dataset.g==='') view.dataset.g='1';
     const openG=view.dataset.g;
@@ -364,9 +363,7 @@
       기대산출물은 ＋ 버튼으로 직접 추가·수정할 수 있습니다.</p>
       <div class="op-sum">
         <div class="op-kpi"><b>${done}/${micAll.length}</b><span>세부과제 산출물 등록</span></div>
-        <div class="op-kpi"><b>${goals}</b><span>전략과제 기대산출물</span></div>
-        <div class="op-kpi"><b>${list.length-goals}</b><span>세부과제 산출물</span></div>
-        <div class="op-kpi"><b>${files}</b><span>파일·링크 등록(기대산출물 포함)</span></div>
+        <div class="op-kpi"><b>${goals.filter(hasAttach).length}/${goals.length}</b><span>기대산출물 등록</span></div>
       </div>${zones}</div>`;
   }
 
