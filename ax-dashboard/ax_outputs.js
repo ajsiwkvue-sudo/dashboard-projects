@@ -245,8 +245,8 @@
     if(document.getElementById('axOutStyles')) return;
     const st=document.createElement('style'); st.id='axOutStyles';
     st.textContent=`
-    #v-outputs .op-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
-    #v-outputs .op-kpi{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+    #v-outputs .op-sum{display:flex;justify-content:center;gap:12px 64px;margin:4px 0 18px}
+    #v-outputs .op-kpi{text-align:center}
     #v-outputs .op-kpi b{display:block;font-size:24px;font-weight:700;color:var(--text);line-height:1.1;font-variant-numeric:tabular-nums}
     #v-outputs .op-kpi span{font-size:12px;color:var(--muted)}
     #v-outputs .op-hint{font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.6}
