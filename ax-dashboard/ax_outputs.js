@@ -49,6 +49,7 @@
  *      (예전에는 index.html 의 TASKS[].outcome 하드코딩이었고, DB로 이관했다)
  *   ② 세부과제 산출물     : ax_schedules.deliverable 이 원본 — 이름은 세부계획에서만 고친다.
  *      ax_outputs 는 그 행의 파일·링크만 보관하고, 이름은 표시에 쓰지 않는다.
+ *      쉼표로 여러 개를 적으면 나눠서 하나씩 파일·링크를 받는다(sched_id 뒤에 '#순번').
  *      따라서 세부계획에서 산출물명을 바꾸면 이 탭도 즉시 따라간다(사본 불일치 없음).
  * 저장은 ax_outputs 한 테이블. kind='goal'(task_id+idx) / 'sched'(sched_id) 로 구분.
  *
@@ -105,6 +106,35 @@
    *  기대산출물(goal) : ax_outputs 가 원본. (예전엔 TASKS[].outcome 하드코딩이었다)
    *  세부과제 산출물(sched) : ax_schedules.deliverable 이 원본. ax_outputs 는 첨부만 보관.
    *    → 이름은 항상 세부계획에서 읽는다. ax_outputs.text 는 표시에 쓰지 않는다. */
+  /* 산출물 칸을 쉼표로 나눈다. 괄호 안 쉼표와 숫자 자릿수 쉼표(1,000)는 나누지 않는다. */
+  function splitNames(text){
+    const s=String(text||''), out=[]; let dep=0, cur='';
+    for(let i=0;i<s.length;i++){
+      const c=s[i];
+      if(/[(\[（]/.test(c)) dep++;
+      else if(/[)\]）]/.test(c)) dep=Math.max(0,dep-1);
+      if(/[,，、]/.test(c) && !dep && !(c===',' && /\d/.test(s[i-1]||'') && /^\d{3}(?!\d)/.test(s.slice(i+1)))){ out.push(cur); cur=''; }
+      else cur+=c;
+    }
+    out.push(cur);
+    return out.map(x=>x.trim()).filter(Boolean);
+  }
+  /* 나눈 산출물마다 첨부를 보관할 자리(sched_id)를 정한다. 첫 자리는 세부과제 id 그대로, 다음부터는 'id#1','id#2'.
+   *  세부과제에서 순서가 바뀌거나 중간에 끼워 넣어도 첨부가 따라가도록 저장된 이름이 같은 자리를 먼저 찾고,
+   *  (나누기 전에 올린 첨부는 이름이 통째로 저장돼 있어 첫 이름으로 본다)
+   *  없으면 같은 순번(이름을 고친 경우), 그것도 쓰였으면 빈 자리를 쓴다. */
+  function slotsOf(tid,id,names){
+    const sid=n=>n?id+'#'+n:String(id), row=n=>OUT[tid+'|sched|'+sid(n)];
+    const norm=x=>String(x||'').replace(/\s+/g,''), used={}, got=[];
+    let max=names.length; while(row(max)) max++;
+    names.forEach((nm,i)=>{ for(let n=0;n<max;n++) if(!used[n] && row(n) && norm(splitNames(row(n).text)[0])===norm(nm)){ used[n]=1; got[i]=n; break; } });
+    names.forEach((nm,i)=>{
+      if(got[i]!==undefined) return;
+      let n=i; if(used[n]){ n=0; while(used[n]||row(n)) n++; }
+      used[n]=1; got[i]=n;
+    });
+    return got.map(n=>({n, sid:sid(n)}));
+  }
   function rows(){
     const out=[];
     _tasks().forEach(t=>{
@@ -115,13 +145,14 @@
                   text:String(s.text||''), sub:'', due:'', guess:parseTarget(String(s.text||''))});
       });
       _sched(t.id).slice().sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)).forEach(r=>{
-        const d=String(r.deliverable||'').trim(); if(!d) return;
-        out.push({key:t.id+'|sched|'+r.id, task_id:t.id, kind:'sched', idx:0, sched_id:r.id,
+        const names=splitNames(r.deliverable); if(!names.length) return;
+        const slots=slotsOf(t.id,r.id,names);
+        names.forEach((d,i)=>out.push({key:t.id+'|sched|'+slots[i].sid, task_id:t.id, kind:'sched', idx:slots[i].n, sched_id:slots[i].sid,
                   text:d, sub:(r.seq||'')+' '+(r.name||''), due:r.end_date||'',
-                  rowPct:Math.max(0,Math.min(100,+(r.progress||0))), guess:parseTarget(d)});
+                  rowPct:Math.max(0,Math.min(100,+(r.progress||0))), guess:parseTarget(d)}));
       });
     });
-    out.sort((a,b)=> a.task_id.localeCompare(b.task_id) || (a.kind===b.kind?0:(a.kind==='goal'?-1:1)) || (a.idx-b.idx));
+    out.sort((a,b)=> a.task_id.localeCompare(b.task_id) || (a.kind===b.kind?0:(a.kind==='goal'?-1:1)) || (a.kind==='goal'?a.idx-b.idx:0));
     return out;
   }
 
@@ -328,7 +359,7 @@
 
     view.innerHTML=`<div class="wrap">
       <div class="sec-title">산출물</div>
-      <p class="op-hint">사업계획서에 정의된 산출물입니다. <b>세부과제 산출물</b>의 이름은 세부과제(WBS)의 산출물 열이 원본이라 그곳에서 고치면 여기도 함께 바뀝니다.
+      <p class="op-hint">사업계획서에 정의된 산출물입니다. <b>세부과제 산출물</b>의 이름은 세부과제(WBS)의 산출물 열이 원본이라 그곳에서 고치면 여기도 함께 바뀝니다. 쉼표(,)로 여러 개를 적으면 하나씩 따로 등록할 수 있습니다.
       전략별 <b>산출물 등록률</b>은 파일이나 링크가 올라온 건수 기준이며, 일정 진척률과는 다른 지표입니다.
       기대산출물은 ＋ 버튼으로 직접 추가·수정할 수 있습니다.</p>
       <div class="op-sum">
