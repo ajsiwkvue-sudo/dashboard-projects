@@ -7,7 +7,7 @@
  * 이 파일은 누구나 볼 수 있으므로 내부 협의 내용이나 보안 점검 메모를 적지 않는다. */
 (function(){
   'use strict';
-  var ASOF='2026-12-23',W=2128,H=1036,NH=60;
+  var W=2128,H=1036,NH=60;
   /* 2-2 세부과제 : 지식 소스(원내 문서) 조사·목록화, KB 시범 구축(RAG 연계). 번호나 이름이 바뀌어도 이어지도록 id 로 찾는다 */
   var KBSRC='bb7b7de3-0071-429c-bf5a-9e8993e5f211',KBRAG='49b8aac0-cd12-413a-8414-36a8aaf9cb0f';
   /* id: [이름, 설명, 과제, 상태, 진척률, 목록] */
@@ -156,7 +156,7 @@
   var LKEYS=Object.keys(LP).filter(function(k){return OLD.LOOPS[k];});
   var css='.x2-wrap{margin:8px 12px;border:1px solid #cfd8e3;border-radius:14px;overflow:hidden;background:#eef2f7;color:#1b2b3a;position:relative}'
   +'.x2-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:9px 14px;background:#fff;border-bottom:1px solid #d9e1ea}'
-  +'.x2-head h2{font-size:1.08rem;margin:0;font-weight:800;color:#1b2b3a}.x2-sub{font-size:.74rem;color:#5a6b7c}'
+  +'.x2-head h2{font-size:1.08rem;margin:0;font-weight:800;color:#1b2b3a}'
   +'.x2-lg{display:flex;flex-wrap:wrap;gap:12px;font-size:.78rem;font-weight:700}.x2-lg span{display:inline-flex;align-items:center;gap:5px}.x2-lg i{width:11px;height:11px;border-radius:3px}'
   +'.x2-btns{margin-left:auto;display:flex;gap:6px}.x2-btns button{border:1px solid #c3cedb;background:#fff;color:#1b2b3a;border-radius:8px;padding:6px 10px;font:700 .76rem inherit;font-family:inherit;font-size:.76rem;cursor:pointer}.x2-btns button:hover{border-color:#3d5a98;color:#3d5a98}'
   +'.x2-vp{position:relative;overflow:hidden;height:calc(100vh - 140px);min-height:440px;cursor:grab;touch-action:none}.x2-vp.drag{cursor:grabbing}'
@@ -217,7 +217,7 @@
   function mount(){
     var v=document.getElementById('v-arch');if(!v||!v.querySelector('.axa-wrap')||v.querySelector('.x2-wrap'))return; /* ax_arch.js 가 화면을 그린 뒤 한 번만 붙인다 */
     var b=build(),w=document.createElement('div');w.className='x2-wrap';
-    w.innerHTML='<div class="x2-head"><h2>AI-HOS 아키텍처</h2><span class="x2-sub">상태 '+ASOF+'</span><div class="x2-lg">'
+    w.innerHTML='<div class="x2-head"><h2>AI-HOS 아키텍처</h2><div class="x2-lg">'
       +Object.keys(ST).map(function(k){return'<span><i style="background:'+ST[k][1]+'"></i>'+ST[k][0]+' '+b.cnt[k]+'</span>';}).join('')+'</div>'
       +'<div class="x2-btns"><button type="button" data-a="in" aria-label="확대">＋</button><button type="button" data-a="out" aria-label="축소">－</button><button type="button" data-a="fit">맞춤</button><button type="button" data-a="fs" title="전체화면 (F)"></button></div></div>'
       +'<div class="x2-bar"><div><span class="x2-k">월별</span>'+MONTHS.map(function(m){return'<button type="button" data-m="'+m+'">'+m+'월<span>'+Object.keys(MO).filter(function(i){return MO[i]===m;}).length+'개</span></button>';}).join('')+'<button type="button" data-a="all">전체 보기</button></div>'
