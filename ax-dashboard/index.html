@@ -354,7 +354,7 @@ input[type="color"]{-webkit-appearance:none;appearance:none}
 .pm th,.pm td{border:1px solid var(--border);padding:8px 9px;vertical-align:top;text-align:left;word-break:break-word;overflow-wrap:anywhere;white-space:normal}
 .pm thead th{background:var(--bg)}
 .pm .layer-col{background:var(--bg);font-weight:700;white-space:normal;word-break:keep-all;width:104px;color:var(--primary);text-align:center;vertical-align:middle}
-.pm .ph-head{min-width:0}
+.pm .ph-head{min-width:0;text-align:center;vertical-align:middle}
 .pm .ph-name{font-weight:700;font-size:14px;line-height:1.25}
 .pm .ph-period{font-size:12px;color:var(--muted)}
 @media(max-width:900px){.pm{min-width:820px;table-layout:auto}}
@@ -1642,19 +1642,19 @@ function renderGantt(){if(window.axGantt)window.axGantt.draw();}
 
 /* ---------- 사업 여정 지도 (Layered Phase Matrix) ---------- */
 const PHASES=[
- {id:1,name:"추진기반·거버넌스 구축",period:"2026.5~7",range:[202605,202607],
+ {id:1,name:"추진기반·거버넌스 구축",period:"26.05~07",range:[202605,202607],
   obj:["전담 추진체계 확립","AX 전략방향 확정"],
   act:["원내 규정·절차 검토","전 부서 수요조사(FGI)","Key Player Squad 운영"]},
- {id:2,name:"전략과제 수행·AI 실증",period:"2026.8~10",range:[202608,202610],
+ {id:2,name:"전략과제 수행·AI 실증",period:"26.08~10",range:[202608,202610],
   obj:["의료특화 AI 실증","고품질 데이터 확보","성과지표(KPI) 체계 정립"],
   act:["진료과별 실증 평가·피드백","데이터 자산화","HIMSS DHI 지표 검토","인프라(H200) 도입 절차"]},
- {id:3,name:"성과 평가·표준화",period:"2026.11~12",range:[202611,202612],
+ {id:3,name:"성과 평가·표준화",period:"26.11~12",range:[202611,202612],
   obj:["AI 전주기 표준·윤리체계","플랫폼·Knowledge Base 구축","성과관리 체계 확정"],
   act:["DLP 도입 검토","보안·데이터 교육","도입 우선순위 로드맵","지식재산권 확보"]},
- {id:4,name:"지속가능 AX 전환·확산",period:"2027",range:[202701,202712],
+ {id:4,name:"지속가능 AX 전환·확산",period:"27.01~12",range:[202701,202712],
   obj:["전사 확산","AI 모델 고도화","연차별 이행체계 운영"],
   act:["능동적 AI 업무활용","의료특화 FM 고도화","성과 환류·제도 개선"]},
- {id:5,name:"표준모델·지역 공공의료 확산",period:"2028~",range:[202801,209912],
+ {id:5,name:"표준모델·지역 공공의료 확산",period:"28.01~",range:[202801,209912],
   obj:["병원 AI 표준모델 확립","지역 공공의료기관 확산"],
   act:["표준모델 검증","다기관 협력·IP/데이터 관리"]}
 ];
@@ -1695,7 +1695,7 @@ function renderRoute(){
     stats.map((s,idx)=>`<th class="ph-head ${idx===cur?'current-col':''}"><div class="ph-name">${s.name}</div><div class="ph-period">${s.period}</div><div style="font-size:14px;font-weight:700;margin-top:5px;color:${s.prog>=100?'var(--success)':s.prog>0?'var(--warning)':'var(--muted)'}">진행률 ${s.prog}%</div></th>`).join('')+
     `</tr></thead><tbody>`;
   html+=row('주요 목표',s=>ul(s.obj));
-  html+=row('핵심 마일스톤',s=>s.miles.length?`<div class="mile-cell"><ul>`+s.miles.map(m=>`<li><button class="mile-open" data-k="${mkey(m.tid,m.i)}" aria-haspopup="dialog" onclick="openMile('${m.tid}',${m.i})"><span class="dot ${m.st}"></span>${escH(m.dstr)} ${escH(m.label)} <small>(${m.tid})</small></button></li>`).join('')+`</ul></div>`:'<span style="color:var(--muted)">—</span>');
+  html+=row('핵심 마일스톤',s=>s.miles.length?`<div class="mile-cell"><ul>`+s.miles.map(m=>`<li><button class="mile-open" data-k="${mkey(m.tid,m.i)}" aria-haspopup="dialog" onclick="openMile('${m.tid}',${m.i})"><span class="dot ${m.st}"></span>${escH(m.label)} <small>(${m.tid})</small></button></li>`).join('')+`</ul></div>`:'<span style="color:var(--muted)">—</span>');
   html+=row('프로세스 · 활동',s=>ul(s.act));
   html+=`</tbody></table></div>`;
   document.getElementById('phaseMatrix').innerHTML=html;
