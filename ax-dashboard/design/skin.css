@@ -155,6 +155,7 @@ body{font-size:15px;font-weight:400}
 .kpi:hover,#kpiGrid .kpi:hover,.nz-card:hover{box-shadow:var(--shadow-sm);background:var(--color-hover);transform:none}
 .kpi .v,#ovPct,.ax-gp,.pf-pct,.rg-pc,.kl-pct,.dt-pct,.yr-pct{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
 .kpi .v{font-size:28px!important;font-weight:700;color:var(--color-primary)!important}
+#teamKpi .kpi{padding-block:8px}#teamKpi .kpi .l{margin-top:1px}
 /* 개요의 완료, 진행중, 예정은 색으로 구분한다 */
 #kpiGrid .kpi.s{--k:#2e8b57}#kpiGrid .kpi.w{--k:#d98324}#kpiGrid .kpi.b{--k:#1f63c6}
 [data-theme="dark"] #kpiGrid .kpi.s{--k:#4caf7a}[data-theme="dark"] #kpiGrid .kpi.w{--k:#ffb74d}[data-theme="dark"] #kpiGrid .kpi.b{--k:#79adff}
