@@ -79,7 +79,7 @@ body{font-size:15px;font-weight:400}
  #phaseMatrix,#gantt{grid-area:4/1/5/-1;align-self:stretch;min-height:0}
  #phaseMatrix:not([hidden])~*{display:none!important}
  #phaseMatrix .pm-wrap{max-height:100%;overflow:auto;margin:0;padding:0}
- #phaseMatrix .pm thead th{position:sticky;top:0;z-index:1}#phaseMatrix .pm thead th.current-col{background:color-mix(in srgb,var(--color-warning) 8%,var(--card))}
+ #phaseMatrix .pm thead{position:sticky;top:0;z-index:1}#phaseMatrix .pm thead th.current-col{background:color-mix(in srgb,var(--color-warning) 8%,var(--card))}
  #phaseMatrix :is(.pm th,.pm td){padding:6px 8px}#phaseMatrix .pm li{margin-bottom:1px;line-height:1.3}
  #gantt.rg{overflow:auto;padding:0 var(--sp-base)}
  #gantt.rg .rg-in{display:flex;flex-direction:column;min-height:100%}

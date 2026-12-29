@@ -356,7 +356,7 @@ input[type="color"]{-webkit-appearance:none;appearance:none}
 .pm .layer-col{background:var(--bg);font-weight:700;white-space:normal;word-break:keep-all;width:104px;color:var(--primary);text-align:center;vertical-align:middle}
 .pm .ph-head{min-width:0;text-align:center;vertical-align:middle}
 .pm .ph-name{font-weight:700;font-size:14px;line-height:1.25}
-.pm .ph-period{font-size:12px;color:var(--muted)}
+.pm .ph-period{font-size:12px;font-weight:700;color:var(--muted);text-align:center;vertical-align:middle}
 @media(max-width:900px){.pm{min-width:820px;table-layout:auto}}
 .pm .ph-bar{height:6px;background:var(--track);border-radius:3px;margin-top:6px;overflow:hidden}
 .pm .ph-bf{height:100%;border-radius:3px}
@@ -1691,8 +1691,8 @@ function renderRoute(){
   // 매트릭스
   const ul=arr=>`<ul>${arr.map(x=>`<li>${x}</li>`).join('')}</ul>`;
   const row=(label,fn)=>`<tr><td class="layer-col">${label}</td>`+stats.map((s,idx)=>`<td class="${idx===cur?'current-col':''}">${fn(s,idx)}</td>`).join('')+`</tr>`;
-  let html=`<div class="pm-wrap"><table class="pm"><thead><tr><th class="layer-col">단계</th>`+
-    stats.map((s,idx)=>`<th class="ph-head ${idx===cur?'current-col':''}"><div class="ph-name">${s.name}</div><div class="ph-period">${s.period}</div><div style="font-size:14px;font-weight:700;margin-top:5px;color:${s.prog>=100?'var(--success)':s.prog>0?'var(--warning)':'var(--muted)'}">진행률 ${s.prog}%</div></th>`).join('')+
+  let html=`<div class="pm-wrap"><table class="pm"><thead><tr><th class="layer-col">날짜</th>`+stats.map((s,idx)=>`<th class="ph-period ${idx===cur?'current-col':''}">${s.period}</th>`).join('')+`</tr><tr><th class="layer-col">단계</th>`+
+    stats.map((s,idx)=>`<th class="ph-head ${idx===cur?'current-col':''}"><div class="ph-name">${s.name}</div><div style="font-size:14px;font-weight:700;margin-top:5px;color:${s.prog>=100?'var(--success)':s.prog>0?'var(--warning)':'var(--muted)'}">진행률 ${s.prog}%</div></th>`).join('')+
     `</tr></thead><tbody>`;
   html+=row('주요 목표',s=>ul(s.obj));
   html+=row('핵심 마일스톤',s=>s.miles.length?`<div class="mile-cell"><ul>`+s.miles.map(m=>`<li><button class="mile-open" data-k="${mkey(m.tid,m.i)}" aria-haspopup="dialog" onclick="openMile('${m.tid}',${m.i})"><span class="dot ${m.st}"></span>${escH(m.label)} <small>(${m.tid})</small></button></li>`).join('')+`</ul></div>`:'<span style="color:var(--muted)">—</span>');
